@@ -72,6 +72,9 @@ public class Aimer {
     // Relative to center of rotation
     public static double turretOffsetY = -0.41; // in
 
+    public static double botWidth = 13.07;
+    public static double botLength = 15.56;
+
     private boolean isFarShooting = false;
 
     public enum Goal {
@@ -123,8 +126,6 @@ public class Aimer {
     }
 
     public void relocalizeForBack(){
-        double botWidth = 14.8;
-        double botLength = 17.0;
         // -2.25 because turret not centered
         if(corner == LocalizeCorner.BACKLEFT) {
             localizer.setPose(new Pose2d(botWidth / 2, botLength / 2 + centerOfRotationOffsetY, Math.toRadians(90)));
@@ -135,8 +136,6 @@ public class Aimer {
     }
 
     public void localizeForFront(){
-        double botWidth = 14.8;
-        double botLength = 17.0;
         // -2.25 because turret not centered
         if(true){
             localizer.setPose(new Pose2d(110, 131, Math.toRadians(90)));
