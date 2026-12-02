@@ -25,6 +25,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private Outtake outtake;
     private Movement movement;
 
+    private Turret turret;
     private AprilTag aprilTag;
     private Aimer aprilAimer;
     private MecanumDrive drive;
@@ -36,6 +37,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     public static double shooterRPM = 1000;
     public static boolean isFarShoting = false;
 
+    private boolean drivetrainAim = false;
     private boolean continuousAprilTagLock = false;
     private boolean fieldCentric = false;
     private static final long AIM_UPDATE_INTERVAL_MS = 20;
@@ -48,6 +50,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
         drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
         movement = new Movement(hardwareMap, drive.localizer);
+        turret = new Turret(hardwareMap);
 
         aprilTag = new AprilTag(hardwareMap, telemetry);
         aprilAimer = new Aimer(drive.localizer, isFarShoting, outtake);
@@ -95,21 +98,42 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             turnCorrection = 0;
         }
 
-        if (fieldCentric) {
-            movement.teleopTickFieldCentric(
-                    g1.getLeftX(),
-                    g1.getLeftY(),
-                    g1.getRightX(),
-                    turnCorrection,
-                    true
-            );
-        } else {
-            movement.teleopTick(
-                    g1.getLeftX(),
-                    g1.getLeftY(),
-                    g1.getRightX(),
-                    turnCorrection
-            );
+        if (drivetrainAim) {
+            if (fieldCentric) {
+                movement.teleopTickFieldCentric(
+                        g1.getLeftX(),
+                        g1.getLeftY(),
+                        g1.getRightX(),
+                        turnCorrection,
+                        true
+                );
+            } else {
+                movement.teleopTick(
+                        g1.getLeftX(),
+                        g1.getLeftY(),
+                        g1.getRightX(),
+                        turnCorrection
+                );
+            }
+        }
+        else {
+            if (fieldCentric) {
+                movement.teleopTickFieldCentric(
+                        g1.getLeftX(),
+                        g1.getLeftY(),
+                        g1.getRightX(),
+                        0,
+                        true
+                );
+            } else {
+                movement.teleopTick(
+                        g1.getLeftX(),
+                        g1.getLeftY(),
+                        g1.getRightX(),
+                        0
+                );
+            }
+            turret.rotate(turnCorrection);
         }
 
         if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
