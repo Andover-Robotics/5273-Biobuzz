@@ -28,6 +28,15 @@ public class Aimer {
 
     public static boolean USE_FLIGHT_TIME_LUT = true;
 
+    // Center of bot (half of total bot length) to center of rotation
+    public static double centerOfRotationOffsetY = -0.832; // in
+
+    // Relative to center of rotation
+    public static double turretOffsetY = -1.185; // in
+
+    public static double botWidth = 13.07;
+    public static double botLength = 15.56;
+
     public static double latencyFlightTime = 0; // should be 0 latency should be handled by LUT ; seconds
     public static double latencyRobotPose = 0; // age of localization data; seconds
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
@@ -39,6 +48,10 @@ public class Aimer {
     //for bearing
     public static Pose2d targetPoseForAimLeft = new Pose2d(60,58,Math.toRadians(90));
     public static Pose2d targetPoseForAimRight = new Pose2d(144- targetPoseForAimLeft.position.x,58, Math.toRadians(90));
+
+    public static double backLocalizationHeadingForTesting = 90;
+    public static Pose2d localizationPoseBackLeft = new Pose2d(botWidth / 2, botLength / 2 + centerOfRotationOffsetY, Math.toRadians(backLocalizationHeadingForTesting));
+    public static Pose2d localizationPoseBackRight = new Pose2d(144-botWidth/2, botLength/2 + centerOfRotationOffsetY, Math.toRadians(backLocalizationHeadingForTesting));
 
     public static double customPoseX = 0;
     public static double customPoseY = 0;
@@ -67,13 +80,6 @@ public class Aimer {
     public static double goalOutAimFar = 10; // only for aiming
     public static double goalOutForRpmFar = 6; // rpm depends on this // normal val: 15
 
-    public static double centerOfRotationOffsetY = -1.85; // in
-
-    // Relative to center of rotation
-    public static double turretOffsetY = -1.185; // in
-
-    public static double botWidth = 13.07;
-    public static double botLength = 15.56;
 
     private boolean isFarShooting = false;
 
@@ -128,10 +134,10 @@ public class Aimer {
     public void relocalizeForBack(){
         // -2.25 because turret not centered
         if(corner == LocalizeCorner.BACKLEFT) {
-            localizer.setPose(new Pose2d(botWidth / 2, botLength / 2 + centerOfRotationOffsetY, Math.toRadians(90)));
+            localizer.setPose(localizationPoseBackLeft);
         }
         else if(corner == LocalizeCorner.BACKRIGHT){
-            localizer.setPose(new Pose2d(144-botWidth/2, botLength/2 + centerOfRotationOffsetY, Math.toRadians(90)));
+            localizer.setPose(localizationPoseBackRight);
         }
     }
 

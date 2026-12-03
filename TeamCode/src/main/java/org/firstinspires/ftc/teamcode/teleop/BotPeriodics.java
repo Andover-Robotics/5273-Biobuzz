@@ -28,7 +28,7 @@ public class BotPeriodics {
     protected final GamepadEx g1;
     protected final GamepadEx g2;
     protected final Telemetry telemetry;
-    protected double bearingTurnCorrection = 0;
+    protected double bearingTurnCorrection = 0; // newest tick value (use over turnCorrection)
     private double bearingAvoidCorrection = 0;
     public static double BEARING_AVOID_IN_DEGREES = 0.0;
     protected ActionHost actionHost;
