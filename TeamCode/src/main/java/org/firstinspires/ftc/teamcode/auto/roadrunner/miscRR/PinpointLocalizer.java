@@ -15,15 +15,11 @@ import java.util.Objects;
 
 @Config
 public final class PinpointLocalizer implements Localizer {
-    // relative to center of rotation
-    // X and Y are swapped from the regular cartesian X and Y
-    // parX is for forward/back
-    // parY is for right/left
-    public static double parYTicks = -473.780360289; // right/left position of the parallel encoder (in tick units) // in inches - 5.625
-    public static double perpXTicks = -2844.1990679;// forward/back position of the perpendicular encoder (in tick units) // in inches - 0.937
     public static class Params {
-        public double parY = parYTicks;
-        public double perpX = perpXTicks;   ;
+        // relative to center of rotation
+        // X and Y are swapped from the regular cartesian X and Y
+        public double parYTicks = 473.780360289; // right/left position of the parallel (Y) encoder (in tick units), left is pos // in inches - 5.625
+        public double perpXTicks = -2844.1990679;// forward/back position of the perpendicular (X) encoder (in tick units), forward is pos // in inches - 0.937
     }
 
     public static Params PARAMS = new Params();
@@ -41,7 +37,7 @@ public final class PinpointLocalizer implements Localizer {
 
         double mmPerTick = inPerTick * 25.4;
         driver.setEncoderResolution(1 / mmPerTick, DistanceUnit.MM);
-        driver.setOffsets(mmPerTick * PARAMS.perpX, mmPerTick * PARAMS.parY, DistanceUnit.MM);
+        driver.setOffsets(mmPerTick * PARAMS.perpXTicks, mmPerTick * PARAMS.parYTicks, DistanceUnit.MM);
 
         // TODO: reverse encoder directions if needed
         initialParDirection = GoBildaPinpointDriver.EncoderDirection.REVERSED;
