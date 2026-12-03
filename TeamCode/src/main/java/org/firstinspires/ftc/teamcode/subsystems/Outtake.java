@@ -43,7 +43,7 @@ public class Outtake {
     public static double spinupMaxTime = 2750; // ms
     private long inRangeStartTime = -1;
     private long spinupStartTime = -1;
-    public static double INTAKE_MIN_RPM = 3200.0;
+    public static double OUTTAKE_MIN_RPM = 3200.0;
     public static double multiplierForTesting = 1;
 
     private static final double[][] LUT_DATA_CLOSE = {
@@ -205,7 +205,7 @@ public class Outtake {
     public double getRegressionRPM(double range)
     {
         if (Double.isNaN(range) || range <= 0) {
-            return INTAKE_MIN_RPM;
+            return OUTTAKE_MIN_RPM;
         }
 
         return linearInterpolationRegressionRPM(range)/* * multiplierForTesting*/;

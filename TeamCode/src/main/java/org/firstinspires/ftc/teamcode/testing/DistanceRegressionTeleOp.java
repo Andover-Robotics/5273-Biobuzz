@@ -33,6 +33,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private long lastAimUpdate = 0;
     private double lastTurnCorrection = 0;
     private double bearingTurnCorrection = 0;
+    public static double goalHeading = 0;
 
     public static double shooterRPM = 1000;
     public static boolean isFarShoting = false;
@@ -91,6 +92,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
                 lastTurnCorrection = data[0];
                 //shooterRPM = outtake.getRegressionRPM(data[1]);
                 bearingTurnCorrection = data[2];
+                goalHeading = data[3];
             }
 
             turnCorrection = lastTurnCorrection;
@@ -192,6 +194,14 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("Heading Error (deg)", bearingTurnCorrection);
         telemetry.addData("April Lock", continuousAprilTagLock);
         telemetry.addData("Alliance", colorGoalSelected);
+        telemetry.addData("x", drive.localizer.getPose().position.x);
+        telemetry.addData("y", drive.localizer.getPose().position.y);
+        telemetry.addData("heading (deg)", Math.toDegrees(drive.localizer.getPose().heading.log()));
+        telemetry.addData("Goal heading (deg)", goalHeading);
+        telemetry.addData("heading error (deg)", bearingTurnCorrection);
+        telemetry.addData("targetPose for Aim x", Aimer.targetPoseAim.position.x);
+        telemetry.addData("targetPose for Aim y", Aimer.targetPoseAim.position.y);
+
         telemetry.update();
     }
 }

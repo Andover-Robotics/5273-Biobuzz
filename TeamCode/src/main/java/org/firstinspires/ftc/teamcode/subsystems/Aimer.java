@@ -70,7 +70,7 @@ public class Aimer {
     public static double centerOfRotationOffsetY = -1.85; // in
 
     // Relative to center of rotation
-    public static double turretOffsetY = -0.41; // in
+    public static double turretOffsetY = -1.185; // in
 
     public static double botWidth = 13.07;
     public static double botLength = 15.56;
