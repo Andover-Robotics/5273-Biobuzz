@@ -13,7 +13,7 @@ public class TurretInProgress {
     public static double servoOffset = 173.0;
 
 
-    public Turret(HardwareMap hardwareMap) {
+    public TurretInProgress(HardwareMap hardwareMap) {
         servo1 = new SimpleServo(hardwareMap, "turretServo1", 0, 360);
         servo2 = new SimpleServo(hardwareMap, "turretServo2", 0, 360);
     }

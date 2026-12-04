@@ -54,6 +54,10 @@ public class CloseFifteenBlueGateIntake extends LinearOpMode {
     public static double gatePoseEndY = CloseFifteenRedGateIntake.gatePoseEndY;
     public static double gatePoseEndX = 144 - CloseFifteenRedGateIntake.gatePoseEndX;
 
+    public static double gatePoseOverflowAngle = 180 - CloseFifteenBlueGateIntake.gatePoseOverflowAngle;
+    public static double gatePoseOverflowY = CloseFifteenRedGateIntake.gatePoseOverflowY;
+    public static double gatePoseOverflowX = 144 - CloseFifteenRedGateIntake.gatePoseOverflowX;
+
     public static double gate2YOffset = 0.5;
 
 
@@ -74,11 +78,13 @@ public class CloseFifteenBlueGateIntake extends LinearOpMode {
     public static Pose2d gatePoseStart = new Pose2d(gatePoseStartX, gatePoseStartY, Math.toRadians(gateAngle));
     public static Pose2d gatePoseEnd = new Pose2d(gatePoseEndX, gatePoseEndY, Math.toRadians(gateAngle));
 
+    public static Pose2d gatePoseOverflow = new Pose2d(gatePoseOverflowX, gatePoseOverflowY, Math.toRadians(gatePoseOverflowAngle));
+
     public static Pose2d shootPos = new Pose2d(shootX, shootY, Math.toRadians(180));
     public static Pose2d leavePos = CloseTwelveBlue.leavePos;
 
     public static double gateWaitSeconds = CloseFifteenRedGateIntake.gateWaitSeconds;
-
+    public static double gateOverflowWaitSeconds = CloseFifteenRedGateIntake.gateWaitSeconds;
 
     public Action madeAuto;
 
@@ -108,6 +114,8 @@ public class CloseFifteenBlueGateIntake extends LinearOpMode {
                 .stopAndAdd(botActions.startIntake())
                 .strafeToSplineHeading(gatePoseEnd.position, gatePoseEnd.heading.log())
                 .waitSeconds(gateWaitSeconds)
+                .strafeToSplineHeading(gatePoseOverflow.position, gatePoseOverflow.heading.log())
+                .waitSeconds(gateOverflowWaitSeconds)
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))

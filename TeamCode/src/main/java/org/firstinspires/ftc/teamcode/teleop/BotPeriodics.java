@@ -132,12 +132,12 @@ public class BotPeriodics {
         double leftTrigger = g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
         double rightTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+        if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.run();
             if (!initialBackwardsTransfer)
                 storage.runTransfer();
         }
-        else if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+        else if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.runBackwards(); // only run intake backwards to eject only 4th ball
             if (!initialBackwardsTransfer)
                 storage.stopTransfer();
