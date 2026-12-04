@@ -62,8 +62,21 @@ public class Storage {
         transfer.set(1);
     }
 
+    public double getIntakeCurrent() {
+        return intake.getCurrentAmps();
+    }
+
+    public double getTransferCurrent() {
+        return transfer.motorEx.getCurrent(CurrentUnit.AMPS);
+
+    }
+
+    public double getCurrent() {
+        return current;
+    }
+
     public void updateForIfFull() {
-        current = intake.getCurrentAmps() + transfer.motorEx.getCurrent(CurrentUnit.AMPS);
+        current = getIntakeCurrent() + getTransferCurrent();
         if (!(current >= fullCurrentThresholdAmps)) {
             fullDurationTimer.reset();
         }
@@ -71,9 +84,5 @@ public class Storage {
 
     public boolean isFull() {
         return current >= fullCurrentThresholdAmps && fullDurationTimer.milliseconds() >= fullDurationThreshold;
-    }
-
-    public double getCurrent() {
-        return current;
     }
 }

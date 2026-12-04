@@ -44,7 +44,7 @@ public class Outtake {
     private long inRangeStartTime = -1;
     private long spinupStartTime = -1;
     public static double OUTTAKE_MIN_RPM = 3200.0;
-    public static double multiplierForTesting = 1;
+    public static double MULTIPLIER_FOR_TESTING = 1.17;
 
     private static final double[][] LUT_DATA_CLOSE = {
             {44.82, 2810},
@@ -208,7 +208,7 @@ public class Outtake {
             return OUTTAKE_MIN_RPM;
         }
 
-        return linearInterpolationRegressionRPM(range)/* * multiplierForTesting*/;
+        return linearInterpolationRegressionRPM(range) * MULTIPLIER_FOR_TESTING;
     }
 
     // Within the range and has been in range for spinupInRangeMinTime

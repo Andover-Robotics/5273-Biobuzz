@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.arcrobotics.ftclib.hardware.motors.Motor;
+import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.MotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -14,12 +14,20 @@ public class Intake {
     public static double INTAKING_POWER = 0.85;
     public static double INTAKING_POWER_AUTO = 1;
 
+    public static double flowerIntakeUpPos = 0.8378;
+    public static double flowerIntakeDownPos = 0.48;
+
+    public static boolean flowerIntakeIsDown = false;
+
     private MotorEx intakeMotor;
+    private SimpleServo flowerIntake;
 
     public Intake(HardwareMap hardwareMap)
     {
         intakeMotor = new MotorEx(hardwareMap, "intake");
         intakeMotor.setInverted(true);
+
+        flowerIntake = new SimpleServo(hardwareMap, "flowerIntake", 0, 360);
     }
     public void stop()
     {
@@ -60,6 +68,20 @@ public class Intake {
     public double getCurrentAmps() {
         return intakeMotor.motorEx.getCurrent(CurrentUnit.AMPS);
     }
+
+    // Flower intake
+    public void setFlowerIntakeDown()
+    {
+        flowerIntake.setPosition(flowerIntakeDownPos);
+        flowerIntakeIsDown = true;
+    }
+
+    public void setFlowerIntakeUp() {
+        flowerIntake.setPosition(flowerIntakeUpPos);
+        flowerIntakeIsDown = false;
+
+    }
+
 }
 
 //this is js a comment it shouldn't mess anything up righT

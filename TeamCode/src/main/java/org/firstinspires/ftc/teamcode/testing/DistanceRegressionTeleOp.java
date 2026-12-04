@@ -81,6 +81,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
         drive.updatePoseEstimate();
+        storage.updateForIfFull();
         outtake.periodic();
         turnCorrection = 0;
 
@@ -190,11 +191,11 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
             if (colorGoalSelected.equals("Blue"))
-                aprilAimer.relocalizeForBack();
+                aprilAimer.localizeForBackLeft();
             else if (colorGoalSelected.equals("Red"))
-                aprilAimer.relocalizeForBack();
+                aprilAimer.localizeForBackRight();
             else {
-                aprilAimer.relocalizeForBack();
+                aprilAimer.localizeForBackLeft();
             }
         }
 
@@ -223,6 +224,9 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("Loop time: ", now - lastTick);
         lastTick = now;
         */
+        telemetry.addData("Transfer Current", storage.getIntakeCurrent());
+        telemetry.addData("Intake Current", storage.getIntakeCurrent());
+        telemetry.addData("Total Current", storage.getCurrent());
         telemetry.update();
     }
 }

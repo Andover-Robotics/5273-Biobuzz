@@ -96,13 +96,6 @@ public class BotPeriodics {
             handleAimLock();
         }
 
-        if (g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) && aimlock == false) {
-            manualTurretAim = true;
-        }
-        if (g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            manualTurretAim = false;
-        }
-
         if (g2.wasJustPressed(GamepadKeys.Button.RIGHT_STICK_BUTTON)) {
             turnCurrentSensingOff = false;
         }
@@ -166,6 +159,13 @@ public class BotPeriodics {
         }
         else {
             setCurrentAutoAimlock(true);
+        }
+
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeDown();
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeUp();
         }
     }
 
@@ -385,10 +385,23 @@ public class BotPeriodics {
             g1.gamepad.rumbleBlips(1);
             g2.gamepad.rumbleBlips(1);
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.relocalizeForBack();
-        } else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)){
-            aimer.localizeForFront();
+        if (g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
+            aimer.setLeftTarget();
+        } else if (g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)){
+            aimer.setRightTarget();
+        }
+
+        if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
+            aimer.localizeForBackLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
+            aimer.localizeForBackRight();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
+            aimer.localizeForFrontLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
+            aimer.localizeForFrontRight();
         }
 
         if ((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) {

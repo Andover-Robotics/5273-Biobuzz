@@ -23,7 +23,8 @@ public class Movement {
     //private final IMU imu;
     private final double STRAFE_MULTIPLIER = 1.0, ROTATION_MULTIPLIER = 1.0;
     private final double SLOW_MULTIPLIER = 1.0;
-    public static double frontFeedForward = 0.07;
+    public static double frontFeedForward = 0.00;
+    public static double frontRightFeedForward = 0.14;
     private boolean slowToggled = false;
 
     /**
@@ -66,7 +67,7 @@ public class Movement {
 
         double denominator = Math.max(1.0, Math.abs(axial) + Math.abs(lateral) + Math.abs(yaw));
         leftFrontPower += Math.signum(leftFrontPower) * frontFeedForward;
-        rightFrontPower += Math.signum(rightFrontPower) * frontFeedForward;
+        rightFrontPower += Math.signum(rightFrontPower) * frontFeedForward  + Math.signum(rightFrontPower) * frontRightFeedForward;
 
         leftFrontPower /= denominator;
         rightFrontPower /= denominator;
