@@ -44,6 +44,18 @@ public class LeftAuto extends LinearOpMode {
     //shoot pos
     public static double shootY = RightAuto.shootY;
     public static double shootX = 144 - RightAuto.shootX;
+
+    public static double cornerIntakeStartX = 144 - RightAuto.cornerIntakeStartX;
+    public static double cornerIntakeStartY = RightAuto.cornerIntakeStartY;
+    public static double cornerIntakeStartAngle = RightAuto.cornerIntakeStartAngle;
+
+    public static double cornerIntakeEndX = 144 - RightAuto.cornerIntakeEndX;
+    public static double cornerIntakeEndY = RightAuto.cornerIntakeEndY;
+    public static double cornerIntakeEndAngle = RightAuto.cornerIntakeEndAngle;
+
+    public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
+    public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
+
     public static double secondShootRowOffsetX = -RightAuto.secondShootRowOffsetX;
     public static double secondShootRowOffsetY = RightAuto.secondShootRowOffsetY;
     public static double gateShootOffsetX = -RightAuto.gateShootOffsetX;
@@ -100,7 +112,15 @@ public class LeftAuto extends LinearOpMode {
                 .strafeToSplineHeading(shootPos.position, shootPos.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
-                /*
+                .stopAndAdd(botActions.startIntake())
+                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading)
+                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading)
+                .stopAndAdd(botActions.runContinuousIntake())
+
+                .stopAndAdd(botActions.actionSetAimlock(true))
+                .strafeToSplineHeading(new Vector2d(shootPos.position.x, shootPos.position.y), shootPos.heading.log())
+                .stopAndAdd(botActions.actionOuttake(isFarShooting))
+        /*
                 // row 1
                 .strafeToSplineHeading(rowOneStart.position, rowOneStart.heading.log())
                 .stopAndAdd(botActions.startIntake())

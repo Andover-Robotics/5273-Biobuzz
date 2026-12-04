@@ -28,8 +28,8 @@ public class RightAuto extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = 54.0;
-    public static double startY = 131;
+    public static double startX = 144 + (Aimer.botWidth / 2);
+    public static double startY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY);
     public static double startAngle = Math.toRadians(90);
 
     public static double intakingAngle = Math.toRadians(0);
@@ -42,8 +42,20 @@ public class RightAuto extends LinearOpMode {
     public static double[] rowForwards = {28, 34, 38};
 
     //shoot pos
-    public static double shootY = 48.0;
-    public static double shootX = 90.0;
+    public static double shootX = 144 - 6.7 + (Aimer.botWidth / 2);
+    public static double shootY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY); // add the distance from shooter center(localizing from here) to back of bot
+
+    public static double cornerIntakeStartX = 144 - (Aimer.botWidth / 2);
+    public static double cornerIntakeStartY = 14 + (Aimer.botLength / 2);
+    public static double cornerIntakeStartAngle = -90;
+
+    public static double cornerIntakeEndX = 144 - (Aimer.botWidth / 2);
+    public static double cornerIntakeEndY = (Aimer.botLength / 2);
+    public static double cornerIntakeEndAngle = -90;
+
+    public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
+    public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
+
     public static double secondShootRowOffsetX = -12;
     public static double secondShootRowOffsetY = -11;
     public static double gateShootOffsetX = -12;
@@ -99,6 +111,14 @@ public class RightAuto extends LinearOpMode {
                 .strafeToSplineHeading(shootPos.position, shootPos.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
+                .stopAndAdd(botActions.startIntake())
+                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading)
+                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading)
+                .stopAndAdd(botActions.runContinuousIntake())
+
+                .stopAndAdd(botActions.actionSetAimlock(true))
+                .strafeToSplineHeading(new Vector2d(shootPos.position.x, shootPos.position.y), shootPos.heading.log())
+                .stopAndAdd(botActions.actionOuttake(isFarShooting))
         /*
                 // row 1
                 .strafeToSplineHeading(rowOneStart.position, rowOneStart.heading.log())
