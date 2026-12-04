@@ -161,9 +161,15 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
             intake.run();
+            storage.runTransfer();
+        }
+        else if (g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
+            intake.run();
+            storage.runTransfer(true);
         }
         else {
             intake.stop();
+            storage.stopTransfer();
         }
 
         if (g2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
@@ -179,6 +185,13 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT))
             aprilTag.scanObeliskTag();
+
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeDown();
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            intake.setFlowerIntakeUp();
+        }
 
         if (g1.wasJustPressed(GamepadKeys.Button.A)) {
             continuousAprilTagLock = true;
@@ -224,7 +237,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("Loop time: ", now - lastTick);
         lastTick = now;
         */
-        telemetry.addData("Transfer Current", storage.getIntakeCurrent());
+        telemetry.addData("Transfer Current", storage.getTransferCurrent());
         telemetry.addData("Intake Current", storage.getIntakeCurrent());
         telemetry.addData("Total Current", storage.getCurrent());
         telemetry.update();

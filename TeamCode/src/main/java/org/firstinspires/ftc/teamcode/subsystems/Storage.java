@@ -16,10 +16,10 @@ public class Storage {
 
     public static double gateClosedPos = 0.42;
     public static double gateOpenPos = 0.27;
-    public static double TRANSFER_POWER_CLOSE = 1.0;
-    public static double TRANSFER_POWER_FAR = 1.0;
+    public static double TRANSFER_POWER_INTAKING = 0.85;
+    public static double TRANSFER_POWER_OUTTAKING = 0.65;
     public static double fullDurationThreshold = 300; // ms
-    public static double fullCurrentThresholdAmps = 7.5; // amps
+    public static double fullCurrentThresholdAmps = 10.067; // amps
     private ElapsedTime fullDurationTimer;
     private double current = 0; // amps
 
@@ -41,17 +41,17 @@ public class Storage {
 
     }
 
-    public void runTransfer(boolean isFarShooting) {
-        if (isFarShooting) {
-            transfer.set(TRANSFER_POWER_FAR);
-        }
-        else {
-            transfer.set(TRANSFER_POWER_CLOSE);
-        }
+    public void runTransfer() {
+        transfer.set(TRANSFER_POWER_INTAKING);
     }
 
-    public void runTransfer() {
-        transfer.set(TRANSFER_POWER_CLOSE);
+    public void runTransfer(boolean runOuttakingTransferPower) {
+        if (runOuttakingTransferPower) {
+            transfer.set(TRANSFER_POWER_OUTTAKING);
+        }
+        else {
+            runTransfer();
+        }
     }
 
     public void stopTransfer() {

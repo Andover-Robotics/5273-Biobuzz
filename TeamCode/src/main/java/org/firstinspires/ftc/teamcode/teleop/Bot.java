@@ -13,7 +13,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
-import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 
 @Config
@@ -27,8 +26,10 @@ public class Bot extends BotPeriodics {
     public static double minMsWithinRangeToFire = 75;
     public static double FIRE_TIME = 1.0; // sec
 
-    public static double EJECT_TIME = 0.1; // sec
-    public static double INTAKE_TIME_AFTER_EJECT_5TH= 0.15; // sec
+    //TODO: Automation where you automatically run eject action when you detect 5 balls (using current most likely), or if not just give feedback somehow to run it
+    public static double EJECT_TIME = 0.035; // sec
+    public static double STOP_TIME_AFTER_EJECT_5TH= 0.1; // sec
+    public static double INTAKE_TIME_AFTER_STOP_TIME= 0.075; // sec
 
     public static Pose2d startPose = new Pose2d(0, 0, 0);
 
@@ -63,12 +64,12 @@ public class Bot extends BotPeriodics {
         }
 
         handlePeriodics();
-        handleIntakeFeedback();
+        handleIntakeFeedbackAndActions();
         handleOuttakeActions();
     }
 
     // MAINLINE HANDLERS
-    private void handleIntakeFeedback() {
+    private void handleIntakeFeedbackAndActions() {
         if(storage.isFull() && !turnCurrentSensingOff){
             if (!manualTurretAim)
                 setAimlock(true);
@@ -79,6 +80,10 @@ public class Bot extends BotPeriodics {
 
                 setRumbledAlready(true);
             }
+        }
+
+        if (g1.wasJustPressed(GamepadKeys.Button.A)) {
+            actionHost.start(actionEjectFifth());
         }
     }
 
@@ -109,7 +114,7 @@ public class Bot extends BotPeriodics {
                     return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
                 new InstantAction(intake::run),
-                new InstantAction(storage::runTransfer),
+                new InstantAction(() -> storage.runTransfer(true)),
                 new InstantAction(storage::openGate),
                 new SleepAction(FIRE_TIME),
                 new InstantAction(storage::closeGate),
@@ -133,8 +138,10 @@ public class Bot extends BotPeriodics {
         return new SequentialAction(
                 new InstantAction(intake::runBackwards),
                 new SleepAction(EJECT_TIME),
+                new InstantAction(intake::stop),
+                new SleepAction(STOP_TIME_AFTER_EJECT_5TH),
                 new InstantAction(intake::run),
-                new SleepAction(INTAKE_TIME_AFTER_EJECT_5TH),
+                new SleepAction(INTAKE_TIME_AFTER_STOP_TIME),
                 new InstantAction(intake::stop)
         );
     }

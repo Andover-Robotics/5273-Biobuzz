@@ -280,7 +280,14 @@ public class LocalizedAimingTester extends LinearOpMode {
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
                 aimer.localizeForBackLeft();
         }
-        
+
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeDown();
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            intake.setFlowerIntakeUp();
+        }
+
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
                 aimer.localizeForCustom();
         }

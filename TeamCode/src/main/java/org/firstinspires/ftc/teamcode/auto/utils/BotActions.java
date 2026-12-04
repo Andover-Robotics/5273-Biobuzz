@@ -100,7 +100,7 @@ public class BotActions {
                     return !outtake.inRange(withinRpmRange, 100);
                 },
                 new InstantAction(intake::run),
-                new InstantAction(() -> storage.runTransfer(isFarShooting)),
+                new InstantAction(() -> storage.runTransfer()),
                 new InstantAction(storage::openGate),
                 new SleepAction(FIRE_TIME),
                 new InstantAction(storage::closeGate),

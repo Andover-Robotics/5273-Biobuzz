@@ -48,7 +48,7 @@ public class BotPeriodics {
 
     protected double[] targetData = {0,0,0};
 
-    public static boolean continuousIntake = true;
+    public static boolean continuousIntake = false;
     public static boolean manualTurretAim = false;
     private double manualTurretTarget = 0;
     public static double turretlLeftStickMult = 5.0;
@@ -135,7 +135,7 @@ public class BotPeriodics {
         if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.run();
             if (!initialBackwardsTransfer)
-                storage.runTransfer(isFarShooting);
+                storage.runTransfer();
         }
         else if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.runBackwards(); // only run intake backwards to eject only 4th ball
@@ -164,7 +164,7 @@ public class BotPeriodics {
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {
             intake.setFlowerIntakeDown();
         }
-        else if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
             intake.setFlowerIntakeUp();
         }
     }
@@ -194,7 +194,7 @@ public class BotPeriodics {
             storage.runTransferBackwards();
         } else if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             if (!initialBackwardsTransfer)
-                storage.runTransfer(isFarShooting);
+                storage.runTransfer();
             intake.run();
         } else if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y)) {
             storage.runTransferBackwards();
@@ -227,6 +227,8 @@ public class BotPeriodics {
     // Periodic Handlers
     protected void handleTelemetry()
     {
+        // /* WHEN GAMETIME NO TELEMETRY
+
         /*telemetry.addData("Field Centric", fieldCentric);
         telemetry.addData("Outtake RPM", outtake.getMeasuredRPM());
         telemetry.addData("Target RMP", outtake.getTargetRPM());*/
@@ -245,7 +247,9 @@ public class BotPeriodics {
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());*/
-        telemetry.update();
+        telemetry.update(); 
+
+        // */ WHEN GAMETIME NO TELEMETRY
     }
 
     protected void handleAllianceSelection() {
