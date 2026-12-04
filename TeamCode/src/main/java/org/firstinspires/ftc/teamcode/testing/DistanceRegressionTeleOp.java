@@ -165,7 +165,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
         else if (g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
             intake.run();
-            storage.runTransfer(true);
+            storage.runTransfer();
         }
         else {
             intake.stop();

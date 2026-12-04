@@ -28,22 +28,22 @@ public class CloseFifteenRedGateIntake extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = CloseTwelveRed.startX;
-    public static double startY = CloseTwelveRed.startY;
+    public static double startX = 110.0;
+    public static double startY = 131;
     public static double startAngle = Math.toRadians(90);
 
     public static double intakingAngle = Math.toRadians(0);
 
     //row numerations start at 0 for ease
     //array of row y
-    public static double[] rowStartY = CloseTwelveRed.rowStartY;
-    public static double[] rowStartX = CloseTwelveRed.rowStartX;
+    public static double[] rowStartY = {86.5, 57.12, 38.0};
+    public static double[] rowStartX = {107.0, 102.0, 94.0};
     // array of how far to go forward in each row
-    public static double[] rowForwards = CloseTwelveRed.rowForwards;
+    public static double[] rowForwards = {28, 34, 38};
 
     //shoot pos
-    public static double shootY = CloseTwelveRed.shootY;
-    public static double shootX = CloseTwelveRed.shootX;
+    public static double shootY = 88.0;
+    public static double shootX = 90.0;
     public static double secondShootRowOffsetX = -12;
     public static double secondShootRowOffsetY = -11;
     public static double gateShootOffsetX = -12;
@@ -80,7 +80,7 @@ public class CloseFifteenRedGateIntake extends LinearOpMode {
     public static Pose2d gatePoseOverflow = new Pose2d(gatePoseOverflowX, gatePoseOverflowY, Math.toRadians(gatePoseOverflowAngle));
 
     public static Pose2d shootPos = new Pose2d(shootX, shootY, Math.toRadians(0));
-    public static Pose2d leavePos = CloseTwelveRed.leavePos;
+    public static Pose2d leavePos = new Pose2d(103, 72, Math.toRadians(0));
 
     public static double gateWaitSeconds = 1.6;
     public static double gateOverflowWaitSeconds = 0.0;

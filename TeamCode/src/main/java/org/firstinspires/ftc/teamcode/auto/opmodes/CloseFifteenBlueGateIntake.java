@@ -28,22 +28,22 @@ public class CloseFifteenBlueGateIntake extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = CloseTwelveBlue.startX;
-    public static double startY = CloseTwelveBlue.startY;
+    public static double startX = 144 - CloseFifteenRedGateIntake.startX;
+    public static double startY = CloseFifteenRedGateIntake.startY;
     public static double startAngle = Math.toRadians(90);
 
     public static double intakingAngle = Math.toRadians(180);
 
     //row numerations start at 0 for ease
     //array of row y
-    public static double[] rowStartY = CloseTwelveBlue.rowStartY;
-    public static double[] rowStartX = CloseTwelveBlue.rowStartX;
+    public static double[] rowStartY = {CloseFifteenRedGateIntake.rowStartY[0], CloseFifteenRedGateIntake.rowStartY[1], CloseFifteenRedGateIntake.rowStartY[2]};
+    public static double[] rowStartX = {144 - CloseFifteenRedGateIntake.rowStartX[0], 144 - CloseFifteenRedGateIntake.rowStartX[1], 144 - CloseFifteenRedGateIntake.rowStartX[2]};
     // array of how far to go forward in each row
-    public static double[] rowForwards = CloseTwelveBlue.rowForwards;
+    public static double[] rowForwards = CloseFifteenRedGateIntake.rowForwards;
 
     //shoot pos
-    public static double shootY = CloseTwelveBlue.shootY;
-    public static double shootX = CloseTwelveBlue.shootX;
+    public static double shootY = CloseFifteenRedGateIntake.shootY;
+    public static double shootX = 144 - CloseFifteenRedGateIntake.shootX;
     public static double secondShootRowOffsetX = -CloseFifteenRedGateIntake.secondShootRowOffsetX;
     public static double secondShootRowOffsetY = CloseFifteenRedGateIntake.secondShootRowOffsetY;
     public static double gateShootOffsetX = -CloseFifteenRedGateIntake.gateShootOffsetX;
@@ -81,7 +81,7 @@ public class CloseFifteenBlueGateIntake extends LinearOpMode {
     public static Pose2d gatePoseOverflow = new Pose2d(gatePoseOverflowX, gatePoseOverflowY, Math.toRadians(gatePoseOverflowAngle));
 
     public static Pose2d shootPos = new Pose2d(shootX, shootY, Math.toRadians(180));
-    public static Pose2d leavePos = CloseTwelveBlue.leavePos;
+    public static Pose2d leavePos = new Pose2d(144 - CloseFifteenRedGateIntake.leavePos.position.x, CloseFifteenRedGateIntake.leavePos.position.y, Math.toRadians(180));
 
     public static double gateWaitSeconds = CloseFifteenRedGateIntake.gateWaitSeconds;
     public static double gateOverflowWaitSeconds = CloseFifteenRedGateIntake.gateWaitSeconds;

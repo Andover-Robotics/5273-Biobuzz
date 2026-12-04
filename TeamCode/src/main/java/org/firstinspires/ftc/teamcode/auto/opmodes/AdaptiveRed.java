@@ -28,22 +28,22 @@ public class AdaptiveRed extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = CloseTwelveRed.startX;
-    public static double startY = CloseTwelveRed.startY;
+    public static double startX = CloseFifteenRedGateIntake.startX;
+    public static double startY = CloseFifteenRedGateIntake.startY;
     public static double startAngle = Math.toRadians(90);
 
     public static double intakingAngle = Math.toRadians(0);
 
     //row numerations start at 0 for ease
     //array of row y
-    public static double[] rowStartY = CloseTwelveRed.rowStartY;
-    public static double[] rowStartX = CloseTwelveRed.rowStartX;
+    public static double[] rowStartY = CloseFifteenRedGateIntake.rowStartY;
+    public static double[] rowStartX = CloseFifteenRedGateIntake.rowStartX;
     // array of how far to go forward in each row
-    public static double[] rowForwards = CloseTwelveRed.rowForwards;
+    public static double[] rowForwards = CloseFifteenRedGateIntake.rowForwards;
 
     //shoot pos
-    public static double shootY = CloseTwelveRed.shootY;
-    public static double shootX = CloseTwelveRed.shootX;
+    public static double shootY = CloseFifteenRedGateIntake.shootY;
+    public static double shootX = CloseFifteenRedGateIntake.shootX;
     public static double secondShootRowOffsetX = -12;
     public static double secondShootRowOffsetY = -11;
     public static double gateShootOffsetX = -12;
@@ -81,7 +81,7 @@ public class AdaptiveRed extends LinearOpMode {
 
 
     public static Pose2d shootPos = new Pose2d(shootX, shootY, Math.toRadians(0));
-    public static Pose2d leavePos = CloseTwelveRed.leavePos;
+    public static Pose2d leavePos = CloseFifteenRedGateIntake.leavePos;
 
     public static double gateWaitSeconds = 1.6;
     public static double gateOverflowWaitSeconds = 0.0;

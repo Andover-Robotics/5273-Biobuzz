@@ -82,7 +82,7 @@ public class Bot extends BotPeriodics {
             }
         }
 
-        if (g1.wasJustPressed(GamepadKeys.Button.A)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.A) || g2.wasJustPressed(GamepadKeys.Button.B)) {
             actionHost.start(actionEjectFifth());
         }
     }
@@ -113,7 +113,7 @@ public class Bot extends BotPeriodics {
                     outtake.set(getTargetRPM());
                     return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
-                new InstantAction(intake::run),
+                new InstantAction(() -> intake.run(true)),
                 new InstantAction(() -> storage.runTransfer(true)),
                 new InstantAction(storage::openGate),
                 new SleepAction(FIRE_TIME),
