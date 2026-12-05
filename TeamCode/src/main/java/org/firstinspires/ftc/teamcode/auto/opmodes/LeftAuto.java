@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.teleop.MainTeleop;
 
 @Config
 @Autonomous(name = "Biobuzz Left Auto", group = "Autonomous")
-@Disabled
 public class LeftAuto extends LinearOpMode {
     private Hardware hardware;
     private BotActions botActions;
@@ -30,7 +29,7 @@ public class LeftAuto extends LinearOpMode {
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
     public static double startX = 144 - RightAuto.startX;
     public static double startY = RightAuto.startY;
-    public static double startAngle = Math.toRadians(90);
+    public static double startAngle = Math.toRadians(-90);
 
     public static double intakingAngle = Math.toRadians(180);
 

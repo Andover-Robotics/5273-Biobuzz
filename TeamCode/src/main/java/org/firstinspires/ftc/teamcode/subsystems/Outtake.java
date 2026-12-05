@@ -44,7 +44,7 @@ public class Outtake {
     private long inRangeStartTime = -1;
     private long spinupStartTime = -1;
     public static double OUTTAKE_MIN_RPM = 3200.0;
-    public static double MULTIPLIER_FOR_TESTING = 1.067;
+    public static double MULTIPLIER_FOR_TESTING = 1.025;
 
     private static final double[][] LUT_DATA_CLOSE = {
             {44.82, 2810},

@@ -9,8 +9,8 @@ public class TurretInProgress {
     private final SimpleServo servo1;
     private final SimpleServo servo2;
     private double angle = -67.0;
-    public static double actualRangeOfMotion = 322.0;
-    public static double servoOffset = 173.0;
+    public static double actualRangeOfMotion = 322.0; // adjust until accurate when turning in place
+    public static double servoOffset = -10.0; // Try to minimize, nonzero shifts wrap around zone
 
 
     public TurretInProgress(HardwareMap hardwareMap) {
@@ -26,22 +26,36 @@ public class TurretInProgress {
         rotate(0.0);
     }
 
-    public void rotate(double angle) {
-        double halfRange = actualRangeOfMotion / 2.0; // 161.0 deg for 322.0 deg travel
+    public void rotate(double targetAngle) {
 
-        // Shortest signed angle from center (0 deg) in [-180, 180]
-        double signedError = wrapAngleNegPos180(angle);
+        /*        0.5
+                1.0 0.0
+         when angle is 0 degrees + servoOffset, servo sets to 0.5
+         when angle is actualRangeOfMotion / 2, servo sets to 0.0
+         when angle is -actualRangeOfMotion / 2, servo sets to 1.0
 
-        // Clamp to physical travel limits [-161, +161] before normalizing to [0, 1]
-        double clampedError = Math.max(-halfRange, Math.min(halfRange, signedError));
+         The spot where the turret needs to do a 360 is in the back
+        */
 
-        // Map [-halfRange, +halfRange] -> [0.0, 1.0] (center -> 0.5)
-        // Flip sign if your servo rotation direction is inverted relative to turret angle
-        double servoPos = 0.5 - (clampedError / actualRangeOfMotion);
+        double halfRange = actualRangeOfMotion / 2.0;
+
+        double adjustedAngle = targetAngle + servoOffset;
+
+        //physical limits
+        double clampedAngle = Math.max(
+            -halfRange,
+            Math.min(halfRange, adjustedAngle)
+        );
+
+        // turret angle to servo position
+        double servoPos =
+            0.5 - (clampedAngle / actualRangeOfMotion);
 
         servo1.setPosition(servoPos);
         servo2.setPosition(servoPos);
-        this.angle = clampedError;
+
+        // excluding calibration offset
+        this.angle = clampedAngle - servoOffset;
     }
 
     private double wrapAngle360(double angle) {

@@ -17,9 +17,9 @@ public class Storage {
     public static double gateClosedPos = 0.42;
     public static double gateOpenPos = 0.27;
     public static double TRANSFER_POWER_INTAKING = 0.85;
-    public static double TRANSFER_POWER_OUTTAKING = 0.6;
+    public static double TRANSFER_POWER_OUTTAKING = 0.65;
     public static double fullDurationThreshold = 300; // ms
-    public static double fullCurrentThresholdAmps = 11.67; // amps
+    public static double fullCurrentThresholdAmps = 11.7; // amps
     private ElapsedTime fullDurationTimer;
     private double current = 0; // amps
 

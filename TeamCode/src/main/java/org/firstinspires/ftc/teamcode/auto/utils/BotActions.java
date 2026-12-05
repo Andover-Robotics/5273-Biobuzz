@@ -38,7 +38,7 @@ public class BotActions {
     private boolean aimlock = false;
     private long lastAimUpdate = 0;
     private static final long AIM_UPDATE_INTERVAL_MS = 0;
-    public static double FIRE_TIME = 0.85;
+    public static double FIRE_TIME = 1.267;
     protected double[] targetData = {0,0,0};
     public static double withinRpmRange = 200;
     public static double minMsWithinRangeToFire = 75;

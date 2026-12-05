@@ -24,7 +24,7 @@ public class Bot extends BotPeriodics {
 
     public static double withinRpmRange = 350; // tune, responsiveness over accuracy
     public static double minMsWithinRangeToFire = 75;
-    public static double FIRE_TIME = 1.0; // sec
+    public static double FIRE_TIME = 1.267; // sec
 
     //TODO: Automation where you automatically run eject action when you detect 5 balls (using current most likely), or if not just give feedback somehow to run it
     public static double EJECT_TIME = 0.035; // sec

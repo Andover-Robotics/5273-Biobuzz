@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.teleop.MainTeleop;
 
 @Config
 @Autonomous(name = "Biobuzz Right Auto", group = "Autonomous")
-@Disabled
 public class RightAuto extends LinearOpMode {
     private Hardware hardware;
     private BotActions botActions;
@@ -30,7 +29,7 @@ public class RightAuto extends LinearOpMode {
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
     public static double startX = 144 + (Aimer.botWidth / 2);
     public static double startY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY);
-    public static double startAngle = Math.toRadians(90);
+    public static double startAngle = Math.toRadians(-90);
 
     public static double intakingAngle = Math.toRadians(0);
 
@@ -42,7 +41,7 @@ public class RightAuto extends LinearOpMode {
     public static double[] rowForwards = {28, 34, 38};
 
     //shoot pos
-    public static double shootX = 144 - 6.7 + (Aimer.botWidth / 2);
+    public static double shootX = 144 - 16.7 + (Aimer.botWidth / 2);
     public static double shootY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY); // add the distance from shooter center(localizing from here) to back of bot
 
     public static double cornerIntakeStartX = 144 - (Aimer.botWidth / 2);

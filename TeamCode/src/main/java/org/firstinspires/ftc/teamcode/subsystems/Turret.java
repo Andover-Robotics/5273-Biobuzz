@@ -10,7 +10,7 @@ public class Turret {
     private final SimpleServo servo2;
     private double angle = -67.0;
     public static double actualRangeOfMotion = 322.0;
-    public static double servoOffset = 173.0;
+    public static double servoOffset = -10.0;
 
 
     public Turret(HardwareMap hardwareMap) {
@@ -30,8 +30,8 @@ public class Turret {
         /*        0.5
                 1.0 0.0
          when angle is 0 degrees + servoOffset, servo sets to 0.5
-         when angle is 180 degrees + servoOffset, servo sets to 0.0
-         when angle is -180 degrees + servoOffset, servo sets to 1.0
+         when angle is actualRangeOfMotion / 2 + servoOffset, servo sets to 0.0
+         when angle is -actualRangeOfMotion / 2, servo sets to 1.0
 
          The spot where the turret needs to do a 360 is in the back
         */

@@ -37,7 +37,7 @@ public class BotPeriodics {
     public static boolean fieldCentric = false;
     public static boolean drivetrainAim = false;
     protected boolean aimlock = false;
-    public static boolean useMecanumAvoid = true;
+    public static boolean useMecanumAvoid = false;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
     protected long lastAimUpdate = 0;
@@ -66,6 +66,8 @@ public class BotPeriodics {
     protected boolean currentAutoAimlock = true;
     protected boolean turnCurrentSensingOff = false;
 
+    public double multThing;
+
     public BotPeriodics(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean useMovement, boolean isFarShooting) {
         this.isFarShooting = isFarShooting;
         intake = new Intake(hardwareMap);
@@ -81,6 +83,8 @@ public class BotPeriodics {
         telemetry = tele;
         twoMovementMode = useMovement;
         servoOffset = turret.getServoOffset();
+
+        multThing = outtake.MULTIPLIER_FOR_TESTING;
     }
 
     protected void handlePeriodics()
@@ -227,19 +231,18 @@ public class BotPeriodics {
     // Periodic Handlers
     protected void handleTelemetry()
     {
-        // /* WHEN GAMETIME NO TELEMETRY
 
         /*telemetry.addData("Field Centric", fieldCentric);
         telemetry.addData("Outtake RPM", outtake.getMeasuredRPM());
-        telemetry.addData("Target RMP", outtake.getTargetRPM());*/
+        telemetry.addData("Target RMP", outtake.getTargetRPM());
         telemetry.addData("Bot Range", targetData[1]);
         telemetry.addData("x", localizer.getPose().position.x);
-        telemetry.addData("y", localizer.getPose().position.y);
+        telemetry.addData("y", localizer.getPose().position.y);*/
 
         if (goal == Aimer.Goal.LEFT)
-            telemetry.addData("Alliance selected", "Blue");
-        else if (goal == Aimer.Goal.LEFT)
-            telemetry.addData("Alliance selected", "Red");
+            telemetry.addData("Left Goal", "Selected");
+        else if (goal == Aimer.Goal.RIGHT)
+            telemetry.addData("Right Goal", "Selected");
 
         /*telemetry.addData("Turn Correction:", turnCorrection);
         telemetry.addData("Manual Turret Angle", manualTurretTarget);
@@ -247,20 +250,33 @@ public class BotPeriodics {
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());*/
-        telemetry.update(); 
+        telemetry.addData("Multiplier: ", multThing);
+        telemetry.update();
 
-        // */ WHEN GAMETIME NO TELEMETRY
     }
 
     protected void handleAllianceSelection() {
-        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {
             aimer.setLeftTarget();
             goal = Aimer.Goal.LEFT;
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.START)) {
             aimer.setRightTarget();
             goal = Aimer.Goal.RIGHT;
         }
+
+        // THING FOR NOW
+
+        if (g2.wasJustPressed(GamepadKeys.Button.BACK)) {
+            outtake.MULTIPLIER_FOR_TESTING -= 0.025;
+            multThing -= .025;
+
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.START)) {
+            outtake.MULTIPLIER_FOR_TESTING += 0.025;
+            multThing += .025;
+        }
+
     }
 
     protected void handleMovement() {

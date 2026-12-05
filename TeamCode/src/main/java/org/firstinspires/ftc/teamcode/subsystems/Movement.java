@@ -24,7 +24,7 @@ public class Movement {
     private final double STRAFE_MULTIPLIER = 1.0, ROTATION_MULTIPLIER = 1.0;
     private final double SLOW_MULTIPLIER = 1.0;
     public static double frontFeedForward = 0.00;
-    public static double frontRightFeedForward = 0.14;
+    public static double frontRightFeedForward = 0.08;
     private boolean slowToggled = false;
 
     /**
