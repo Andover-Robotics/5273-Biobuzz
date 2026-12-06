@@ -19,7 +19,8 @@ public class Storage {
     public static double TRANSFER_POWER_INTAKING = 0.85;
     public static double TRANSFER_POWER_OUTTAKING = 0.65;
     public static double fullDurationThreshold = 300; // ms
-    public static double fullCurrentThresholdAmps = 11.7; // amps
+    public static double fullCurrentThresholdAmps = 11.7;
+    public static double fiveBallCurrentThresholdAmps = 16.7; // tune this
     private ElapsedTime fullDurationTimer;
     private double current = 0; // amps
 
@@ -84,5 +85,9 @@ public class Storage {
 
     public boolean isFull() {
         return current >= fullCurrentThresholdAmps && fullDurationTimer.milliseconds() >= fullDurationThreshold;
+    }
+
+    public boolean hasFive() {
+        return current >= fiveBallCurrentThresholdAmps && fullDurationTimer.milliseconds() >= fullDurationThreshold;
     }
 }

@@ -47,6 +47,11 @@ public class Bot extends BotPeriodics {
         initialBackwardsTransfer = true;
         turret.initialize();
         aimer.localize(startPose);
+
+        if (!drivetrainAim) {
+            aimlock = true;
+        } // else, initial value
+
         if (goal == Aimer.Goal.LEFT) {
             aimer.setLeftTarget();
         }
@@ -70,7 +75,7 @@ public class Bot extends BotPeriodics {
 
     // MAINLINE HANDLERS
     private void handleIntakeFeedbackAndActions() {
-        if(storage.isFull() && !turnCurrentSensingOff){
+        if(storage.isFull() && useCurrentSensingForAimlock){
             if (!manualTurretAim)
                 setAimlock(true);
 
@@ -82,25 +87,30 @@ public class Bot extends BotPeriodics {
             }
         }
 
-        if (g1.wasJustPressed(GamepadKeys.Button.A) || g2.wasJustPressed(GamepadKeys.Button.B)) {
-            actionHost.start(actionEjectFifth());
+        if (!actionHost.isActionTwoRunning() && (g1.wasJustPressed(GamepadKeys.Button.A) || storage.hasFive())) {
+            actionHost.startActionTwo(actionEjectFifth());
         }
     }
 
     private void handleOuttakeActions() {
-        if (!actionHost.isRunning() && g2.wasJustPressed(GamepadKeys.Button.A) && aimlock) {
-            actionHost.start(actionFire());
+        if (!actionHost.isActionOneRunning() && g2.wasJustPressed(GamepadKeys.Button.A) && aimlock) {
+            if (drivetrainAim) {
+                actionHost.startActionOne(actionFireMecanumAim());
+            }
+            else {
+                actionHost.startActionOne(actionFire());
+            }
         }
     }
 
     @Override
-    protected void handleAllianceSelection() {
-        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK)) {
+    protected void handleGoalSelection() {
+        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
             aimer.setLeftTarget();
             g1.gamepad.setLedColor(0, 0, 1, TeleopConstants.Gamepad.GAMEPAD_LIGHT_COLOR_DURATION);
-            goal = Aimer.Goal.RIGHT;
+            goal = Aimer.Goal.LEFT;
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             aimer.setRightTarget();
             g1.gamepad.setLedColor(1, 0, 0, TeleopConstants.Gamepad.GAMEPAD_LIGHT_COLOR_DURATION);
             goal = Aimer.Goal.RIGHT;
@@ -108,6 +118,32 @@ public class Bot extends BotPeriodics {
     }
 
     private Action actionFire() {
+        Action shootingAction = new SequentialAction(
+                packet -> {
+                    outtake.set(getTargetRPM());
+                    return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
+                },
+                new InstantAction(() -> intake.run(true)),
+                new InstantAction(() -> storage.runTransfer(true)),
+                new InstantAction(storage::openGate),
+                new SleepAction(FIRE_TIME),
+                new InstantAction(storage::closeGate),
+                new InstantAction(intake::stop),
+                new InstantAction(outtake::stop),
+                new InstantAction(storage::stopTransfer),
+                new InstantAction(() -> setRumbledAlready(false)),
+                new InstantAction(() -> setMecanumAvoiding(false))
+        );
+
+        return new ParallelAction(
+                packet -> {
+                    outtake.set(getTargetRPM());
+                    return shootingAction.run(packet);
+                }
+        );
+    }
+
+    private Action actionFireMecanumAim() {
         Action shootingAction = new SequentialAction(
                 packet -> {
                     outtake.set(getTargetRPM());
