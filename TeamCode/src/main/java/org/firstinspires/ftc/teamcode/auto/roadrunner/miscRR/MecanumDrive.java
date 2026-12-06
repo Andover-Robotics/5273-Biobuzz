@@ -127,6 +127,12 @@ public final class MecanumDrive {
     private final DownsampledWriter driveCommandWriter = new DownsampledWriter("DRIVE_COMMAND", 50_000_000);
     private final DownsampledWriter mecanumCommandWriter = new DownsampledWriter("MECANUM_COMMAND", 50_000_000);
 
+    // Compensation 
+    public static double frontLeftFeedForward = 0.00;
+    public static double frontRightFeedForward = 0.00;
+    public static double backLeftFeedForward = 0.00;
+    public static double backRightFeedForward = 0.08;
+
     public class DriveLocalizer implements Localizer {
         public final Encoder leftFront, leftBack, rightBack, rightFront;
         //public final IMU imu;
@@ -260,8 +266,6 @@ public final class MecanumDrive {
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {
-        double frontFeedForward = 0.00;
-        double frontRightFeedForward = 0.12;
         MecanumKinematics.WheelVelocities<Time> wheelVels = new MecanumKinematics(1).inverse(
                 PoseVelocity2dDual.constant(powers, 1));
 
@@ -270,10 +274,10 @@ public final class MecanumDrive {
             maxPowerMag = Math.max(maxPowerMag, power.value());
         }
 
-        leftFront.setPower(wheelVels.leftFront.get(0) /*+ Math.signum(wheelVels.leftFront.get(0)) * frontFeedForward)*// maxPowerMag);
-        leftBack.setPower(wheelVels.leftBack.get(0) / maxPowerMag);
-        rightBack.setPower(wheelVels.rightBack.get(0) / maxPowerMag);
-        rightFront.setPower(wheelVels.rightFront.get(0) /*+ Math.signum(wheelVels.rightFront.get(0))) * frontFeedForward + Math.signum(wheelVels.rightFront.get(0))) * frontRightFeedForward*/ / maxPowerMag);
+        leftFront.setPower(wheelVels.leftFront.get(0) /* + Math.signum(wheelVels.leftFront.get(0)) * frontLeftFeedForward)*/ / maxPowerMag);
+        leftBack.setPower(wheelVels.leftBack.get(0) /* + Math.signum(wheelVels.leftBack.get(0))) * backLeftFeedForward*/ / maxPowerMag);
+        rightFront.setPower(wheelVels.rightFront.get(0) /* + Math.signum(wheelVels.rightFront.get(0))) * frontRightFeedForward*/ / maxPowerMag);
+        rightBack.setPower(wheelVels.rightBack.get(0) /* + Math.signum(wheelVels.rightBack.get(0))) * backRightFeedForward*/ / maxPowerMag);
     }
 
     public final class FollowTrajectoryAction implements Action {
