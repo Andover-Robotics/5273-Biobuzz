@@ -6,7 +6,6 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
@@ -30,19 +29,11 @@ public class LeftAuto extends LinearOpMode {
     public static double startX = 144 - RightAuto.startX;
     public static double startY = RightAuto.startY;
     public static double startAngle = Math.toRadians(-90);
-
-    public static double intakingAngle = Math.toRadians(180);
-
-    //row numerations start at 0 for ease
-    //array of row y
-    public static double[] rowStartY = {RightAuto.rowStartY[0], RightAuto.rowStartY[1], RightAuto.rowStartY[2]};
-    public static double[] rowStartX = {144 - RightAuto.rowStartX[0], 144 - RightAuto.rowStartX[1], 144 - RightAuto.rowStartX[2]};
-    // array of how far to go forward in each row
-    public static double[] rowForwards = RightAuto.rowForwards;
+    
 
     //shoot pos
-    public static double shootY = RightAuto.shootY;
-    public static double shootX = 144 - RightAuto.shootX;
+    public static double shootPosOneX = 16.7 + (Aimer.botWidth / 2);
+    public static double shootPosOneY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY); // add the distance from shooter center(localizing from here) to back of bot
 
     public static double cornerIntakeStartX = 144 - RightAuto.cornerIntakeStartX;
     public static double cornerIntakeStartY = RightAuto.cornerIntakeStartY;
@@ -55,47 +46,10 @@ public class LeftAuto extends LinearOpMode {
     public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
     public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
 
-    public static double secondShootRowOffsetX = -RightAuto.secondShootRowOffsetX;
-    public static double secondShootRowOffsetY = RightAuto.secondShootRowOffsetY;
-    public static double gateShootOffsetX = -RightAuto.gateShootOffsetX;
-    public static double gateShootOffsetY = RightAuto.gateShootOffsetY;
-
-    public static double gatePoseStartY = RightAuto.gatePoseStartY;
-    public static double gatePoseStartX = 144 - RightAuto.gatePoseStartX;
-    public static double gatePoseEndY = RightAuto.gatePoseEndY;
-    public static double gatePoseEndX = 144 - RightAuto.gatePoseEndX;
-
-    public static double gatePoseOverflowAngle = 180 - CloseFifteenBlueGateIntake.gatePoseOverflowAngle;
-    public static double gatePoseOverflowY = RightAuto.gatePoseOverflowY;
-    public static double gatePoseOverflowX = 144 - RightAuto.gatePoseOverflowX;
-
-    public static double gate2YOffset = 0.5;
-
-
-    public static double gateAngle = 180 - RightAuto.gateAngle;
-
     public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
 
-    // Not necessary, can go directly from shooting pos
-    public static Pose2d rowZeroStart = new Pose2d(rowStartX[0], rowStartY[0], intakingAngle);
-    public static Pose2d rowOneStart = new Pose2d(rowStartX[1], rowStartY[1], intakingAngle);
-    public static Pose2d rowTwoStart = new Pose2d(rowStartX[2], rowStartY[2], intakingAngle);
-
-    //end poses based on rowForwards: +x for red, -x for blue
-    public static Pose2d rowZeroEnd = new Pose2d(rowStartX[0] - rowForwards[0], rowStartY[0], intakingAngle);
-    public static Pose2d rowOneEnd = new Pose2d(rowStartX[1] - rowForwards[1], rowStartY[1], intakingAngle);
-    public static Pose2d rowTwoEnd = new Pose2d(rowStartX[2] - rowForwards[2], rowStartY[2], intakingAngle);
-
-    public static Pose2d gatePoseStart = new Pose2d(gatePoseStartX, gatePoseStartY, Math.toRadians(gateAngle));
-    public static Pose2d gatePoseEnd = new Pose2d(gatePoseEndX, gatePoseEndY, Math.toRadians(gateAngle));
-
-    public static Pose2d gatePoseOverflow = new Pose2d(gatePoseOverflowX, gatePoseOverflowY, Math.toRadians(gatePoseOverflowAngle));
-
-    public static Pose2d shootPos = new Pose2d(shootX, shootY, Math.toRadians(180));
+    public static Pose2d shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(180));
     public static Pose2d leavePos = new Pose2d(144 - RightAuto.leavePos.position.x, RightAuto.leavePos.position.y, Math.toRadians(180));
-
-    public static double gateWaitSeconds = RightAuto.gateWaitSeconds;
-    public static double gateOverflowWaitSeconds = RightAuto.gateWaitSeconds;
 
     public Action madeAuto;
 
@@ -108,7 +62,7 @@ public class LeftAuto extends LinearOpMode {
                 // preload
                 .stopAndAdd(botActions.startActions(Aimer.Goal.LEFT))
                 .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(shootPos.position, shootPos.heading.log())
+                .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 .stopAndAdd(botActions.startIntake())
@@ -117,7 +71,7 @@ public class LeftAuto extends LinearOpMode {
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPos.position.x, shootPos.position.y), shootPos.heading.log())
+                .strafeToSplineHeading(new Vector2d(shootPosOne.position.x, shootPosOne.position.y), shootPosOne.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
         /*
                 // row 1
