@@ -10,7 +10,7 @@ public class Turret {
     private final SimpleServo servo2;
     private double angle = -67.0;
     public static double actualRangeOfMotion = 350.0; // adjust until accurate when turning in place
-    public static double servoOffset = -10.0; // Try to minimize, nonzero shifts wrap around zone
+    public static double servoOffset = 40.0; // Try to minimize, nonzero shifts wrap around zone
 
     public static double gearRatio = 1.0; 
 
@@ -27,10 +27,9 @@ public class Turret {
         rotate(0.0);
     }
 
-
     public void rotate(double targetAngle) {
 
-        /*        
+        /*
          Diagram for one-to-one gear ratios (gearRatio = 1):
                   0.5
                 1.0 0.0
@@ -38,6 +37,40 @@ public class Turret {
          when angle is turretRange / 2, servo sets to 0.0
          when angle is -turretRange / 2, servo sets to 1.0
         */
+
+        double halfServoRange = actualRangeOfMotion / 2.0;
+
+        // Convert turret angle to servo angle
+        double targetServoAngle = targetAngle / gearRatio;
+
+        // Shift the servo's coordinate system
+        double adjustedAngle = targetServoAngle + servoOffset;
+
+        // Wrap the adjusted angle into the servo's available range
+        adjustedAngle = ((adjustedAngle + halfServoRange)
+                % actualRangeOfMotion + actualRangeOfMotion)
+                % actualRangeOfMotion - halfServoRange;
+
+        // Convert to servo position
+        double servoPos = 0.5 - (adjustedAngle / actualRangeOfMotion);
+
+        servo1.setPosition(servoPos);
+        servo2.setPosition(servoPos);
+
+        this.angle = targetAngle;
+    }
+
+    /* Old bad one that only is good with deadzone on the back
+    public void rotate(double targetAngle) {
+
+
+      // Diagram for one-to-one gear ratios (gearRatio = 1):
+      //          0.5
+      //        1.0 0.0
+      // when angle is 0 degrees + servoOffset, servo sets to 0.5
+      // when angle is turretRange / 2, servo sets to 0.0
+      // when angle is -turretRange / 2, servo sets to 1.0
+      //
 
         double halfServoRange = actualRangeOfMotion / 2.0;
 
@@ -59,6 +92,7 @@ public class Turret {
         // excluding calibration offset
         this.angle = (clampedServoAngle - servoOffset) * gearRatio;
     }
+    */
 
     /* Not good
     private double wrapAngle360(double angle) {
