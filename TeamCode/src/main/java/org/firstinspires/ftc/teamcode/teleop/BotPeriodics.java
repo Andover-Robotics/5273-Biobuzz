@@ -220,19 +220,13 @@ public class BotPeriodics {
         telemetry.addData("x", localizer.getPose().position.x);
         telemetry.addData("y", localizer.getPose().position.y);*/
 
-        if (goal == Aimer.Goal.LEFT)
-            telemetry.addData("Left Goal", "Selected");
-        else if (goal == Aimer.Goal.RIGHT)
-            telemetry.addData("Right Goal", "Selected");
-
         /*telemetry.addData("Turn Correction:", turnCorrection);
         telemetry.addData("Manual Turret Angle", manualTurretTarget);
         telemetry.addData("Intake power: ", intake.getPower());
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
-        telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());*/
-        telemetry.addData("Multiplier: ", multThing);
-        telemetry.update();
+        telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());
+        telemetry.update(); */
 
     }
 

@@ -42,6 +42,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private boolean drivetrainAim = false;
     private boolean continuousAprilTagLock = false;
     private boolean fieldCentric = false;
+
+    private double[] targetData = {0,0,0};
     private static final long AIM_UPDATE_INTERVAL_MS = 20;
     private static String colorGoalSelected = "Red";
 
@@ -83,20 +85,18 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         drive.updatePoseEstimate();
         storage.updateForIfFull();
         outtake.periodic();
-        turnCorrection = 0;
 
             long now = System.currentTimeMillis();
-
-            //if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
+        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
                 lastAimUpdate = now;
 
-                double[] data = aprilAimer.calculateLocalizedData();
+                targetData = aprilAimer.calculateLocalizedData();
 
-                lastTurnCorrection = data[0];
+                lastTurnCorrection = targetData[0];
                 //shooterRPM = outtake.getRegressionRPM(data[1]);
-                bearingTurnCorrection = data[2];
-                goalHeading = data[3];
-            //}
+                bearingTurnCorrection = targetData[2];
+                goalHeading = targetData[3];
+            }
 
             turnCorrection = lastTurnCorrection;
 

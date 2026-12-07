@@ -49,6 +49,7 @@ public class LocalizedAimingTester extends LinearOpMode {
     public static boolean drivetrainAim = false;
     public static double adjustDeadzoneDegrees = -20;
 
+    private double[] targetData = {0,0,0};
     public static long aimUpdateInterval = 20; // ms
     private static String colorGoalSelected = "";
     private static Pose2d startPose = new Pose2d(0, 0, Math.toRadians(0));
@@ -90,16 +91,15 @@ public class LocalizedAimingTester extends LinearOpMode {
         storage.updateForIfFull();
 
         double turnCorrection = 0;
-        double[] data = {0, 0, 0};
         currentTime = System.currentTimeMillis();
 
         // Run scan + PID only every AIM_UPDATE_INTERVAL_MS
         if (currentTime - lastAimUpdateTime >= aimUpdateInterval) {
             lastAimUpdateTime = currentTime;
-            data = aimer.calculateLocalizedData();
-            lastTurnCorrection = data[0];
-            bearingTurnCorrection = data[2];
-            goalHeading = data[3];
+            targetData = aimer.calculateLocalizedData();
+            lastTurnCorrection = targetData[0];
+            bearingTurnCorrection = targetData[2];
+            goalHeading = targetData[3];
         }
 
         turnCorrection = lastTurnCorrection;
@@ -308,7 +308,7 @@ public class LocalizedAimingTester extends LinearOpMode {
         // ========== TELEMETRY ==========
         telemetry.addData("A: Set intaking, B: Reset Localized Pose, X/Y: lock in/unlock, Dpad left: Scan Obelisk Id, Dpad Up/Down: actuator, Dpad Right:", "index");
        // telemetry.addData("Target RPM", outtake.getTargetRPM());
-        telemetry.addData("Bot Range", data[1]); // moved limelight
+        telemetry.addData("Bot Range", targetData[1]); // moved limelight
        // telemetry.addData("measured RPM", outtake.getMeasuredRPM());
         //telemetry.addData("Outtake Power", outtake.getPower());
         telemetry.addData("servoOffset: ", Turret.servoOffset);
