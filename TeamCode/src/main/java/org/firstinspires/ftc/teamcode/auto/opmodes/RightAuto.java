@@ -45,14 +45,46 @@ public class RightAuto extends LinearOpMode {
     public static double cornerIntakeEndY = (Aimer.botLength / 2);
     public static double cornerIntakeEndAngle = -90;
 
+    public static double flowerOneX = (144 - 50);
+    public static double flowerOneY = 4 + Aimer.botLength / 2;
+
+    public static double shoot3X = 4 + Aimer.botWidth / 2;
+    public static double shoot3Y = 36;
+
+    public static double flower2X = 4 + Aimer.botWidth / 2;
+    public static double flower2Y = 50;
+
+    public static double shoot4X = 144 - Aimer.botWidth / 2;
+    public static double shoot4Y = 48;
+
+    public static double teammateCornerStartX = 16;
+    public static double teammateCornerStartY = Aimer.botLength;
+    public static double teammateCornerEndX =16;
+    public static double teammateCornerEndY = 20 + Aimer.botLength;
+
+    public static double shoot5X = 144 - Aimer.botWidth / 2;
+    public static double shoot5Y = 48;
+
+
+
+
+
     public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
     public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
 
     public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
 
-    public static Pose2d shootPosOne = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
+    public static Pose2d shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
     public static Pose2d shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
     public static Pose2d leavePos = new Pose2d(103, 72, Math.toRadians(0));
+
+    public static Pose2d flowerOnePos = new Pose2d(flowerOneX, flowerOneY, Math.toRadians(270));
+    public static Pose2d shootPosThree = new Pose2d(shoot3X, shoot3Y, Math.toRadians(0));
+    public static Pose2d flowerTwoPos = new Pose2d(flower2X, flower2Y, Math.toRadians(180));
+    public static Pose2d shootPosFour = new Pose2d(shoot4X, shoot4Y, Math.toRadians(180));
+    public static Pose2d teamateIntakePosStart = new Pose2d(teammateCornerStartX, teammateCornerStartY, Math.toRadians(90));
+    public static Pose2d teamateIntakePosEnd = new Pose2d(teammateCornerEndX, teammateCornerEndY, Math.toRadians(90));
+    public static Pose2d shootPosFive = new Pose2d(shoot5X, shoot5Y, Math.toRadians(180));
 
     public Action madeAuto;
 
@@ -76,6 +108,34 @@ public class RightAuto extends LinearOpMode {
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosTwo.position, shootPosTwo.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
+
+                .strafeToSplineHeading(leavePos.position, leavePos.heading)
+
+                .strafeToSplineHeading(flowerOnePos.position, flowerOnePos.heading)
+                .stopAndAdd(botActions.startIntake())
+
+                .stopAndAdd(botActions.actionSetAimlock(true))
+                .strafeToSplineHeading(shootPosThree.position, shootPosThree.heading.log())
+                .stopAndAdd(botActions.actionOuttake(isFarShooting))
+
+                .strafeToSplineHeading(flowerTwoPos.position, flowerTwoPos.heading)
+                .stopAndAdd(botActions.startIntake())
+
+                .stopAndAdd(botActions.actionSetAimlock(true))
+                .strafeToSplineHeading(shootPosFour.position, shootPosFour.heading.log())
+                .stopAndAdd(botActions.actionOuttake(isFarShooting))
+
+                .stopAndAdd(botActions.startIntake())
+                .strafeToSplineHeading(teamateIntakePosStart.position, teamateIntakePosStart.heading)
+                .strafeToSplineHeading(teamateIntakePosEnd.position, teamateIntakePosEnd.heading)
+                .stopAndAdd(botActions.runContinuousIntake())
+
+                .stopAndAdd(botActions.actionSetAimlock(true))
+                .strafeToSplineHeading(shootPosFive.position, shootPosFive.heading.log())
+                .stopAndAdd(botActions.actionOuttake(isFarShooting))
+
+
+
         /*
                 // row 1
                 .strafeToSplineHeading(rowOneStart.position, rowOneStart.heading.log())
