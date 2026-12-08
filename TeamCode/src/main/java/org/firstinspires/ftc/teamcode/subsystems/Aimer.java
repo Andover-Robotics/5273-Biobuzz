@@ -186,6 +186,26 @@ public class Aimer {
         return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
     }
 
+    public double calculateBearing() {
+        Pose2d robotPose = localizer.getPose();
+        double currentHeadingRadians = robotPose.heading.toDouble();
+
+        double turretX = robotPose.position.x - (turretOffsetY * Math.sin(currentHeadingRadians));
+        double turretY = robotPose.position.y + (turretOffsetY * Math.cos(currentHeadingRadians));
+
+        double dxAim = targetPoseAim.position.x - turretX;
+        double dyAim = targetPoseAim.position.y - turretY;
+
+        // only used for aim
+        double desiredHeading = Math.atan2(dyAim, dxAim);
+
+
+        double bearing = Math.toDegrees(desiredHeading - currentHeadingRadians);
+        bearing = -angleWrapDegrees(bearing);
+
+        return bearing;
+    }
+
     public double calculateRangeGivenPose(double xPos, double yPos, double headingRadians) {
         Pose2d givenPose = new Pose2d(xPos, yPos, headingRadians);
 

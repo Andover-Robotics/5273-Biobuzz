@@ -45,7 +45,7 @@ public class BotPeriodics {
 
     public static Aimer.Goal goal;
 
-    protected double[] targetData = {0,0,0};
+    protected double[] targetData = {0,0,0,0};
 
     public static boolean continuousIntake = false;
     public static boolean manualTurretAim = false;
@@ -67,6 +67,7 @@ public class BotPeriodics {
     protected boolean useCoordinateBasedGoalSelector = false;
 
     public double multThing;
+    private double lastTick = 0;
 
     public BotPeriodics(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean useMovement, boolean isFarShooting) {
         this.isFarShooting = isFarShooting;
@@ -226,7 +227,12 @@ public class BotPeriodics {
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());
-        telemetry.update(); */
+        */
+
+        long now = System.currentTimeMillis();
+        telemetry.addData("Loop time: ", now - lastTick);
+        telemetry.update();
+        lastTick = now;
 
     }
 

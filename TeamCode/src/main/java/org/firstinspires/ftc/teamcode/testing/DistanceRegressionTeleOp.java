@@ -43,7 +43,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private boolean continuousAprilTagLock = false;
     private boolean fieldCentric = false;
 
-    private double[] targetData = {0,0,0};
+    private double[] targetData = {0,0,0,0};
     private static final long AIM_UPDATE_INTERVAL_MS = 20;
     private static String colorGoalSelected = "Red";
 
@@ -61,6 +61,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         aprilTag = new AprilTag(hardwareMap, telemetry);
         aprilAimer = new Aimer(drive.localizer, isFarShooting, outtake);
 
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
         GamepadEx gp1 = new GamepadEx(gamepad1);
         GamepadEx gp2 = new GamepadEx(gamepad2);
 
@@ -68,7 +70,6 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
             gp1.readButtons();
             gp2.readButtons();
@@ -237,9 +238,12 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("Loop time: ", now - lastTick);
         lastTick = now;
         */
+
+        telemetry.addData("Loop time: ", now - lastTick);
         telemetry.addData("Transfer Current", storage.getTransferCurrent());
         telemetry.addData("Intake Current", storage.getIntakeCurrent());
         telemetry.addData("Total Current", storage.getCurrent());
         telemetry.update();
+        lastTick = now;
     }
 }
