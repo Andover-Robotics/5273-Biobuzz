@@ -34,6 +34,9 @@ public class RightAuto extends LinearOpMode {
     public static double shootPosOneX = 144 - 16.7 + (Aimer.botWidth / 2);
     public static double shootPosOneY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY); // add the distance from shooter center(localizing from here) to back of bot
 
+    public static double shootPosTwoX = 16.7;
+    public static double shootPosTwoY = 48.0; // add the distance from shooter center(localizing from here) to back of bot
+
     public static double cornerIntakeStartX = 144 - (Aimer.botWidth / 2);
     public static double cornerIntakeStartY = 14 + (Aimer.botLength / 2);
     public static double cornerIntakeStartAngle = -90;
@@ -47,7 +50,8 @@ public class RightAuto extends LinearOpMode {
 
     public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
 
-    public static Pose2d shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
+    public static Pose2d shootPosOne = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
+    public static Pose2d shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
     public static Pose2d leavePos = new Pose2d(103, 72, Math.toRadians(0));
 
     public Action madeAuto;
@@ -70,7 +74,7 @@ public class RightAuto extends LinearOpMode {
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPosOne.position.x, shootPosOne.position.y), shootPosOne.heading.log())
+                .strafeToSplineHeading(shootPosTwo.position, shootPosTwo.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
         /*
                 // row 1

@@ -35,7 +35,7 @@ public class BotPeriodics {
 
     public static boolean fieldCentric = false;
     public static boolean drivetrainAim = false;
-    protected boolean aimlock = false;
+    protected boolean aimlock = true;
     public static boolean useMecanumAvoid = false;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
