@@ -14,7 +14,7 @@ public class AprilTagTesting extends LinearOpMode {
     @Override
     // ingonred april tags thingies
     public void runOpMode() throws InterruptedException {
-        //AprilMcTagger aprilMcTagger = new AprilMcTagger(hardwareMap);
+        AprilMcTagger aprilMcTagger = new AprilMcTagger(hardwareMap, true);
         waitForStart();
         while(opModeIsActive())
         {
