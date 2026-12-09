@@ -94,31 +94,19 @@ public class BotPeriodics {
         g1.readButtons();
         g2.readButtons();
 
+        outtake.periodic();
+        actionHost.update();
+        localizer.update();
+
+        handleMovementAndTurret();
+
         if (!actionHost.isActionOneRunning()) {
+            handleAimLock();
             handleIntake();
             handleOuttake();
             handleStorage();
             handleGoalSelection();
-            handleAimLock();
         }
-
-        if (g2.wasJustPressed(GamepadKeys.Button.RIGHT_STICK_BUTTON)) {
-            useCurrentSensingForAimlock = true;
-        }
-        else if (g2.wasJustPressed(GamepadKeys.Button.LEFT_STICK_BUTTON)) {
-            useCurrentSensingForAimlock = false;
-        }
-
-        if (manualTurretAim) {
-            handleManualTurret();
-        }
-
-        handleMovement();
-        handleTelemetry();
-
-        outtake.periodic();
-        actionHost.update();
-        localizer.update();
 
         now = System.currentTimeMillis();
 
@@ -138,6 +126,19 @@ public class BotPeriodics {
             targetData = aimer.calculateLocalizedData();
             targetRPM = outtake.getRegressionRPM(targetData[0]);
             bearingTurnCorrection = targetData[1];
+        }
+
+        handleTelemetry();
+
+        if (g2.wasJustPressed(GamepadKeys.Button.RIGHT_STICK_BUTTON)) {
+            useCurrentSensingForAimlock = true;
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.LEFT_STICK_BUTTON)) {
+            useCurrentSensingForAimlock = false;
+        }
+
+        if (manualTurretAim) {
+            handleManualTurret();
         }
     }
     private void handleIntake() {
@@ -268,7 +269,7 @@ public class BotPeriodics {
         }
     }
 
-    protected void handleMovement() {
+    protected void handleMovementAndTurret() {
         double lx = g1.getLeftX();
         double ly = g1.getLeftY();
         double rx = g1.getRightX();

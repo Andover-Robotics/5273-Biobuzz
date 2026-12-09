@@ -75,7 +75,7 @@ public class Bot extends BotPeriodics {
 
     // MAINLINE HANDLERS
     private void handleIntakeFeedbackAndActions() {
-        if(storage.isFull() && useCurrentSensingForAimlock){
+        if(useCurrentSensingForAimlock && currentlyCheckingForFullStorage && storage.isFull()){
             if (!manualTurretAim)
                 setAimlock(true);
 
@@ -87,7 +87,7 @@ public class Bot extends BotPeriodics {
             }
         }
 
-        if (!actionHost.isActionTwoRunning() && (g1.wasJustPressed(GamepadKeys.Button.A) || storage.hasFive())) {
+        if (!actionHost.isActionTwoRunning() && (g1.wasJustPressed(GamepadKeys.Button.A) || (currentlyCheckingForFullStorage && storage.hasFive()))) {
             actionHost.startActionTwo(actionEjectFifth());
         }
     }
