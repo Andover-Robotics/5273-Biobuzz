@@ -28,71 +28,42 @@ public class Turret {
     }
 
     public void rotate(double targetAngle) {
-
         /*
-         Diagram for one-to-one gear ratios (gearRatio = 1):
+        Diagram for one-to-one gear ratios (gearRatio = 1):
                   0.5
                 1.0 0.0
-         when angle is 0 degrees + servoOffset, servo sets to 0.5
-         when angle is turretRange / 2, servo sets to 0.0
-         when angle is -turretRange / 2, servo sets to 1.0
+        when angle is 0 degrees + servoOffset, servo sets to 0.5
+        when angle is -turretRange / 2 (-175), servo sets to 0.0
+        when angle is +turretRange / 2 (+175), servo sets to 1.0
         */
 
-        double halfServoRange = actualRangeOfMotion / 2.0;
+        double halfRange = actualRangeOfMotion / 2.0; // 175.0
 
-        // Convert turret angle to servo angle
-        double targetServoAngle = targetAngle / gearRatio;
+        // Wrap targetAngle into [-180, +180] (keeping +180 positive instead of wrapping to -180)
+        double wrappedInput = (((targetAngle + 180.0) % 360.0) + 360.0) % 360.0 - 180.0;
+        if (wrappedInput == -180.0 && targetAngle > 0) {
+            wrappedInput = 180.0;
+        }
 
-        // Shift the servo's coordinate system
-        double adjustedAngle = targetServoAngle + servoOffset;
+        double adjustedAngle = (wrappedInput / gearRatio) + servoOffset;
 
-        // Wrap the adjusted angle into the servo's available range
-        adjustedAngle = ((adjustedAngle + halfServoRange)
-                % actualRangeOfMotion + actualRangeOfMotion)
-                % actualRangeOfMotion - halfServoRange;
-
-        // Convert to servo position
-        double servoPos = 0.5 - (adjustedAngle / actualRangeOfMotion);
-
-        servo1.setPosition(servoPos);
-        servo2.setPosition(servoPos);
-
-        this.angle = targetAngle;
-    }
-
-    /* Old bad one that only is good with deadzone on the back
-    public void rotate(double targetAngle) {
-
-
-      // Diagram for one-to-one gear ratios (gearRatio = 1):
-      //          0.5
-      //        1.0 0.0
-      // when angle is 0 degrees + servoOffset, servo sets to 0.5
-      // when angle is turretRange / 2, servo sets to 0.0
-      // when angle is -turretRange / 2, servo sets to 1.0
-      //
-
-        double halfServoRange = actualRangeOfMotion / 2.0;
-
-        double targetServoAngle =  targetAngle / gearRatio;
-        double adjustedAngle = targetServoAngle + servoOffset;
-
-        // physical limits, Axons already clamp when outside of 0 to 1, but just a precaution and for accuracy
-        double clampedServoAngle = Math.max(
-            -halfServoRange,
-            Math.min(halfServoRange, adjustedAngle)
-        );
-
-        // turret angle to servo position
-        double servoPos = 0.5 - (clampedServoAngle / actualRangeOfMotion);
+        double servoPos;
+        if (adjustedAngle <= -halfRange) {
+            // Hold 0.0 at or below -halfRange (-175 down to -180 when offset is 0)
+            servoPos = 1.0;
+        } else if (adjustedAngle >= halfRange) {
+            // Hold 1.0 at or above +halfRange (+175 up to +180 when offset is 0)
+            servoPos = 0.0;
+        } else {
+            // Linearly map (-halfRange, +halfRange) -> (0.0, 1.0)
+            servoPos = 0.5 - (adjustedAngle / actualRangeOfMotion);
+        }
 
         servo1.setPosition(servoPos);
         servo2.setPosition(servoPos);
 
-        // excluding calibration offset
-        this.angle = (clampedServoAngle - servoOffset) * gearRatio;
+        this.angle = wrappedInput;
     }
-    */
 
     /* Not good
     private double wrapAngle360(double angle) {
