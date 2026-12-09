@@ -4,27 +4,59 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 
 public class ActionHost {
-    protected Action current;
+    protected Action currentActionOne;
+    protected Action currentActionTwo;
 
-    public void start(Action action) {
-        current = action;
+    // Use for Fire
+    public void startActionOne(Action action) {
+        currentActionOne = action;
     }
 
-    public void abort() {
-        current = null;
+    // Use for Eject
+    public void startActionTwo(Action action) {
+        currentActionTwo = action;
     }
 
-    public boolean isRunning() {
-        return current != null;
+    public void abortActionOne() {
+        currentActionOne = null;
+    }
+
+    public void abortActionTwo() {
+        currentActionTwo = null;
+    }
+
+    public boolean isActionOneRunning() {
+        return currentActionOne != null;
+    }
+
+    public boolean isActionTwoRunning() {
+        return currentActionTwo != null;
     }
 
     public void update() {
-        if (current == null) return;
         TelemetryPacket packet = new TelemetryPacket();
-        boolean stillRunning = current.run(packet);
-        FtcDashboard.getInstance().sendTelemetryPacket(packet);
-        if (!stillRunning) {
-            current = null;
+        boolean sentPacket = false;
+
+        if (currentActionOne != null) {
+            boolean stillRunning = currentActionOne.run(packet);
+            //sentPacket = true;
+            if (!stillRunning) {
+                currentActionOne = null;
+            }
         }
+
+        if (currentActionTwo != null) {
+            boolean actionTwoStillRunning = currentActionTwo.run(packet);
+            //sentPacket = true;
+            if (!actionTwoStillRunning) {
+                currentActionTwo = null;
+            }
+        }
+
+        /* // For dashboard
+        if (sentPacket) {
+            FtcDashboard.getInstance().sendTelemetryPacket(packet);
+        }
+        */
     }
 }

@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
-import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Movement;
@@ -28,7 +27,7 @@ public class BotPeriodics {
     protected final GamepadEx g1;
     protected final GamepadEx g2;
     protected final Telemetry telemetry;
-    protected double bearingTurnCorrection = 0;
+    protected double bearingTurnCorrection = 0; // newest tick value (use over turnCorrection)
     private double bearingAvoidCorrection = 0;
     public static double BEARING_AVOID_IN_DEGREES = 0.0;
     protected ActionHost actionHost;
@@ -36,8 +35,8 @@ public class BotPeriodics {
 
     public static boolean fieldCentric = false;
     public static boolean drivetrainAim = false;
-    protected boolean aimlock = false;
-    public static boolean useMecanumAvoid = true;
+    protected boolean aimlock = true;
+    public static boolean useMecanumAvoid = false;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
     protected long lastAimUpdate = 0;
@@ -46,9 +45,9 @@ public class BotPeriodics {
 
     public static Aimer.Goal goal;
 
-    protected double[] targetData = {0,0,0};
+    protected double[] targetData = {0,0,0,0};
 
-    public static boolean continuousIntake = true;
+    public static boolean continuousIntake = false;
     public static boolean manualTurretAim = false;
     private double manualTurretTarget = 0;
     public static double turretlLeftStickMult = 5.0;
@@ -63,8 +62,12 @@ public class BotPeriodics {
     protected boolean isFarShooting = false;
 
     protected boolean rumbledAlready = false;
-    protected boolean currentAutoAimlock = true;
-    protected boolean turnCurrentSensingOff = false;
+    protected boolean currentlyCheckingForFullStorage = true;
+    protected boolean useCurrentSensingForAimlock = true;
+    protected boolean useCoordinateBasedGoalSelector = false;
+
+    public double multThing;
+    private double lastTick = 0;
 
     public BotPeriodics(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean useMovement, boolean isFarShooting) {
         this.isFarShooting = isFarShooting;
@@ -81,6 +84,8 @@ public class BotPeriodics {
         telemetry = tele;
         twoMovementMode = useMovement;
         servoOffset = turret.getServoOffset();
+
+        multThing = outtake.MULTIPLIER_FOR_TESTING;
     }
 
     protected void handlePeriodics()
@@ -88,26 +93,19 @@ public class BotPeriodics {
         g1.readButtons();
         g2.readButtons();
 
-        if (!actionHost.isRunning()) {
+        if (!actionHost.isActionOneRunning()) {
             handleIntake();
             handleOuttake();
             handleStorage();
-            handleAllianceSelection();
+            handleGoalSelection();
             handleAimLock();
         }
 
-        if (g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) && aimlock == false) {
-            manualTurretAim = true;
-        }
-        if (g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            manualTurretAim = false;
-        }
-
         if (g2.wasJustPressed(GamepadKeys.Button.RIGHT_STICK_BUTTON)) {
-            turnCurrentSensingOff = false;
+            useCurrentSensingForAimlock = true;
         }
         else if (g2.wasJustPressed(GamepadKeys.Button.LEFT_STICK_BUTTON)) {
-            turnCurrentSensingOff = true;
+            useCurrentSensingForAimlock = false;
         }
 
         if (manualTurretAim) {
@@ -117,7 +115,7 @@ public class BotPeriodics {
         handleMovement();
         handleTelemetry();
 
-        if (!initialBackwardsTransfer && currentAutoAimlock)
+        if (!initialBackwardsTransfer && currentlyCheckingForFullStorage)
             storage.updateForIfFull();
 
         outtake.periodic();
@@ -136,18 +134,13 @@ public class BotPeriodics {
         turnCorrection = lastTurnCorrection;
     }
     private void handleIntake() {
-        double leftTrigger = g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
-        double rightTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
+        double g1IntakeTrigger = g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
+        double g2IntakeTrigger = g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
 
-        if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+        if (g1IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE || g2IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.run();
             if (!initialBackwardsTransfer)
-                storage.runTransfer(isFarShooting);
-        }
-        else if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-            intake.runBackwards(); // only run intake backwards to eject only 4th ball
-            if (!initialBackwardsTransfer)
-                storage.stopTransfer();
+                storage.runTransfer();
         }
         else if (continuousIntake) {
             intake.runSlow();
@@ -160,12 +153,11 @@ public class BotPeriodics {
                 storage.stopTransfer();
         }
 
-        if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-            setCurrentAutoAimlock(false);
-            setRumbledAlready(false);
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeDown();
         }
-        else {
-            setCurrentAutoAimlock(true);
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            intake.setFlowerIntakeUp();
         }
     }
 
@@ -180,32 +172,26 @@ public class BotPeriodics {
     }
 
     private void handleStorage() {
-        GamepadKeys.Button openGateButton = GamepadKeys.Button.DPAD_UP;
-        GamepadKeys.Button closeGateButton = GamepadKeys.Button.DPAD_DOWN;
-        double leftTrigger = g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
+        double ejectTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        if (g2.wasJustPressed(openGateButton)) {
-            storage.openGate();
-        } else if (g2.wasJustPressed(closeGateButton)) {
-            storage.closeGate();
-        }
-
-        if (initialBackwardsTransfer || g2.getButton(GamepadKeys.Button.X)) {
+        if (initialBackwardsTransfer) {
             storage.runTransferBackwards();
-        } else if (leftTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-            if (!initialBackwardsTransfer)
-                storage.runTransfer(isFarShooting);
-            intake.run();
         } else if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y)) {
             storage.runTransferBackwards();
             intake.runBackwards();
         }
 
-        if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y)) {
-            setCurrentAutoAimlock(false);
+        if (ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+            intake.runBackwards(); // only run intake backwards to eject only 5th ball
+            if (!initialBackwardsTransfer)
+                storage.stopTransfer();
+        }
+
+        if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y) || ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+            setCurrentlyCheckingForFullStorage(false);
             setRumbledAlready(false);
         } else {
-            setCurrentAutoAimlock(true);
+            setCurrentlyCheckingForFullStorage(true);
         }
     }
 
@@ -227,35 +213,48 @@ public class BotPeriodics {
     // Periodic Handlers
     protected void handleTelemetry()
     {
+
         /*telemetry.addData("Field Centric", fieldCentric);
         telemetry.addData("Outtake RPM", outtake.getMeasuredRPM());
-        telemetry.addData("Target RMP", outtake.getTargetRPM());*/
+        telemetry.addData("Target RMP", outtake.getTargetRPM());
         telemetry.addData("Bot Range", targetData[1]);
         telemetry.addData("x", localizer.getPose().position.x);
-        telemetry.addData("y", localizer.getPose().position.y);
-
-        if (goal == Aimer.Goal.LEFT)
-            telemetry.addData("Alliance selected", "Blue");
-        else if (goal == Aimer.Goal.LEFT)
-            telemetry.addData("Alliance selected", "Red");
+        telemetry.addData("y", localizer.getPose().position.y);*/
 
         /*telemetry.addData("Turn Correction:", turnCorrection);
         telemetry.addData("Manual Turret Angle", manualTurretTarget);
         telemetry.addData("Intake power: ", intake.getPower());
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
         telemetry.addData("Last Turn Correction", lastTurnCorrection);
-        telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());*/
+        telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());
+        */
+
+        long now = System.currentTimeMillis();
+        telemetry.addData("Loop time: ", now - lastTick);
         telemetry.update();
+        lastTick = now;
+
     }
 
-    protected void handleAllianceSelection() {
-        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK)) {
+    protected void handleGoalSelection() {
+        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
             aimer.setLeftTarget();
             goal = Aimer.Goal.LEFT;
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             aimer.setRightTarget();
             goal = Aimer.Goal.RIGHT;
+        }
+
+        if (useCoordinateBasedGoalSelector) {
+            if (localizer.getPose().position.x <= 72) {
+                aimer.setLeftTarget();
+                goal = Aimer.Goal.LEFT;
+            }
+            else if (localizer.getPose().position.x > 72) {
+                aimer.setRightTarget();
+                goal = Aimer.Goal.RIGHT;
+            }
         }
     }
 
@@ -373,22 +372,30 @@ public class BotPeriodics {
 
     protected void handleAimLock() {
         // Toggle continuous lock
-        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK)) {
             aimlock = true;
             manualTurretAim = false;
             g1.gamepad.rumbleBlips(2);
             g2.gamepad.rumbleBlips(2);
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START)) {
             aimlock = false;
             setMecanumAvoiding(false);
             g1.gamepad.rumbleBlips(1);
             g2.gamepad.rumbleBlips(1);
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.relocalizeForBack();
-        } else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)){
-            aimer.localizeForFront();
+
+        if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
+            aimer.localizeForBackLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN) || g2.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
+            aimer.localizeForBackRight();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP) || g2.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
+            aimer.localizeForFrontLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
+            aimer.localizeForFrontRight();
         }
 
         if ((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) {
@@ -416,8 +423,8 @@ public class BotPeriodics {
     protected void setRumbledAlready(boolean rumbled) {
         rumbledAlready = rumbled;
     }
-    protected void setCurrentAutoAimlock(boolean autoAimlock) {
-        this.currentAutoAimlock = autoAimlock;
+    protected void setCurrentlyCheckingForFullStorage(boolean checkingForFullStorage) {
+        this.currentlyCheckingForFullStorage = checkingForFullStorage;
     }
 
     protected void setMecanumAvoiding(boolean mecanumAvoiding) {

@@ -10,9 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
-import org.firstinspires.ftc.teamcode.pedro.util.PedroLocalizer;
 import org.firstinspires.ftc.teamcode.subsystems.*;
 import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
@@ -27,33 +25,43 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private Outtake outtake;
     private Movement movement;
 
+    private Turret turret;
     private AprilTag aprilTag;
     private Aimer aprilAimer;
-    private Localizer localizer;
+    private MecanumDrive drive;
 
     private long lastAimUpdate = 0;
     private double lastTurnCorrection = 0;
-    private double bearingTurnCorrection = 0;
-    private double targetRange = 0;
+    private double bearingTurnCorrection = 0; // newest tick value
+    private double turnCorrection = 0;
+    private double goalHeading = 0;
 
     public static double shooterRPM = 1000;
-    public static boolean isFarShoting = false;
+    public static boolean isFarShooting = false;
 
+    private boolean drivetrainAim = false;
     private boolean continuousAprilTagLock = false;
     private boolean fieldCentric = false;
+
+    private double[] targetData = {0,0,0,0};
     private static final long AIM_UPDATE_INTERVAL_MS = 20;
-    private static String colorGoalSelected;
+    private static String colorGoalSelected = "Red";
+
+    private long lastTick = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
         intake = new Intake(hardwareMap);
         storage = new Storage(hardwareMap, intake);
         outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
-        PedroLocalizer drive = new PedroLocalizer(hardwareMap, new Pose2d(0, 0, 0));
-        movement = new Movement(hardwareMap, drive);
+        drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+        movement = new Movement(hardwareMap, drive.localizer);
+        turret = new Turret(hardwareMap);
 
         aprilTag = new AprilTag(hardwareMap, telemetry);
-        aprilAimer = new Aimer(drive, isFarShoting, outtake);
+        aprilAimer = new Aimer(drive.localizer, isFarShooting, outtake);
+
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         GamepadEx gp1 = new GamepadEx(gamepad1);
         GamepadEx gp2 = new GamepadEx(gamepad2);
@@ -62,7 +70,6 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
             gp1.readButtons();
             gp2.readButtons();
@@ -76,50 +83,94 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     }
 
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
-        localizer.update();
+        drive.updatePoseEstimate();
+        storage.updateForIfFull();
         outtake.periodic();
-        double turnCorrection = 0;
 
-        if (continuousAprilTagLock) {
             long now = System.currentTimeMillis();
-
-            if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
+        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
                 lastAimUpdate = now;
-                double[] data = aprilAimer.calculateLocalizedData();
 
-                targetRange = data[1];
-                lastTurnCorrection = data[0];
-                shooterRPM = outtake.getRegressionRPM(targetRange);
-                bearingTurnCorrection = data[2];
+                targetData = aprilAimer.calculateLocalizedData();
+
+                lastTurnCorrection = targetData[0];
+                //shooterRPM = outtake.getRegressionRPM(data[1]);
+                bearingTurnCorrection = targetData[2];
+                goalHeading = targetData[3];
             }
 
             turnCorrection = lastTurnCorrection;
-        } else {
-            turnCorrection = 0;
-        }
 
-        if (fieldCentric) {
-            movement.teleopTickFieldCentric(
-                    g1.getLeftX(),
-                    g1.getLeftY(),
-                    g1.getRightX(),
-                    turnCorrection,
-                    true
-            );
-        } else {
-            movement.teleopTick(
-                    g1.getLeftX(),
-                    g1.getLeftY(),
-                    g1.getRightX(),
-                    turnCorrection
-            );
+        if (continuousAprilTagLock) {
+            if (drivetrainAim) {
+                if (fieldCentric) {
+                    movement.teleopTickFieldCentric(
+                            g1.getLeftX(),
+                            g1.getLeftY(),
+                            g1.getRightX(),
+                            turnCorrection,
+                            true
+                    );
+                } else {
+                    movement.teleopTick(
+                            g1.getLeftX(),
+                            g1.getLeftY(),
+                            g1.getRightX(),
+                            turnCorrection
+                    );
+                }
+            } else {
+                if (fieldCentric) {
+                    movement.teleopTickFieldCentric(
+                            g1.getLeftX(),
+                            g1.getLeftY(),
+                            g1.getRightX(),
+                            0,
+                            true
+                    );
+                } else {
+                    movement.teleopTick(
+                            g1.getLeftX(),
+                            g1.getLeftY(),
+                            g1.getRightX(),
+                            0
+                    );
+                }
+
+                turret.rotate(bearingTurnCorrection);
+            }
+        }
+        else {
+                // No lock in
+                if (fieldCentric) {
+                    movement.teleopTickFieldCentric(
+                            g1.getLeftX(),
+                            g1.getLeftY(),
+                            g1.getRightX(),
+                            0,
+                            true
+                    );
+                } else {
+                    movement.teleopTick(
+                            g1.getLeftX(),
+                            g1.getLeftY(),
+                            g1.getRightX(),
+                            0
+                    );
+                }
         }
 
         if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
             intake.run();
+            storage.runTransfer();
+        }
+        else if (g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
+            intake.run();
+            storage.runTransfer();
         }
         else {
             intake.stop();
+            storage.stopTransfer();
         }
 
         if (g2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
@@ -136,6 +187,13 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         if (g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT))
             aprilTag.scanObeliskTag();
 
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeDown();
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            intake.setFlowerIntakeUp();
+        }
+
         if (g1.wasJustPressed(GamepadKeys.Button.A)) {
             continuousAprilTagLock = true;
             aprilTag.setCurrentCameraScannedId(0);
@@ -147,11 +205,11 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
             if (colorGoalSelected.equals("Blue"))
-                aprilAimer.relocalizeForBack();
+                aprilAimer.localizeForBackLeft();
             else if (colorGoalSelected.equals("Red"))
-                aprilAimer.relocalizeForBack();
+                aprilAimer.localizeForBackRight();
             else {
-                aprilAimer.relocalizeForBack();
+                aprilAimer.localizeForBackLeft();
             }
         }
 
@@ -165,15 +223,27 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             colorGoalSelected = "Red";
         }
 
-        telemetry.addData("Pose X", localizer.getPose().position.x);
-        telemetry.addData("Pose Y", localizer.getPose().position.y);
-        telemetry.addData("Range", targetRange);
+        /*
         telemetry.addData("Target RPM", shooterRPM);
         telemetry.addData("Measured RPM", outtake.getMeasuredRPM());
-        telemetry.addData("Turn Correction", turnCorrection);
-        telemetry.addData("Heading Error (deg)", bearingTurnCorrection);
         telemetry.addData("April Lock", continuousAprilTagLock);
         telemetry.addData("Alliance", colorGoalSelected);
+        telemetry.addData("x", drive.localizer.getPose().position.x);
+        telemetry.addData("y", drive.localizer.getPose().position.y);
+        telemetry.addData("heading (deg)", Math.toDegrees(drive.localizer.getPose().heading.log()));
+        telemetry.addData("Goal heading (deg)", goalHeading);
+        telemetry.addData("heading error (deg)", bearingTurnCorrection);
+        telemetry.addData("targetPose for Aim x", Aimer.targetPoseAim.position.x);
+        telemetry.addData("targetPose for Aim y", Aimer.targetPoseAim.position.y);
+        telemetry.addData("Loop time: ", now - lastTick);
+        lastTick = now;
+        */
+
+        telemetry.addData("Loop time: ", now - lastTick);
+        telemetry.addData("Transfer Current", storage.getTransferCurrent());
+        telemetry.addData("Intake Current", storage.getIntakeCurrent());
+        telemetry.addData("Total Current", storage.getCurrent());
         telemetry.update();
+        lastTick = now;
     }
 }

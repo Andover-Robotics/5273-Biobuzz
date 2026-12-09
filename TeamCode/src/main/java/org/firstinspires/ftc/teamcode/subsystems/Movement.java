@@ -23,7 +23,10 @@ public class Movement {
     //private final IMU imu;
     private final double STRAFE_MULTIPLIER = 1.0, ROTATION_MULTIPLIER = 1.0;
     private final double SLOW_MULTIPLIER = 1.0;
-    public static double frontFeedForward = 0.07;
+    public static double frontLeftFeedForward = 0.00;
+    public static double frontRightFeedForward = 0.00;
+    public static double backLeftFeedForward = 0.04;
+    public static double backRightFeedForward = 0.00;
     private boolean slowToggled = false;
 
     /**
@@ -65,8 +68,10 @@ public class Movement {
         // For smoother joystick movement
 
         double denominator = Math.max(1.0, Math.abs(axial) + Math.abs(lateral) + Math.abs(yaw));
-        leftFrontPower += Math.signum(leftFrontPower) * frontFeedForward;
-        rightFrontPower += Math.signum(rightFrontPower) * frontFeedForward;
+        leftFrontPower += Math.signum(leftFrontPower) * frontLeftFeedForward;
+        rightFrontPower += Math.signum(rightFrontPower) * frontRightFeedForward;
+        leftBackPower += Math.signum(leftBackPower) * backLeftFeedForward;
+        rightBackPower += Math.signum(rightBackPower) * backRightFeedForward;
 
         leftFrontPower /= denominator;
         rightFrontPower /= denominator;
@@ -110,6 +115,14 @@ public class Movement {
         // This ensures all the powers maintain the same ratio,
         // but only if at least one is out of the range [-1, 1]
         double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(yaw), 1);
+
+        /*
+        leftFrontPower += Math.signum(leftFrontPower) * frontLeftFeedForward;
+        rightFrontPower += Math.signum(rightFrontPower) * frontRightFeedForward;
+        leftBackPower += Math.signum(leftBackPower) * backLeftFeedForward;
+        rightBackPower += Math.signum(rightBackPower) * backRightFeedForward;
+         */
+
         double frontLeftPower = (rotY + rotX + yaw) / denominator;
         double backLeftPower = (rotY - rotX + yaw) / denominator;
         double frontRightPower = (rotY - rotX - yaw) / denominator;

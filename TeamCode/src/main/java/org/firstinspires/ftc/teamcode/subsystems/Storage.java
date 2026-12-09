@@ -14,12 +14,13 @@ public class Storage {
     private final SimpleServo gate;
     private final Intake intake;
 
-    public static double gateClosedPos = 0.31;
-    public static double gateOpenPos = 0.15;
-    public static double TRANSFER_POWER_CLOSE = 1.0;
-    public static double TRANSFER_POWER_FAR = 1.0;
+    public static double gateClosedPos = 0.42;
+    public static double gateOpenPos = 0.27;
+    public static double TRANSFER_POWER_INTAKING = 0.85;
+    public static double TRANSFER_POWER_OUTTAKING = 0.65;
     public static double fullDurationThreshold = 300; // ms
-    public static double fullCurrentThresholdAmps = 7.5; // amps
+    public static double fullCurrentThresholdAmps = 11.7;
+    public static double fiveBallCurrentThresholdAmps = 16.7; // tune this
     private ElapsedTime fullDurationTimer;
     private double current = 0; // amps
 
@@ -41,17 +42,17 @@ public class Storage {
 
     }
 
-    public void runTransfer(boolean isFarShooting) {
-        if (isFarShooting) {
-            transfer.set(TRANSFER_POWER_FAR);
-        }
-        else {
-            transfer.set(TRANSFER_POWER_CLOSE);
-        }
+    public void runTransfer() {
+        transfer.set(TRANSFER_POWER_INTAKING);
     }
 
-    public void runTransfer() {
-        transfer.set(TRANSFER_POWER_CLOSE);
+    public void runTransfer(boolean runOuttakingTransferPower) {
+        if (runOuttakingTransferPower) {
+            transfer.set(TRANSFER_POWER_OUTTAKING);
+        }
+        else {
+            runTransfer();
+        }
     }
 
     public void stopTransfer() {
@@ -62,8 +63,21 @@ public class Storage {
         transfer.set(1);
     }
 
+    public double getIntakeCurrent() {
+        return intake.getCurrentAmps();
+    }
+
+    public double getTransferCurrent() {
+        return transfer.motorEx.getCurrent(CurrentUnit.AMPS);
+
+    }
+
+    public double getCurrent() {
+        return current;
+    }
+
     public void updateForIfFull() {
-        current = intake.getCurrentAmps() + transfer.motorEx.getCurrent(CurrentUnit.AMPS);
+        current = getIntakeCurrent() + getTransferCurrent();
         if (!(current >= fullCurrentThresholdAmps)) {
             fullDurationTimer.reset();
         }
@@ -73,7 +87,7 @@ public class Storage {
         return current >= fullCurrentThresholdAmps && fullDurationTimer.milliseconds() >= fullDurationThreshold;
     }
 
-    public double getCurrent() {
-        return current;
+    public boolean hasFive() {
+        return current >= fiveBallCurrentThresholdAmps && fullDurationTimer.milliseconds() >= fullDurationThreshold;
     }
 }

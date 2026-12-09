@@ -38,6 +38,8 @@ public class LocalizationTest extends LinearOpMode {
                 drive.updatePoseEstimate();
 
                 Pose2d pose = drive.localizer.getPose();
+                telemetry.addLine("X and Y and swapped in roadrunner so");
+                telemetry.addLine("Pos X is forward, Pos Y is Left");
                 telemetry.addData("x", pose.position.x);
                 telemetry.addData("y", pose.position.y);
                 telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));
@@ -65,6 +67,8 @@ public class LocalizationTest extends LinearOpMode {
                 drive.updatePoseEstimate();
 
                 Pose2d pose = drive.localizer.getPose();
+                telemetry.addLine("X and Y and swapped in roadrunner so");
+                telemetry.addLine("Pos X is forward, Pos Y is Left");
                 telemetry.addData("x", pose.position.x);
                 telemetry.addData("y", pose.position.y);
                 telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));

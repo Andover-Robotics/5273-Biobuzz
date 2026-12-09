@@ -28,17 +28,35 @@ public class Aimer {
 
     public static boolean USE_FLIGHT_TIME_LUT = true;
 
+    // Center of bot (half of total bot length) to center of rotation
+    public static double centerOfRotationOffsetY = -0.9488; // in
+
+    // Relative to center of rotation
+    public static double turretOffsetY = -1.185; // in
+    public static double botCenterToShooterOffsetY = centerOfRotationOffsetY + turretOffsetY;
+
+    public static double botWidth = 13.15;
+    public static double botLength = 15.56;
+
     public static double latencyFlightTime = 0; // should be 0 latency should be handled by LUT ; seconds
     public static double latencyRobotPose = 0; // age of localization data; seconds
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
 
-
-    public static Pose2d targetPoseForRpmLeft = new Pose2d(60, 58, Math.toRadians(90));
+    public static double targetPoseForAimLeftX = 64;
+    public static double targetPoseForAimLeftY = 62;
+    public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
+    public static Pose2d targetPoseForAimRight = new Pose2d(144- targetPoseForAimLeft.position.x,58, Math.toRadians(90));
+    public static Pose2d targetPoseForRpmLeft = new Pose2d(targetPoseForAimLeftX, targetPoseForAimLeftY, Math.toRadians(90));
     public static Pose2d targetPoseForRpmRight = new Pose2d(144-targetPoseForRpmLeft.position.x, 58, Math.toRadians(90));
 
-    //for bearing
-    public static Pose2d targetPoseForAimLeft = new Pose2d(60,58,Math.toRadians(90));
-    public static Pose2d targetPoseForAimRight = new Pose2d(144- targetPoseForAimLeft.position.x,58, Math.toRadians(90));
+    public static double backLocalizationHeading = 90;
+    public static double frontLocalizationHeading = 90;
+
+    public static Pose2d localizationPoseBackLeft = new Pose2d(botWidth / 2, botLength / 2 + botCenterToShooterOffsetY, Math.toRadians(backLocalizationHeading));
+    public static Pose2d localizationPoseBackRight = new Pose2d(144-botWidth/2, botLength/2 + botCenterToShooterOffsetY, Math.toRadians(backLocalizationHeading));
+
+    public static Pose2d localizationPoseFrontLeft = new Pose2d(botWidth / 2, 144-botLength / 2 + botCenterToShooterOffsetY, Math.toRadians(frontLocalizationHeading));
+    public static Pose2d localizationPoseFrontRight = new Pose2d(144-botWidth / 2, 144-botLength/2 + botCenterToShooterOffsetY, Math.toRadians(frontLocalizationHeading));
 
     public static double customPoseX = 0;
     public static double customPoseY = 0;
@@ -50,8 +68,8 @@ public class Aimer {
     public static Pose2d targetPoseAim = targetPoseForAimLeft;
 
 
-    public static double turretHeight = 11.0; // inches
-    public static double targetHeight = 29.5; // inches
+    public static double turretHeight = 8.937; // inches
+    public static double targetHeight = 53.5; // inches
 
     // For Close Shooting
     //how far from the back of the field the aiming point is
@@ -67,10 +85,6 @@ public class Aimer {
     public static double goalOutAimFar = 10; // only for aiming
     public static double goalOutForRpmFar = 6; // rpm depends on this // normal val: 15
 
-    public static double centerOfRotationOffsetY = -1.85; // in
-
-    // Relative to center of rotation
-    public static double turretOffsetY = -0.41; // in
 
     private boolean isFarShooting = false;
 
@@ -81,11 +95,12 @@ public class Aimer {
 
     public enum LocalizeCorner {
         BACKRIGHT,
-        BACKLEFT
+        BACKLEFT,
+        FRONTRIGHT,
+        FRONTLEFT,
     }
 
     public static Goal selectedGoal = Goal.LEFT;
-    public static LocalizeCorner corner = LocalizeCorner.BACKLEFT;
 
     public Aimer(Localizer localizer, boolean isFarShooting, Outtake outtake) {
         this.localizer = localizer;
@@ -122,27 +137,20 @@ public class Aimer {
         localize(customPose);
     }
 
-    public void relocalizeForBack(){
-        double botWidth = 14.8;
-        double botLength = 17.0;
-        // -2.25 because turret not centered
-        if(corner == LocalizeCorner.BACKLEFT) {
-            localizer.setPose(new Pose2d(botWidth / 2, botLength / 2 + centerOfRotationOffsetY, Math.toRadians(90)));
-        }
-        else if(corner == LocalizeCorner.BACKRIGHT){
-            localizer.setPose(new Pose2d(144-botWidth/2, botLength/2 + centerOfRotationOffsetY, Math.toRadians(90)));
-        }
+    public void localizeForBackLeft() {
+        localizer.setPose(localizationPoseBackLeft); 
     }
 
-    public void localizeForFront(){
-        double botWidth = 14.8;
-        double botLength = 17.0;
-        // -2.25 because turret not centered
-        if(true){
-            localizer.setPose(new Pose2d(110, 131, Math.toRadians(90)));
-        } else if (true){
-            localizer.setPose(new Pose2d(34, 131, Math.toRadians(90)));
-        }
+    public void localizeForBackRight() {
+        localizer.setPose(localizationPoseBackRight); 
+    }
+
+    public void localizeForFrontLeft() {
+        localizer.setPose(localizationPoseFrontLeft); 
+    }
+
+    public void localizeForFrontRight() {
+        localizer.setPose(localizationPoseFrontRight); 
     }
 
     public double[] calculateLocalizedData() {
@@ -172,10 +180,30 @@ public class Aimer {
 
 
         double bearing = Math.toDegrees(desiredHeading - currentHeading);
-        bearing = angleWrapDegrees(bearing);
+        bearing = -angleWrapDegrees(bearing);
 
         double turnPower = -calculateTurnPowerFromBearing(bearing);
         return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
+    }
+
+    public double calculateBearing() {
+        Pose2d robotPose = localizer.getPose();
+        double currentHeadingRadians = robotPose.heading.toDouble();
+
+        double turretX = robotPose.position.x - (turretOffsetY * Math.sin(currentHeadingRadians));
+        double turretY = robotPose.position.y + (turretOffsetY * Math.cos(currentHeadingRadians));
+
+        double dxAim = targetPoseAim.position.x - turretX;
+        double dyAim = targetPoseAim.position.y - turretY;
+
+        // only used for aim
+        double desiredHeading = Math.atan2(dyAim, dxAim);
+
+
+        double bearing = Math.toDegrees(desiredHeading - currentHeadingRadians);
+        bearing = -angleWrapDegrees(bearing);
+
+        return bearing;
     }
 
     public double calculateRangeGivenPose(double xPos, double yPos, double headingRadians) {
@@ -338,7 +366,7 @@ public class Aimer {
         double desiredHeading = Math.atan2(dyAim, dxAim);
 
         double bearing = Math.toDegrees(desiredHeading - predictedHeading);
-        bearing = angleWrapDegrees(bearing);
+        bearing = -angleWrapDegrees(bearing);
 
         double turnPower = -calculateTurnPowerFromBearing(bearing);
         return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};

@@ -38,9 +38,10 @@ public class BotActions {
     private boolean aimlock = false;
     private long lastAimUpdate = 0;
     private static final long AIM_UPDATE_INTERVAL_MS = 0;
-    public static double FIRE_TIME = 0.85;
+    public static double FIRE_TIME = 1.267;
     protected double[] targetData = {0,0,0};
-    public static double withinRpmRange = 150;
+    public static double withinRpmRange = 200;
+    public static double minMsWithinRangeToFire = 75;
     public static double targetRPM = 0;
     private double turnCorrection = 0.0;
     private double bearingTurnCorrection = 0.0;
@@ -96,11 +97,11 @@ public class BotActions {
     public Action actionOuttake(boolean isFarShooting) {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM());
-                    return !outtake.inRange(withinRpmRange, 100);
+                    outtake.set(getTargetRPM()); 
+                    return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
-                new InstantAction(intake::run),
-                new InstantAction(() -> storage.runTransfer(isFarShooting)),
+                new InstantAction(() -> intake.run(true)),
+                new InstantAction(() -> storage.runTransfer(true)),
                 new InstantAction(storage::openGate),
                 new SleepAction(FIRE_TIME),
                 new InstantAction(storage::closeGate),

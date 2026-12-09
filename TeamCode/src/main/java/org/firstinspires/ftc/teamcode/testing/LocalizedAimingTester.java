@@ -49,7 +49,8 @@ public class LocalizedAimingTester extends LinearOpMode {
     public static boolean drivetrainAim = false;
     public static double adjustDeadzoneDegrees = -20;
 
-    public static long aimUpdateInterval = 20; // ms
+    private double[] targetData = {0,0,0,0};
+    public static long aimUpdateInterval = 0; // ms
     private static String colorGoalSelected = "";
     private static Pose2d startPose = new Pose2d(0, 0, Math.toRadians(0));
 
@@ -87,19 +88,17 @@ public class LocalizedAimingTester extends LinearOpMode {
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
         //outtake.periodic();
         localizer.update();
-        storage.updateForIfFull();
 
         double turnCorrection = 0;
-        double[] data = {0, 0, 0};
         currentTime = System.currentTimeMillis();
 
         // Run scan + PID only every AIM_UPDATE_INTERVAL_MS
         if (currentTime - lastAimUpdateTime >= aimUpdateInterval) {
             lastAimUpdateTime = currentTime;
-            data = aimer.calculateLocalizedData();
-            lastTurnCorrection = data[0];
-            bearingTurnCorrection = data[2];
-            goalHeading = data[3];
+            targetData = aimer.calculateLocalizedData();
+            lastTurnCorrection = targetData[0];
+            bearingTurnCorrection = targetData[2]; // bearingTurnCorrection = aimer.calculateBearing();
+            goalHeading = targetData[3];
         }
 
         turnCorrection = lastTurnCorrection;
@@ -274,13 +273,20 @@ public class LocalizedAimingTester extends LinearOpMode {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.Y)) {
-                aimer.localizeForFront();
+                aimer.localizeForFrontLeft();
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
-                aimer.relocalizeForBack();
+                aimer.localizeForBackLeft();
         }
-        
+
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            intake.setFlowerIntakeDown();
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            intake.setFlowerIntakeUp();
+        }
+
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
                 aimer.localizeForCustom();
         }
@@ -299,26 +305,9 @@ public class LocalizedAimingTester extends LinearOpMode {
         }
 
         // ========== TELEMETRY ==========
-        telemetry.addData("A: Set intaking, B: Reset Localized Pose, X/Y: lock in/unlock, Dpad left: Scan Obelisk Id, Dpad Up/Down: actuator, Dpad Right:", "index");
-       // telemetry.addData("Target RPM", outtake.getTargetRPM());
-        telemetry.addData("Bot Range", data[1]); // moved limelight
-       // telemetry.addData("measured RPM", outtake.getMeasuredRPM());
-        //telemetry.addData("Outtake Power", outtake.getPower());
-        telemetry.addData("servoOffset: ", Turret.servoOffset);
 
-        telemetry.addData("Localized Lock", aimlock);
-        telemetry.addData("x", localizer.getPose().position.x);
-        telemetry.addData("y", localizer.getPose().position.y);
-        telemetry.addData("heading (deg)", Math.toDegrees(localizer.getPose().heading.log()));
-        telemetry.addData("Goal heading (deg)", goalHeading);
-        telemetry.addData("heading error (deg)", bearingTurnCorrection);
-        telemetry.addData("targetPose for Aim x", Aimer.targetPoseAim.position.x);
-        telemetry.addData("targetPose for Aim y", Aimer.targetPoseAim.position.y);
-        telemetry.addData("Selected Goal Color:", colorGoalSelected);
-        telemetry.addData("Obelisk ID", aprilTag.getObeliskId());
         long now = System.currentTimeMillis();
         telemetry.addData("Loop time: ", now - lastTick);
-        telemetry.addData("Transfer Current (amps): ", storage.getCurrent());
         telemetry.update();
         lastTick = now;
         currentTime = now;
