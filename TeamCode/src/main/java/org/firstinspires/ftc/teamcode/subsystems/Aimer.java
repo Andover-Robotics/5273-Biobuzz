@@ -61,7 +61,6 @@ public class Aimer {
     public static double customPoseX = 0;
     public static double customPoseY = 0;
     public static double customPoseHeadingRad = 0;
-    private static Pose2d customPose = new Pose2d(customPoseX, customPoseY, customPoseHeadingRad);
 
     //for rpm power
     public static Pose2d targetPoseForRpm = targetPoseForRpmLeft;
@@ -134,7 +133,7 @@ public class Aimer {
     }
 
     public void localizeForCustom() {
-        localize(customPose);
+        localize(new Pose2d(customPoseX, customPoseY, customPoseHeadingRad));
     }
 
     public void localizeForBackLeft() {
@@ -178,12 +177,10 @@ public class Aimer {
         // only used for aim
         double desiredHeading = Math.atan2(dyAim, dxAim);
 
-
         double bearing = Math.toDegrees(desiredHeading - currentHeading);
         bearing = -angleWrapDegrees(bearing);
 
-        double turnPower = -calculateTurnPowerFromBearing(bearing);
-        return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
+        return new double[]{range, bearing};
     }
 
     public double calculateBearing() {
@@ -293,7 +290,7 @@ public class Aimer {
      * using time-of-flight and robot velocity
      * robotVel: in/sec; robotVelAngular : rad/sec;
      */
-    public double[] calculateLocalizedDataWithVelocityComp(double robotVelX, double robotVelY, double robotVelAngular) {
+    public double[] calculateLocalizedDataVelocityComp(double robotVelX, double robotVelY, double robotVelAngular) {
         Pose2d robotPose = localizer.getPose();
 
         // Compensate for latency by projecting robot pose forward
@@ -366,6 +363,40 @@ public class Aimer {
         double desiredHeading = Math.atan2(dyAim, dxAim);
 
         double bearing = Math.toDegrees(desiredHeading - predictedHeading);
+        bearing = -angleWrapDegrees(bearing);
+
+        //double turnPower = -calculateTurnPowerFromBearing(bearing);
+        return new double[]{range, bearing};
+        //return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
+    }
+
+    public double[] calculateAllLocalizedData() {
+        Pose2d robotPose = localizer.getPose();
+        double headingRadians = robotPose.heading.toDouble();
+
+        double turretX = robotPose.position.x - (turretOffsetY * Math.sin(headingRadians));
+        double turretY = robotPose.position.y + (turretOffsetY * Math.cos(headingRadians));
+
+        double dxForRpm = targetPoseForRpm.position.x - turretX;
+        double dyForRpm = targetPoseForRpm.position.y - turretY;
+
+        double dxAim = targetPoseAim.position.x - turretX;
+        double dyAim = targetPoseAim.position.y - turretY;
+
+        double horizontalDistanceForRpm = Math.hypot(dxForRpm, dyForRpm);
+
+        double dz = targetHeight - turretHeight;
+
+        double currentHeading = robotPose.heading.toDouble();
+
+        // point-to-point distance, only used for outtake rpm
+        double range = Math.hypot(horizontalDistanceForRpm, dz);
+
+        // only used for aim
+        double desiredHeading = Math.atan2(dyAim, dxAim);
+
+
+        double bearing = Math.toDegrees(desiredHeading - currentHeading);
         bearing = -angleWrapDegrees(bearing);
 
         double turnPower = -calculateTurnPowerFromBearing(bearing);

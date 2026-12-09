@@ -51,6 +51,7 @@ public class BotActions {
     //public static double quickspinRpmScale = 0.93;
     private double lastTurnCorrection;
     private int obeliskId = 0;
+    private long now = 0;
 
     public BotActions(
             Hardware hardware,
@@ -128,14 +129,21 @@ public class BotActions {
                 outtake.set(targetRPM);
                 outtake.periodic();
 
-                //telemetry.addData("obelisk id: ", obeliskId);
-                //telemetry.update(); // could remove later
-
+                /* mecanum aim needs turncorrection
                 targetData = aimer.calculateLocalizedData();
                 lastTurnCorrection = targetData[0];
                 targetRPM = outtake.getRegressionRPM(targetData[1]);
                 bearingTurnCorrection = targetData[2];
                 turnCorrection = lastTurnCorrection;
+                 */
+                now = System.currentTimeMillis();
+
+                if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
+                    lastAimUpdate = now;
+                    targetData = aimer.calculateLocalizedData();
+                    targetRPM = outtake.getRegressionRPM(targetData[0]);
+                    bearingTurnCorrection = targetData[1];
+                }
 
                 if (aimlock)
                     turret.rotate(bearingTurnCorrection);

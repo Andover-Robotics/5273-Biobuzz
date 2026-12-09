@@ -58,7 +58,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         movement = new Movement(hardwareMap, drive.localizer);
         turret = new Turret(hardwareMap);
 
-        aprilTag = new AprilTag(hardwareMap, telemetry);
+        aprilTag = new AprilTag(hardwareMap);
         aprilAimer = new Aimer(drive.localizer, isFarShooting, outtake);
 
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -84,14 +84,13 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
         drive.updatePoseEstimate();
-        storage.updateForIfFull();
         outtake.periodic();
 
             long now = System.currentTimeMillis();
         if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
                 lastAimUpdate = now;
 
-                targetData = aprilAimer.calculateLocalizedData();
+                targetData = aprilAimer.calculateAllLocalizedData();
 
                 lastTurnCorrection = targetData[0];
                 //shooterRPM = outtake.getRegressionRPM(data[1]);
@@ -109,7 +108,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
                             g1.getLeftY(),
                             g1.getRightX(),
                             turnCorrection,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
@@ -126,7 +125,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
                             g1.getLeftY(),
                             g1.getRightX(),
                             0,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
@@ -148,7 +147,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
                             g1.getLeftY(),
                             g1.getRightX(),
                             0,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
@@ -160,13 +159,10 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
                 }
         }
 
-        if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
+        if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01 || g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
             intake.run();
             storage.runTransfer();
-        }
-        else if (g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
-            intake.run();
-            storage.runTransfer();
+            storage.updateForIfFull();
         }
         else {
             intake.stop();
@@ -223,7 +219,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             colorGoalSelected = "Red";
         }
 
-        /*
+
         telemetry.addData("Target RPM", shooterRPM);
         telemetry.addData("Measured RPM", outtake.getMeasuredRPM());
         telemetry.addData("April Lock", continuousAprilTagLock);
@@ -235,9 +231,6 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("heading error (deg)", bearingTurnCorrection);
         telemetry.addData("targetPose for Aim x", Aimer.targetPoseAim.position.x);
         telemetry.addData("targetPose for Aim y", Aimer.targetPoseAim.position.y);
-        telemetry.addData("Loop time: ", now - lastTick);
-        lastTick = now;
-        */
 
         telemetry.addData("Loop time: ", now - lastTick);
         telemetry.addData("Transfer Current", storage.getTransferCurrent());

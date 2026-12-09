@@ -4,8 +4,6 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-
 import java.util.List;
 
 // TODO IMPORTANT NOTES: For goalTagID, just have separate teleops one for red alliance one for blue where blue teleop can setGoalTagID(20) and red teleop can setGoalTagID(24)
@@ -20,14 +18,13 @@ public class AprilTag {
     private double range;
     private double tagSize;
     private final Limelight3A limelight;
-    private final Telemetry telemetry;
+    //private final Telemetry telemetry;
 
     private final double LIMELIGHT_HEIGHT = 11.815;
     private final double LIMELIGHT_ANGLE = 15;
     private final double TARGET_HEIGHT = 29.5;
 
-    public AprilTag(HardwareMap hardwareMap, Telemetry telemetry) {
-        this.telemetry = telemetry;
+    public AprilTag(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(0);
         limelight.start();

@@ -63,7 +63,7 @@ public class LocalizedAimingTester extends LinearOpMode {
         movement = new Movement(hardwareMap, localizer);
         turret = new Turret(hardwareMap);
 
-        aprilTag = new AprilTag(hardwareMap, telemetry);
+        aprilTag = new AprilTag(hardwareMap);
         aimer = new Aimer(localizer, isFarShooting, null);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         
@@ -95,7 +95,7 @@ public class LocalizedAimingTester extends LinearOpMode {
         // Run scan + PID only every AIM_UPDATE_INTERVAL_MS
         if (currentTime - lastAimUpdateTime >= aimUpdateInterval) {
             lastAimUpdateTime = currentTime;
-            targetData = aimer.calculateLocalizedData();
+            targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             bearingTurnCorrection = targetData[2]; // bearingTurnCorrection = aimer.calculateBearing();
             goalHeading = targetData[3];
@@ -122,7 +122,7 @@ public class LocalizedAimingTester extends LinearOpMode {
                             g1.getLeftY(),
                             g1.getRightX(),
                             turnCorrection,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
@@ -175,7 +175,7 @@ public class LocalizedAimingTester extends LinearOpMode {
                             g1.getLeftY(),
                             g1.getRightX(),
                             bearingAvoidCorrection,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
@@ -197,7 +197,7 @@ public class LocalizedAimingTester extends LinearOpMode {
                         g1.getLeftY(),
                         g1.getRightX(),
                         0,
-                        true
+                        false
                 );
             } else {
                 movement.teleopTick(

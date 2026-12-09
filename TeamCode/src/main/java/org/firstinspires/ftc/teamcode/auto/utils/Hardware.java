@@ -27,7 +27,7 @@ public class Hardware {
         storage = new Storage(hardwareMap, intake);
         outtake  = new Outtake(hardwareMap, Outtake.Mode.RPM);
         turret = new Turret(hardwareMap);
-        aprilTag = new AprilTag(hardwareMap, telemetry);
+        aprilTag = new AprilTag(hardwareMap);
         aimer = new Aimer(mecanumDrive.localizer, isFarShooting, outtake);
     }
 }

@@ -68,6 +68,7 @@ public class BotPeriodics {
 
     public double multThing;
     private double lastTick = 0;
+    private long now; // currenttime
 
     public BotPeriodics(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean useMovement, boolean isFarShooting) {
         this.isFarShooting = isFarShooting;
@@ -115,15 +116,13 @@ public class BotPeriodics {
         handleMovement();
         handleTelemetry();
 
-        if (!initialBackwardsTransfer && currentlyCheckingForFullStorage)
-            storage.updateForIfFull();
-
         outtake.periodic();
         actionHost.update();
         localizer.update();
 
-        long now = System.currentTimeMillis();
+        now = System.currentTimeMillis();
 
+        /* Required for mecanumaim, not used for loop times
         if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
             lastAimUpdate = now;
             targetData = aimer.calculateLocalizedData();
@@ -132,6 +131,14 @@ public class BotPeriodics {
             bearingTurnCorrection = targetData[2];
         }
         turnCorrection = lastTurnCorrection;
+         */
+
+        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
+            lastAimUpdate = now;
+            targetData = aimer.calculateLocalizedData();
+            targetRPM = outtake.getRegressionRPM(targetData[0]);
+            bearingTurnCorrection = targetData[1];
+        }
     }
     private void handleIntake() {
         double g1IntakeTrigger = g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
@@ -139,8 +146,12 @@ public class BotPeriodics {
 
         if (g1IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE || g2IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.run();
-            if (!initialBackwardsTransfer)
+            if (!initialBackwardsTransfer) {
                 storage.runTransfer();
+
+                if (currentlyCheckingForFullStorage)
+                    storage.updateForIfFull();
+            }
         }
         else if (continuousIntake) {
             intake.runSlow();
@@ -229,7 +240,6 @@ public class BotPeriodics {
         telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());
         */
 
-        long now = System.currentTimeMillis();
         telemetry.addData("Loop time: ", now - lastTick);
         telemetry.update();
         lastTick = now;
@@ -277,11 +287,11 @@ public class BotPeriodics {
             if (drivetrainAim) {
                 if (fieldCentric) {
                     movement.teleopTickFieldCentric(
-                            g1.getLeftX(),
-                            g1.getLeftY(),
-                            g1.getRightX(),
+                            lx,
+                            ly,
+                            rx,
                             turnCorrection,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
@@ -330,17 +340,17 @@ public class BotPeriodics {
                 // turret control
                 if (fieldCentric) {
                     movement.teleopTickFieldCentric(
-                            g1.getLeftX(),
-                            g1.getLeftY(),
-                            g1.getRightX(),
+                            lx,
+                            ly,
+                            rx,
                             bearingAvoidCorrection,
-                            true
+                            false
                     );
                 } else {
                     movement.teleopTick(
-                            g1.getLeftX(),
-                            g1.getLeftY(),
-                            g1.getRightX(),
+                            lx,
+                            ly,
+                            rx,
                             bearingAvoidCorrection
                     );
                 }
@@ -353,17 +363,17 @@ public class BotPeriodics {
             // No lock in
             if (fieldCentric) {
                 movement.teleopTickFieldCentric(
-                        g1.getLeftX(),
-                        g1.getLeftY(),
-                        g1.getRightX(),
+                        lx,
+                        ly,
+                        rx,
                         0,
-                        true
+                        false
                 );
             } else {
                 movement.teleopTick(
-                        g1.getLeftX(),
-                        g1.getLeftY(),
-                        g1.getRightX(),
+                        lx,
+                        ly,
+                        rx,
                         0
                 );
             }
@@ -398,7 +408,7 @@ public class BotPeriodics {
             aimer.localizeForFrontRight();
         }
 
-        if ((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) {
+        if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {
             setMecanumAvoiding(true);
         }
     }
