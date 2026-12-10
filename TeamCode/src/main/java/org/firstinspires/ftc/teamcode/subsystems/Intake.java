@@ -39,9 +39,9 @@ public class Intake {
     {
         intakeMotor.set(INTAKE_POWER_INTAKING);
     }
-    public void run(boolean runningIntakeForOuttake)
+    public void run(boolean runOuttakingIntakePower)
     {
-        if (runningIntakeForOuttake) {
+        if (runOuttakingIntakePower) {
             intakeMotor.set(INTAKE_POWER_OUTTAKING);
         }
         else {

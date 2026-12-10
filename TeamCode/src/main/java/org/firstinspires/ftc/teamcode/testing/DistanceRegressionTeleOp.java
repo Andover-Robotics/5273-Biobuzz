@@ -164,6 +164,10 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             storage.runTransfer();
             storage.updateForIfFull();
         }
+        else if (g2.getButton(GamepadKeys.Button.B)) {
+            storage.runTransfer();
+            intake.stop();
+        }
         else {
             intake.stop();
             storage.stopTransfer();

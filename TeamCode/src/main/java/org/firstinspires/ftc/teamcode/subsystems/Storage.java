@@ -19,9 +19,10 @@ public class Storage {
     public static double TRANSFER_POWER_INTAKING = 0.85;
     public static double TRANSFER_POWER_OUTTAKING = 0.65;
     public static double fullDurationThreshold = 300; // ms
-    public static double fullCurrentThresholdAmps = 11.7;
-    public static double fiveBallCurrentThresholdAmps = 16.7; // tune this
+    public static double fullCurrentThresholdAmps = 11.5;
+    public static double fiveBallCurrentThresholdAmps = 13.67; // tune this
     private ElapsedTime fullDurationTimer;
+    private ElapsedTime fullDurationTimerFiveBalls;
     private double current = 0; // amps
 
     private static boolean gateOpen = false;
@@ -29,6 +30,7 @@ public class Storage {
         transfer = new MotorEx(hardwareMap, "transfer");
         gate = new SimpleServo(hardwareMap, "gate", 0, 360);
         fullDurationTimer = new ElapsedTime();
+        fullDurationTimerFiveBalls = new ElapsedTime();
         this.intake = intake;
     }
     public void openGate()
@@ -76,10 +78,28 @@ public class Storage {
         return current;
     }
 
+    public void stopCurrentSensing() {
+        current = 0;
+        resetFullTimer();
+        resetFiveBallTimer();
+    }
+
+    public void resetFullTimer() {
+            fullDurationTimer.reset();
+    }
+    
+    public void resetFiveBallTimer() {
+            fullDurationTimerFiveBalls.reset();
+    }
+
     public void updateForIfFull() {
         current = getIntakeCurrent() + getTransferCurrent();
         if (!(current >= fullCurrentThresholdAmps)) {
-            fullDurationTimer.reset();
+            resetFullTimer();
+        }
+
+        if (!(current >= fiveBallCurrentThresholdAmps)) {
+            resetFiveBallTimer();
         }
     }
 
@@ -88,6 +108,6 @@ public class Storage {
     }
 
     public boolean hasFive() {
-        return current >= fiveBallCurrentThresholdAmps && fullDurationTimer.milliseconds() >= fullDurationThreshold;
+        return current >= fiveBallCurrentThresholdAmps && fullDurationTimerFiveBalls.milliseconds() >= fullDurationThreshold;
     }
 }

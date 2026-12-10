@@ -102,10 +102,17 @@ public class BotPeriodics {
 
         if (!actionHost.isActionOneRunning()) {
             handleAimLock();
-            handleIntake();
             handleOuttake();
-            handleStorage();
             handleGoalSelection();
+        }
+
+        if (!actionHost.isActionOneRunning() && !actionHost.isActionTwoRunning()) {
+            handleIntake();
+            handleStorage();
+        } 
+        else {
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
         }
 
         now = System.currentTimeMillis();
@@ -146,23 +153,30 @@ public class BotPeriodics {
         double g2IntakeTrigger = g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
 
         if (g1IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE || g2IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+
             intake.run();
+
             if (!initialBackwardsTransfer) {
                 storage.runTransfer();
 
-                if (currentlyCheckingForFullStorage)
-                    storage.updateForIfFull();
+                // Only update current when intaking
+                currentlyCheckingForFullStorage = true;
+                storage.updateForIfFull();
+            }
+            else {
+                currentlyCheckingForFullStorage = false;
+                storage.stopCurrentSensing();
             }
         }
         else if (continuousIntake) {
             intake.runSlow();
-            if (!initialBackwardsTransfer)
-                storage.stopTransfer();
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
         }
         else {
             intake.stop();
-            if (!initialBackwardsTransfer)
-                storage.stopTransfer();
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
         }
 
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {
@@ -178,8 +192,8 @@ public class BotPeriodics {
 
         if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE)
             outtake.set(getTargetRPM());
-        else if (g2.getButton(GamepadKeys.Button.B))
-            outtake.set(outtakeEjectRpm);
+        /*else if (g2.getButton(GamepadKeys.Button.B))
+            outtake.set(outtakeEjectRpm);*/
         else outtake.stop();
     }
 
@@ -188,9 +202,12 @@ public class BotPeriodics {
 
         if (initialBackwardsTransfer) {
             storage.runTransferBackwards();
-        } else if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y)) {
+        } else if (g1.getButton(GamepadKeys.Button.Y)) {
             storage.runTransferBackwards();
             intake.runBackwards();
+        }
+        else {
+            storage.stopTransfer();
         }
 
         if (ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
@@ -200,10 +217,7 @@ public class BotPeriodics {
         }
 
         if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y) || ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-            setCurrentlyCheckingForFullStorage(false);
             setRumbledAlready(false);
-        } else {
-            setCurrentlyCheckingForFullStorage(true);
         }
     }
 
@@ -433,9 +447,6 @@ public class BotPeriodics {
 
     protected void setRumbledAlready(boolean rumbled) {
         rumbledAlready = rumbled;
-    }
-    protected void setCurrentlyCheckingForFullStorage(boolean checkingForFullStorage) {
-        this.currentlyCheckingForFullStorage = checkingForFullStorage;
     }
 
     protected void setMecanumAvoiding(boolean mecanumAvoiding) {

@@ -24,12 +24,13 @@ public class Bot extends BotPeriodics {
 
     public static double withinRpmRange = 350; // tune, responsiveness over accuracy
     public static double minMsWithinRangeToFire = 75;
-    public static double FIRE_TIME = 1.267; // sec
+    public static double FIRE_TIME = 1.25; // sec
+    public static double FIRE_TWO_TIME = 0.80; // sec
 
     //TODO: Automation where you automatically run eject action when you detect 5 balls (using current most likely), or if not just give feedback somehow to run it
-    public static double EJECT_TIME = 0.035; // sec
-    public static double STOP_TIME_AFTER_EJECT_5TH= 0.1; // sec
-    public static double INTAKE_TIME_AFTER_STOP_TIME= 0.075; // sec
+    public static double EJECT_TIME = 0.03; // sec
+    public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
+    public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
 
     public static Pose2d startPose = new Pose2d(0, 0, 0);
 
@@ -69,8 +70,8 @@ public class Bot extends BotPeriodics {
         }
 
         handlePeriodics();
-        handleIntakeFeedbackAndActions();
         handleOuttakeActions();
+        handleIntakeFeedbackAndActions();
     }
 
     // MAINLINE HANDLERS
@@ -93,12 +94,16 @@ public class Bot extends BotPeriodics {
     }
 
     private void handleOuttakeActions() {
-        if (!actionHost.isActionOneRunning() && g2.wasJustPressed(GamepadKeys.Button.A) && aimlock) {
-            if (drivetrainAim) {
-                actionHost.startActionOne(actionFireMecanumAim());
-            }
-            else {
+        if (!actionHost.isActionOneRunning() && aimlock) {
+            if (g2.wasJustPressed(GamepadKeys.Button.A))
                 actionHost.startActionOne(actionFire());
+
+            else if (g2.wasJustPressed(GamepadKeys.Button.B))
+                actionHost.startActionOne(actionFireTwo());
+
+            if (drivetrainAim) {
+                setAimlock(false);
+                setMecanumAvoiding(false);
             }
         }
     }
@@ -131,8 +136,7 @@ public class Bot extends BotPeriodics {
                 new InstantAction(intake::stop),
                 new InstantAction(outtake::stop),
                 new InstantAction(storage::stopTransfer),
-                new InstantAction(() -> setRumbledAlready(false)),
-                new InstantAction(() -> setMecanumAvoiding(false))
+                new InstantAction(() -> setRumbledAlready(false))
         );
 
         return new ParallelAction(
@@ -143,23 +147,19 @@ public class Bot extends BotPeriodics {
         );
     }
 
-    private Action actionFireMecanumAim() {
+    private Action actionFireTwo() {
         Action shootingAction = new SequentialAction(
                 packet -> {
                     outtake.set(getTargetRPM());
                     return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
-                new InstantAction(() -> intake.run(true)),
                 new InstantAction(() -> storage.runTransfer(true)),
                 new InstantAction(storage::openGate),
-                new SleepAction(FIRE_TIME),
+                new SleepAction(FIRE_TWO_TIME),
                 new InstantAction(storage::closeGate),
-                new InstantAction(intake::stop),
                 new InstantAction(outtake::stop),
                 new InstantAction(storage::stopTransfer),
-                new InstantAction(() -> setAimlock(false)),
-                new InstantAction(() -> setRumbledAlready(false)),
-                new InstantAction(() -> setMecanumAvoiding(false))
+                new InstantAction(() -> setRumbledAlready(false))
         );
 
         return new ParallelAction(
