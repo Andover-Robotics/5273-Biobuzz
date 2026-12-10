@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -37,6 +36,15 @@ public class RightAuto extends LinearOpMode {
     public static double shootPosTwoX = 16.7;
     public static double shootPosTwoY = 48.0; // add the distance from shooter center(localizing from here) to back of bot
 
+    public static double shootPosThreeX = 4 + Aimer.botWidth / 2;
+    public static double shootPosThreeY = 36;
+
+    public static double shootPosFourX = 144 - Aimer.botWidth / 2;
+    public static double shootPosFourY = 48;
+
+    public static double shootPosFiveX = 144 - Aimer.botWidth / 2;
+    public static double shootPosFiveY = 48;
+
     public static double cornerIntakeStartX = 144 - (Aimer.botWidth / 2);
     public static double cornerIntakeStartY = 14 + (Aimer.botLength / 2);
     public static double cornerIntakeStartAngle = -90;
@@ -48,43 +56,34 @@ public class RightAuto extends LinearOpMode {
     public static double flowerOneX = (144 - 50);
     public static double flowerOneY = 4 + Aimer.botLength / 2;
 
-    public static double shoot3X = 4 + Aimer.botWidth / 2;
-    public static double shoot3Y = 36;
+    public static double flowerTwoX = 4 + Aimer.botWidth / 2;
+    public static double flowerTwoY = 50;
 
-    public static double flower2X = 4 + Aimer.botWidth / 2;
-    public static double flower2Y = 50;
-
-    public static double shoot4X = 144 - Aimer.botWidth / 2;
-    public static double shoot4Y = 48;
-
-    public static double teammateCornerStartX = 16;
-    public static double teammateCornerStartY = Aimer.botLength;
-    public static double teammateCornerEndX =16;
-    public static double teammateCornerEndY = 20 + Aimer.botLength;
-
-    public static double shoot5X = 144 - Aimer.botWidth / 2;
-    public static double shoot5Y = 48;
+    public static double teammateIntakeStartX = 16;
+    public static double teammateIntakeStartY = 20 + Aimer.botLength;
+    public static double teammateIntakeEndX = 16;
+    public static double teammateIntakeEndY = Aimer.botLength;
 
 
-
-
-
-    public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
-    public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
 
     public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
 
     public static Pose2d shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
     public static Pose2d shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
-    public static Pose2d leavePos = new Pose2d(103, 72, Math.toRadians(0));
+    public static Pose2d shootPosThree = new Pose2d(shootPosThreeX, shootPosThreeY, Math.toRadians(0));
+    public static Pose2d shootPosFour = new Pose2d(shootPosFourX, shootPosFourY, Math.toRadians(180));
+    public static Pose2d shootPosFive = new Pose2d(shootPosFiveX, shootPosFiveY, Math.toRadians(180));
+
+    public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
+    public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
 
     public static Pose2d flowerOnePos = new Pose2d(flowerOneX, flowerOneY, Math.toRadians(270));
-    public static Pose2d shootPosThree = new Pose2d(shoot3X, shoot3Y, Math.toRadians(0));
-    public static Pose2d flowerTwoPos = new Pose2d(flower2X, flower2Y, Math.toRadians(180));
-    public static Pose2d shootPosFour = new Pose2d(shoot4X, shoot4Y, Math.toRadians(180));
-    public static Pose2d teamateIntakePosStart = new Pose2d(teammateCornerStartX, teammateCornerStartY, Math.toRadians(90));
-    public static Pose2d teamateIntakePosEnd = new Pose2d(teammateCornerEndX, teammateCornerEndY, Math.toRadians(90));
-    public static Pose2d shootPosFive = new Pose2d(shoot5X, shoot5Y, Math.toRadians(180));
+    public static Pose2d flowerTwoPos = new Pose2d(flowerTwoX, flowerTwoY, Math.toRadians(180));
+
+    public static Pose2d teamateIntakePosStart = new Pose2d(teammateIntakeStartX, teammateIntakeStartY, Math.toRadians(90));
+    public static Pose2d teamateIntakePosEnd = new Pose2d(teammateIntakeEndX, teammateIntakeEndY, Math.toRadians(90));
+
+    public static Pose2d leavePos = new Pose2d(103, 72, Math.toRadians(0));
 
     public Action madeAuto;
 
@@ -101,24 +100,24 @@ public class RightAuto extends LinearOpMode {
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading)
-                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading)
+                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading.log())
+                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading.log())
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosTwo.position, shootPosTwo.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
-                .strafeToSplineHeading(leavePos.position, leavePos.heading)
+                .strafeToSplineHeading(leavePos.position, leavePos.heading.log())
 
-                .strafeToSplineHeading(flowerOnePos.position, flowerOnePos.heading)
+                .strafeToSplineHeading(flowerOnePos.position, flowerOnePos.heading.log())
                 .stopAndAdd(botActions.startIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosThree.position, shootPosThree.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
-                .strafeToSplineHeading(flowerTwoPos.position, flowerTwoPos.heading)
+                .strafeToSplineHeading(flowerTwoPos.position, flowerTwoPos.heading.log())
                 .stopAndAdd(botActions.startIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))
@@ -126,8 +125,8 @@ public class RightAuto extends LinearOpMode {
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(teamateIntakePosStart.position, teamateIntakePosStart.heading)
-                .strafeToSplineHeading(teamateIntakePosEnd.position, teamateIntakePosEnd.heading)
+                .strafeToSplineHeading(teamateIntakePosStart.position, teamateIntakePosStart.heading.log())
+                .strafeToSplineHeading(teamateIntakePosEnd.position, teamateIntakePosEnd.heading.log())
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))

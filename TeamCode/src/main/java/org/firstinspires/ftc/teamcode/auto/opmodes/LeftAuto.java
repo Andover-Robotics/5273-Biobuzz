@@ -70,8 +70,8 @@ public class LeftAuto extends LinearOpMode {
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading)
-                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading)
+                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading.log())
+                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading.log())
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 .stopAndAdd(botActions.actionSetAimlock(true))
