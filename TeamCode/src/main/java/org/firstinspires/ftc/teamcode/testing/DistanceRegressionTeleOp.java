@@ -173,6 +173,20 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             storage.stopTransfer();
         }
 
+        if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
+            aimer.localizeForBackLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
+            aimer.localizeForBackRight();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
+            aimer.localizeForFrontLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
+            aimer.localizeForFrontRight();
+        }
+
+
         if (g2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
             outtake.set(shooterRPM);
         else

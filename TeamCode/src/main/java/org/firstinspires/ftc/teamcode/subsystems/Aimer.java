@@ -407,4 +407,50 @@ public class Aimer {
         double turnPower = -calculateTurnPowerFromBearing(bearing);
         return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
     }
+
+
+    // For ftc dash updates
+    public void refreshPoses() {
+        botCenterToShooterOffsetY = centerOfRotationOffsetY + turretOffsetY;
+
+        targetPoseForAimLeft = new Pose2d(
+                targetPoseForAimLeftX,
+                targetPoseForAimLeftY,
+                Math.toRadians(90)
+        );
+        targetPoseForAimRight = new Pose2d(
+                144.0 - targetPoseForAimLeft.position.x,
+                targetPoseForAimLeft.position.y,
+                Math.toRadians(90)
+        );
+
+        targetPoseForRpmLeft = new Pose2d(
+                targetPoseForRpmLeftX,
+                targetPoseForRpmLeftY,
+                Math.toRadians(90)
+        );
+        targetPoseForRpmRight = new Pose2d(
+                144.0 - targetPoseForRpmLeft.position.x,
+                targetPoseForRpmLeft.position.y,
+                Math.toRadians(90)
+        );
+
+        double backRad = Math.toRadians(backLocalizationHeading);
+        double frontRad = Math.toRadians(frontLocalizationHeading);
+        double backY = botLength / 2.0 + botCenterToShooterOffsetY;
+        double frontY = 144.0 - botLength / 2.0 + botCenterToShooterOffsetY;
+
+        localizationPoseBackLeft = new Pose2d(botWidth / 2.0, backY, backRad);
+        localizationPoseBackRight = new Pose2d(144.0 - botWidth / 2.0, backY, backRad);
+        localizationPoseFrontLeft = new Pose2d(botWidth / 2.0, frontY, frontRad);
+        localizationPoseFrontRight = new Pose2d(144.0 - botWidth / 2.0, frontY, frontRad);
+
+        if (selectedGoal == Goal.LEFT) {
+            targetPoseForRpm = targetPoseForRpmLeft;
+            targetPoseAim = targetPoseForAimLeft;
+        } else {
+            targetPoseForRpm = targetPoseForRpmRight;
+            targetPoseAim = targetPoseForAimRight;
+        }
+    }
 }

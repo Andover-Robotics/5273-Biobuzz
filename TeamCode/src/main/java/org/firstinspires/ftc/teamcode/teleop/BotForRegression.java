@@ -33,7 +33,7 @@ public class BotForRegression extends BotPeriodicsRegression{
     public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
     public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
 
-    public static Pose2d startPose = new Pose2d(0, 0, 0);
+    public static Pose2d startPose = new Pose2d(72, 0, 0);
 
     public BotForRegression(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean twoMovement, boolean isFarShooting) {
         super(hardwareMap, tele, localizer, gamepad1, gamepad2, twoMovement, isFarShooting);

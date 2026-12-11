@@ -64,28 +64,52 @@ public class RightAuto extends LinearOpMode {
     public static double teammateIntakeEndX = 16;
     public static double teammateIntakeEndY = Aimer.botLength;
 
+    public static double leavePosX = 103;
+    public static double leavePosY = 72;
 
 
     public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
 
-    public static Pose2d shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
-    public static Pose2d shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
-    public static Pose2d shootPosThree = new Pose2d(shootPosThreeX, shootPosThreeY, Math.toRadians(0));
-    public static Pose2d shootPosFour = new Pose2d(shootPosFourX, shootPosFourY, Math.toRadians(180));
-    public static Pose2d shootPosFive = new Pose2d(shootPosFiveX, shootPosFiveY, Math.toRadians(180));
+    public static Pose2d shootPosOne;
+    public static Pose2d shootPosTwo;
+    public static Pose2d shootPosThree;
+    public static Pose2d shootPosFour;
+    public static Pose2d shootPosFive;
 
-    public static Pose2d cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, cornerIntakeStartAngle);
-    public static Pose2d cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, cornerIntakeEndAngle);
+    public static Pose2d cornerIntakeStart;
+    public static Pose2d cornerIntakeEnd;
 
-    public static Pose2d flowerOnePos = new Pose2d(flowerOneX, flowerOneY, Math.toRadians(270));
-    public static Pose2d flowerTwoPos = new Pose2d(flowerTwoX, flowerTwoY, Math.toRadians(180));
+    public static Pose2d flowerOnePos;
+    public static Pose2d flowerTwoPos;
 
-    public static Pose2d teamateIntakePosStart = new Pose2d(teammateIntakeStartX, teammateIntakeStartY, Math.toRadians(90));
-    public static Pose2d teamateIntakePosEnd = new Pose2d(teammateIntakeEndX, teammateIntakeEndY, Math.toRadians(90));
+    public static Pose2d teamateIntakePosStart;
+    public static Pose2d teamateIntakePosEnd;
 
-    public static Pose2d leavePos = new Pose2d(103, 72, Math.toRadians(0));
+    public static Pose2d leavePos;
 
     public Action madeAuto;
+
+    public void makePoses() {
+        // Make Pose2d objects on initialization to be able to be FTC dash tunable
+        startPose = new Pose2d(startX, startY, startAngle);
+
+        shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
+        shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
+        shootPosThree = new Pose2d(shootPosThreeX, shootPosThreeY, Math.toRadians(0));
+        shootPosFour = new Pose2d(shootPosFourX, shootPosFourY, Math.toRadians(180));
+        shootPosFive = new Pose2d(shootPosFiveX, shootPosFiveY, Math.toRadians(180));
+
+        cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, Math.toRadians(cornerIntakeStartAngle));
+        cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, Math.toRadians(cornerIntakeEndAngle));
+
+        flowerOnePos = new Pose2d(flowerOneX, flowerOneY, Math.toRadians(270));
+        flowerTwoPos = new Pose2d(flowerTwoX, flowerTwoY, Math.toRadians(180));
+
+        teamateIntakePosStart = new Pose2d(teammateIntakeStartX, teammateIntakeStartY, Math.toRadians(90));
+        teamateIntakePosEnd = new Pose2d(teammateIntakeEndX, teammateIntakeEndY, Math.toRadians(90));
+
+        leavePos = new Pose2d(leavePosX, leavePosY, Math.toRadians(180));
+    }
 
     public void makeAuto() {
         drive.localizer.setPose(startPose);
@@ -214,9 +238,13 @@ public class RightAuto extends LinearOpMode {
     }
 
     public void runOpMode() throws InterruptedException {
+        makePoses();
+
         hardware = new Hardware(hardwareMap, telemetry, startPose, false);
         drive = hardware.mecanumDrive;
         botActions = new BotActions(hardware, telemetry, this);
+
+        if (madeAuto == null) makeAuto();
 
         while (opModeInInit() && !isStarted() && !isStopRequested()) {
             //temporarily
@@ -228,8 +256,6 @@ public class RightAuto extends LinearOpMode {
 
         waitForStart();
         if (isStopRequested()) return;
-
-        if (madeAuto == null) makeAuto();
 
         try {
             while (opModeIsActive() && !isStopRequested() && madeAuto.run(new com.acmerobotics.dashboard.telemetry.TelemetryPacket())) {
