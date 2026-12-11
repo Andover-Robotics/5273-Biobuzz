@@ -120,7 +120,7 @@ public class BotPeriodicsRegression {
             lastTick = now;
             targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
-            targetRPM = outtake.getRegressionRPM(targetData[1]);
+            //targetRPM = outtake.getRegressionRPM(targetData[1]);
             bearingTurnCorrection = targetData[2];
         }
         turnCorrection = lastTurnCorrection;
