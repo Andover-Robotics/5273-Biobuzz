@@ -7,10 +7,14 @@ java {
 }
 
 repositories {
+    mavenCentral()
     maven { url = 'https://jitpack.io' }
     maven { url = 'https://maven.brott.dev/' }
 }
 
 dependencies {
-    implementation 'com.github.rh-robotics:MeepMeep:1.1.1'
+    implementation 'com.github.acmerobotics:MeepMeep:0.1.7'
+    implementation 'com.acmerobotics.roadrunner:core:1.0.1'
+    implementation 'com.acmerobotics.roadrunner:actions:1.0.1'
+
 }
