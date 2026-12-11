@@ -45,7 +45,7 @@ public class BotPeriodics {
 
     public static Aimer.Goal goal;
 
-    protected double[] targetData = {0,0,0,0};
+    protected double[] targetData = {0,0};
 
     public static boolean continuousIntake = false;
     public static boolean manualTurretAim = false;
@@ -53,7 +53,7 @@ public class BotPeriodics {
     public static double turretlLeftStickMult = 5.0;
     public static double turretRightStickMult = 2.0;
 
-    public static double targetRPM = 2000;
+    public static double targetRPM = 3000;
     public static double outtakeEjectRpm = 670;
     protected static final long AIM_UPDATE_INTERVAL_MS = 0;
     protected boolean initialBackwardsTransfer = true;
@@ -117,10 +117,10 @@ public class BotPeriodics {
 
         now = System.currentTimeMillis();
 
-        /* Required for mecanumaim, not used for loop times
+        /* // Required for mecanumaim, not used for loop times
         if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
             lastAimUpdate = now;
-            targetData = aimer.calculateLocalizedData();
+            targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             targetRPM = outtake.getRegressionRPM(targetData[1]);
             bearingTurnCorrection = targetData[2];
@@ -232,7 +232,7 @@ public class BotPeriodics {
             manualTurretTarget = wrapAngle360(manualTurretTarget + rx * turretRightStickMult);
         }
 
-        double servoPosition = manualTurretTarget / turret.getActualRangeOfMotion(); // deadzone is representative of the actual angle
+        double servoPosition = manualTurretTarget * turret.getActualRangeOfMotion() / Turret.gearRatio; // deadzone is representative of the actual angle
         turret.setServos(servoPosition);
     }
 
@@ -423,9 +423,9 @@ public class BotPeriodics {
             aimer.localizeForFrontRight();
         }
 
-        if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {
+        /*if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {
             setMecanumAvoiding(true);
-        }
+        }*/
     }
 
     protected double getTargetRPM() {

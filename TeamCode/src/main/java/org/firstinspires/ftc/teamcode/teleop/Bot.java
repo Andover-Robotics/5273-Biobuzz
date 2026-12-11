@@ -27,7 +27,6 @@ public class Bot extends BotPeriodics {
     public static double FIRE_TIME = 1.25; // sec
     public static double FIRE_TWO_TIME = 0.80; // sec
 
-    //TODO: Automation where you automatically run eject action when you detect 5 balls (using current most likely), or if not just give feedback somehow to run it
     public static double EJECT_TIME = 0.03; // sec
     public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
     public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
@@ -88,6 +87,7 @@ public class Bot extends BotPeriodics {
             }
         }
 
+        // Automation where you automatically run eject action when you detect 5 balls using current
         if (!actionHost.isActionTwoRunning() && (g1.wasJustPressed(GamepadKeys.Button.A) || (currentlyCheckingForFullStorage && storage.hasFive()))) {
             actionHost.startActionTwo(actionEjectFifth());
         }

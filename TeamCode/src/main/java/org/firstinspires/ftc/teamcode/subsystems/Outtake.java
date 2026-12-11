@@ -27,15 +27,15 @@ public class Outtake {
     private final PIDController controller;
 
     // Dashboard-tunable gains
-    public static double p = 0.00018;
+    public static double p = 0.0003;
     public static double i = 0.0;
     public static double d = 0.0;
-    public static double f = 0.00021;   // 1 / maxrpm and then tuned
+    public static double f = 0.0002;   // 1 / maxrpm and then tuned
 
     // Mode + state
     public Mode mode;
     private double motorPower = 0.0;
-    public static double targetRPM = 2800.0; // without seeing any tags
+    public static double targetRPM = 3300.0; // without seeing any tags
     private double measuredRPM = 0.0;
 
     private final double TPR = 28.0;   // encoder ticks per rotation

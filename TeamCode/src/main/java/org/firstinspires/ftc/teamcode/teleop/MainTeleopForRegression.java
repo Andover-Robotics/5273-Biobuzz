@@ -8,20 +8,20 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 
-@TeleOp(name = "AA_MainTeleOp_Far", group = "AA_main")
-public class MainTeleopFar extends LinearOpMode {
+@TeleOp(name = "MainTeleOp For Regression", group = "testing")
+public class MainTeleopForRegression extends LinearOpMode {
 
-    public static Pose2d startPose = new Pose2d(0, 0, 0);
+    public static Pose2d startPose = new Pose2d(72, 0, Math.toRadians(90));
 
     @Override
     public void runOpMode() throws InterruptedException {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         MecanumDrive drive = new MecanumDrive(hardwareMap,startPose);
-        Bot bot = new Bot(hardwareMap, telemetry, drive.localizer, gamepad1, gamepad2,false, true);
+        BotForRegression bot = new BotForRegression(hardwareMap, telemetry, drive.localizer, gamepad1, gamepad2,false, false);
         bot.teleopInit();
         waitForStart();
         bot.teleopStart();
-        boolean isFarShooting = true;
+        boolean isFarShooting = false;
         while (opModeIsActive() && !isStopRequested()) {
             bot.teleopTick(isFarShooting);
         }

@@ -35,6 +35,8 @@ public class Aimer {
     public static double turretOffsetY = -1.185; // in
     public static double botCenterToShooterOffsetY = centerOfRotationOffsetY + turretOffsetY;
 
+    public static double turretHeight = 8.937; // inches
+
     public static double botWidth = 13.15;
     public static double botLength = 15.56;
 
@@ -42,15 +44,20 @@ public class Aimer {
     public static double latencyRobotPose = 0; // age of localization data; seconds
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
 
-    public static double targetPoseForAimLeftX = 64;
-    public static double targetPoseForAimLeftY = 62;
-    public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
-    public static Pose2d targetPoseForAimRight = new Pose2d(144- targetPoseForAimLeft.position.x,58, Math.toRadians(90));
-    public static Pose2d targetPoseForRpmLeft = new Pose2d(targetPoseForAimLeftX, targetPoseForAimLeftY, Math.toRadians(90));
-    public static Pose2d targetPoseForRpmRight = new Pose2d(144-targetPoseForRpmLeft.position.x, 58, Math.toRadians(90));
+    public static double targetHeight = 60.0; // inches
+    public static double targetPoseForAimLeftX = 55.0;
+    public static double targetPoseForAimLeftY = 53.5;
 
-    public static double backLocalizationHeading = 90;
-    public static double frontLocalizationHeading = 90;
+    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX;
+    public static double targetPoseForRpmLeftY = targetPoseForAimLeftY;
+
+    public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
+    public static Pose2d targetPoseForAimRight = new Pose2d(144- targetPoseForAimLeft.position.x,targetPoseForAimLeft.position.y, Math.toRadians(90));
+    public static Pose2d targetPoseForRpmLeft = new Pose2d(targetPoseForRpmLeftX, targetPoseForRpmLeftY, Math.toRadians(90));
+    public static Pose2d targetPoseForRpmRight = new Pose2d(144-targetPoseForRpmLeft.position.x, targetPoseForRpmLeft.position.y, Math.toRadians(90));
+
+    public static double backLocalizationHeading = 90; // deg
+    public static double frontLocalizationHeading = 90; // deg
 
     public static Pose2d localizationPoseBackLeft = new Pose2d(botWidth / 2, botLength / 2 + botCenterToShooterOffsetY, Math.toRadians(backLocalizationHeading));
     public static Pose2d localizationPoseBackRight = new Pose2d(144-botWidth/2, botLength/2 + botCenterToShooterOffsetY, Math.toRadians(backLocalizationHeading));
@@ -66,9 +73,6 @@ public class Aimer {
     public static Pose2d targetPoseForRpm = targetPoseForRpmLeft;
     public static Pose2d targetPoseAim = targetPoseForAimLeft;
 
-
-    public static double turretHeight = 8.937; // inches
-    public static double targetHeight = 53.5; // inches
 
     // For Close Shooting
     //how far from the back of the field the aiming point is

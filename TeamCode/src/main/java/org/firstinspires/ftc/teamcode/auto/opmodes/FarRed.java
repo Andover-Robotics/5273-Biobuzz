@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.auto.utils.Hardware;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.teleop.Bot;
 import org.firstinspires.ftc.teamcode.teleop.BotPeriodics;
-import org.firstinspires.ftc.teamcode.teleop.MainTeleopFar;
 
 @Config
 @Autonomous(name = "Far Ball Red Auto", group = "Autonomous")
@@ -158,7 +157,7 @@ public class FarRed extends LinearOpMode {
         }
         finally {
             drive.updatePoseEstimate();
-            MainTeleopFar.startPose = drive.localizer.getPose();
+            //MainTeleopFar.startPose = drive.localizer.getPose();
             Bot.startPose = drive.localizer.getPose();
             BotPeriodics.goal = Aimer.Goal.RIGHT;
         }

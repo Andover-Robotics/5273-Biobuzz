@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 @TeleOp(name = "AA_MainTeleOp", group = "AA_main")
 public class MainTeleop extends LinearOpMode {
 
-    public static Pose2d startPose = new Pose2d(0, 0, 0);
+    public static Pose2d startPose = new Pose2d(72, 0, Math.toRadians(90));
 
     @Override
     public void runOpMode() throws InterruptedException {
