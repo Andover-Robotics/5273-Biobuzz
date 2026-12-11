@@ -19,7 +19,7 @@ public class Storage {
     public static double TRANSFER_POWER_INTAKING = 0.85;
     public static double TRANSFER_POWER_OUTTAKING = 0.65;
     public static double fullDurationThreshold = 300; // ms
-    public static double fullCurrentThresholdAmps = 11.5;
+    public static double fullCurrentThresholdAmps = 12.0;
     public static double fiveBallCurrentThresholdAmps = 13.67; // tune this
     private ElapsedTime fullDurationTimer;
     private ElapsedTime fullDurationTimerFiveBalls;

@@ -9,8 +9,8 @@ public class Turret {
     private final SimpleServo servo1;
     private final SimpleServo servo2;
     private double angle = -67.0;
-    public static double actualRangeOfMotion = 322.0; // adjust until accurate when turning in place
-    public static double servoOffset = 40.0; // Try to minimize, nonzero shifts wrap around zone
+    public static double actualRangeOfMotion = 320.0; // adjust until accurate when turning in place
+    public static double servoOffset = 54.5; // Try to minimize, nonzero shifts wrap around zone
 
     public static double gearRatio = 1.0; 
 
@@ -37,15 +37,22 @@ public class Turret {
         when angle is +turretRange / 2 (+175), servo sets to 1.0
         */
 
-        double halfRange = actualRangeOfMotion / 2.0; // 175.0
+        double halfRange = actualRangeOfMotion / 2.0;
 
-        // Wrap targetAngle into [-180, +180] (keeping +180 positive instead of wrapping to -180)
+        // Wrap targetAngle into [-180, 180]
         double wrappedInput = (((targetAngle + 180.0) % 360.0) + 360.0) % 360.0 - 180.0;
         if (wrappedInput == -180.0 && targetAngle > 0) {
             wrappedInput = 180.0;
         }
 
         double adjustedAngle = (wrappedInput / gearRatio) + servoOffset;
+
+        double maxWrappedAdjusted = 180.0 / gearRatio;
+        double fullWrappedAdjusted = 360.0 / gearRatio;
+        adjustedAngle = (((adjustedAngle + maxWrappedAdjusted) % fullWrappedAdjusted) + fullWrappedAdjusted) % fullWrappedAdjusted - maxWrappedAdjusted;
+        if (adjustedAngle == -maxWrappedAdjusted && ((wrappedInput / gearRatio) + servoOffset) > 0) {
+            adjustedAngle = maxWrappedAdjusted;
+        }
 
         double servoPos;
         if (adjustedAngle <= -halfRange) {

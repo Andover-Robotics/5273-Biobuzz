@@ -286,6 +286,7 @@ public class Aimer {
 
 
     /*
+     * TODO: Add functionality to compensate for hysteresis if necessary
      * Predicts the robot's pose due to latency and a 5-iteration estimations to find range and bearing
      * using time-of-flight and robot velocity
      * robotVel: in/sec; robotVelAngular : rad/sec;

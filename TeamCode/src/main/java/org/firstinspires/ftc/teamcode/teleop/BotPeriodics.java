@@ -62,7 +62,7 @@ public class BotPeriodics {
     protected boolean isFarShooting = false;
 
     protected boolean rumbledAlready = false;
-    protected boolean currentlyCheckingForFullStorage = true;
+    protected boolean currentlyCheckingForFullStorage = false;
     protected boolean useCurrentSensingForAimlock = true;
     protected boolean useCoordinateBasedGoalSelector = false;
 
