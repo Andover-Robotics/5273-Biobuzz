@@ -27,10 +27,10 @@ public class Outtake {
     private final PIDController controller;
 
     // Dashboard-tunable gains
-    public static double p = 0.00015;
+    public static double p = 0.00018;
     public static double i = 0.0;
     public static double d = 0.0;
-    public static double f = 0.00022;   // 1 / maxrpm and then tuned
+    public static double f = 0.00021;   // 1 / maxrpm and then tuned
 
     // Mode + state
     public Mode mode;
