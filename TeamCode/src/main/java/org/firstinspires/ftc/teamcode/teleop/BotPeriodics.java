@@ -39,7 +39,6 @@ public class BotPeriodics {
     public static boolean useMecanumAvoid = false;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
-    protected long lastAimUpdate = 0;
     protected double lastTurnCorrection = 0.0;
     protected double turnCorrection = 0.0;
 
@@ -118,8 +117,8 @@ public class BotPeriodics {
         now = System.currentTimeMillis();
 
         /* // Required for mecanumaim, not used for loop times
-        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
-            lastAimUpdate = now;
+        if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
+            lastTick = now;
             targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             targetRPM = outtake.getRegressionRPM(targetData[1]);
@@ -128,8 +127,8 @@ public class BotPeriodics {
         turnCorrection = lastTurnCorrection;
          */
 
-        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
-            lastAimUpdate = now;
+        if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
+            lastTick = now;
             targetData = aimer.calculateLocalizedData();
             targetRPM = outtake.getRegressionRPM(targetData[0]);
             bearingTurnCorrection = targetData[1];
@@ -255,9 +254,11 @@ public class BotPeriodics {
         telemetry.addData("Transfer and intake Current (amps): ", storage.getCurrent());
         */
 
+        // /*
         telemetry.addData("Loop time: ", now - lastTick);
         telemetry.update();
         lastTick = now;
+        // */
 
     }
 

@@ -53,6 +53,8 @@ import java.util.List;
 
 @Config
 public final class MecanumDrive {
+    public static boolean USE_DRAWING = true;
+
     public static class Params {
         // IMU orientation
         // TODO: fill in these values based on
@@ -360,18 +362,20 @@ public final class MecanumDrive {
             p.put("headingError (deg)", Math.toDegrees(error.heading.toDouble()));
 
             // only draw when active; only one drive action should be active at a time
-            Canvas c = p.fieldOverlay();
-            drawPoseHistory(c);
+            if (USE_DRAWING) {
+                Canvas c = p.fieldOverlay();
+                drawPoseHistory(c);
 
-            c.setStroke("#4CAF50");
-            Drawing.drawRobot(c, txWorldTarget.value());
+                c.setStroke("#4CAF50");
+                Drawing.drawRobot(c, txWorldTarget.value());
 
-            c.setStroke("#3F51B5");
-            Drawing.drawRobot(c, localizer.getPose());
+                c.setStroke("#3F51B5");
+                Drawing.drawRobot(c, localizer.getPose());
 
-            c.setStroke("#4CAF50FF");
-            c.setStrokeWidth(1);
-            c.strokePolyline(xPoints, yPoints);
+                c.setStroke("#4CAF50FF");
+                c.setStrokeWidth(1);
+                c.strokePolyline(xPoints, yPoints);
+            }
 
             return true;
         }
@@ -436,22 +440,24 @@ public final class MecanumDrive {
                     voltage, leftFrontPower, leftBackPower, rightBackPower, rightFrontPower
             ));
 
-            leftFront.setPower(feedforward.compute(wheelVels.leftFront) / voltage);
-            leftBack.setPower(feedforward.compute(wheelVels.leftBack) / voltage);
-            rightBack.setPower(feedforward.compute(wheelVels.rightBack) / voltage);
-            rightFront.setPower(feedforward.compute(wheelVels.rightFront) / voltage);
+            leftFront.setPower(leftFrontPower);
+            leftBack.setPower(leftBackPower);
+            rightBack.setPower(rightBackPower);
+            rightFront.setPower(rightFrontPower);
 
-            Canvas c = p.fieldOverlay();
-            drawPoseHistory(c);
+            if (USE_DRAWING) {
+                Canvas c = p.fieldOverlay();
+                drawPoseHistory(c);
 
-            c.setStroke("#4CAF50");
-            Drawing.drawRobot(c, txWorldTarget.value());
+                c.setStroke("#4CAF50");
+                Drawing.drawRobot(c, txWorldTarget.value());
 
-            c.setStroke("#3F51B5");
-            Drawing.drawRobot(c, localizer.getPose());
+                c.setStroke("#3F51B5");
+                Drawing.drawRobot(c, localizer.getPose());
 
-            c.setStroke("#7C4DFFFF");
-            c.fillCircle(turn.beginPose.position.x, turn.beginPose.position.y, 2);
+                c.setStroke("#7C4DFFFF");
+                c.fillCircle(turn.beginPose.position.x, turn.beginPose.position.y, 2);
+            }
 
             return true;
         }

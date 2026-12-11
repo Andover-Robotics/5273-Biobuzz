@@ -39,7 +39,6 @@ public class BotPeriodicsRegression {
     public static boolean useMecanumAvoid = false;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
-    protected long lastAimUpdate = 0;
     protected double lastTurnCorrection = 0.0;
     protected double turnCorrection = 0.0;
 
@@ -117,8 +116,8 @@ public class BotPeriodicsRegression {
 
         now = System.currentTimeMillis();
 
-        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
-            lastAimUpdate = now;
+        if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
+            lastTick = now;
             targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             targetRPM = outtake.getRegressionRPM(targetData[1]);
