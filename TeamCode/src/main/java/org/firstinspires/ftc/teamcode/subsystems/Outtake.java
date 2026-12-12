@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.motors.MotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 /**
  * POWER mode  → set(x) sets power 0–1
@@ -31,6 +32,10 @@ public class Outtake {
     public static double i = 0.0;
     public static double d = 0.0;
     public static double f = 0.0002;   // 1 / maxrpm and then tuned
+
+    private final VoltageSensor voltageSensor;
+    public static double nominalVoltage = 13.5; // Voltage at which f was tuned
+    private double currentVoltage = nominalVoltage;
 
     // Mode + state
     public Mode mode;
@@ -115,6 +120,8 @@ public class Outtake {
 
         this.mode = mode;
         controller = new PIDController(p, i, d);
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
+        // voltageSensor = hardwareMap.voltageSensor.iterator().hasNext() ? hardwareMap.voltageSensor.iterator().next() : null;
     }
 
     public void stop() {
@@ -148,6 +155,13 @@ public class Outtake {
         // Update current RPM from motor encoder
         measuredRPM = shooter.getVelocity() / TPR * 60.0;
 
+        if (voltageSensor != null) {
+            double v = voltageSensor.getVoltage();
+            if (!Double.isNaN(v) && v > 1.0) {
+                currentVoltage = v;
+            }
+        }
+
         if (mode == Mode.POWER) {
             // Open-loop mode
             shooter.set(motorPower);
@@ -158,17 +172,15 @@ public class Outtake {
         // Update PID gains live from dashboard
         controller.setPID(p, i, d);
 
-        // Compute PID term
+        // Scale feedforward for battery voltage so high f holds RPM without high p
+        double voltageScale = clamp(nominalVoltage / currentVoltage, 0.75, 1.35);
+
+        double ff = (targetRPM * f) * voltageScale;
+
         double pid = controller.calculate(measuredRPM, targetRPM);
 
-        // Compute feedforward term from earlier code
-        double ff = targetRPM * f;
-
-        // Combined PIDF output
-        motorPower = pid + ff;
-
         // Constrain power
-        motorPower = clamp(motorPower, -1.0, 1.0);
+        motorPower = clamp(pid + ff, -1.0, 1.0);
 
         shooter.set(motorPower);
         shooter2.set(motorPower);
