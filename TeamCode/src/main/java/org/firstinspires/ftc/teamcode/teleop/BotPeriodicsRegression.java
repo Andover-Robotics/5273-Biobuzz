@@ -137,42 +137,52 @@ public class BotPeriodicsRegression {
             handleManualTurret();
         }
     }
-    private void handleIntake() {
+    private void handleIntakeAndStorage() {
         double g1IntakeTrigger = g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
         double g2IntakeTrigger = g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
+        double ejectTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        if (g1IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE || g2IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-
-            intake.run();
-
-            if (!initialBackwardsTransfer) {
-                storage.runTransfer();
-
-                // Only update current when intaking
-                currentlyCheckingForFullStorage = true;
-                storage.updateForIfFull();
-            }
-            else {
-                currentlyCheckingForFullStorage = false;
-                storage.stopCurrentSensing();
-            }
-        }
-        else if (continuousIntake) {
-            intake.runSlow();
+        if (initialBackwardsTransfer) {
+            storage.runTransferBackwards();
             currentlyCheckingForFullStorage = false;
             storage.stopCurrentSensing();
-        }
-        else {
+        } else if (g1IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE || g2IntakeTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+            intake.run();
+            storage.runTransfer();
+
+            // Only update current when intaking
+            currentlyCheckingForFullStorage = true;
+            storage.updateForIfFull();
+        } else if (g1.getButton(GamepadKeys.Button.Y)) {
+            storage.runTransferBackwards();
+            intake.runBackwards();
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
+        } else if (ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+            intake.runBackwards(); // only run intake backwards to eject only 5th ball
+            storage.stopTransfer();
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
+        } else if (continuousIntake) {
+            intake.runSlow();
+            storage.stopTransfer();
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
+        } else {
             intake.stop();
+            storage.stopTransfer();
             currentlyCheckingForFullStorage = false;
             storage.stopCurrentSensing();
         }
 
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {
             intake.setFlowerIntakeDown();
-        }
-        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+        } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
             intake.setFlowerIntakeUp();
+        }
+
+        if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y) || ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+            setRumbledAlready(false);
         }
     }
 
@@ -184,30 +194,6 @@ public class BotPeriodicsRegression {
         /*else if (g2.getButton(GamepadKeys.Button.B))
             outtake.set(outtakeEjectRpm);*/
         else outtake.stop();
-    }
-
-    private void handleStorage() {
-        double ejectTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
-
-        if (initialBackwardsTransfer) {
-            storage.runTransferBackwards();
-        } else if (g1.getButton(GamepadKeys.Button.Y)) {
-            storage.runTransferBackwards();
-            intake.runBackwards();
-        }
-        else {
-            storage.stopTransfer();
-        }
-
-        if (ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-            intake.runBackwards(); // only run intake backwards to eject only 5th ball
-            if (!initialBackwardsTransfer)
-                storage.stopTransfer();
-        }
-
-        if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y) || ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
-            setRumbledAlready(false);
-        }
     }
 
     private void handleManualTurret() {
@@ -397,6 +383,10 @@ public class BotPeriodicsRegression {
             setMecanumAvoiding(false);
             g1.gamepad.rumbleBlips(1);
             g2.gamepad.rumbleBlips(1);
+        }
+
+        if (g1.wasJustPressed(GamepadKeys.Button.X)) {
+            aimer.refreshPoses();
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
