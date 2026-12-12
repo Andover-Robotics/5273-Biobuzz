@@ -117,7 +117,6 @@ public class BotPeriodics {
 
         /* // Required for mecanumaim, not used for loop times
         if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
-            lastTick = now;
             targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             targetRPM = outtake.getRegressionRPM(targetData[1]);
@@ -127,7 +126,6 @@ public class BotPeriodics {
          */
 
         if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
-            lastTick = now;
             targetData = aimer.calculateLocalizedData();
             targetRPM = outtake.getRegressionRPM(targetData[0]);
             bearingTurnCorrection = targetData[1];
@@ -244,6 +242,7 @@ public class BotPeriodics {
 
         // /*
         telemetry.addData("Loop time: ", now - lastTick);
+        lastTick = now;
         telemetry.update();
         // */
 

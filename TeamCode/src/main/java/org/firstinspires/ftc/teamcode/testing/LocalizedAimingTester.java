@@ -31,7 +31,7 @@ public class LocalizedAimingTester extends LinearOpMode {
     private Aimer aimer;
     private Localizer localizer;
 
-    private long currentTime = 0;
+    private long now = 0;
     private long lastTick = 0;
     private long lastAimUpdateTime = 0;
     private double lastTurnCorrection = 0;
@@ -90,11 +90,10 @@ public class LocalizedAimingTester extends LinearOpMode {
         localizer.update();
 
         double turnCorrection = 0;
-        currentTime = System.currentTimeMillis();
+        now = System.currentTimeMillis();
 
         // Run scan + PID only every AIM_UPDATE_INTERVAL_MS
-        if (currentTime - lastAimUpdateTime >= aimUpdateInterval) {
-            lastAimUpdateTime = currentTime;
+        if (now - lastTick >= aimUpdateInterval) {
             targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             bearingTurnCorrection = targetData[2]; // bearingTurnCorrection = aimer.calculateBearing();
@@ -306,11 +305,9 @@ public class LocalizedAimingTester extends LinearOpMode {
 
         // ========== TELEMETRY ==========
 
-        long now = System.currentTimeMillis();
         telemetry.addData("Loop time: ", now - lastTick);
         telemetry.update();
         lastTick = now;
-        currentTime = now;
     }
 
     // wrapped to (-180, 180)

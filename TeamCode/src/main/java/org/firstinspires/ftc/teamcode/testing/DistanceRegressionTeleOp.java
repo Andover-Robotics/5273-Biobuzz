@@ -48,6 +48,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private static String colorGoalSelected = "Red";
 
     private long lastTick = 0;
+    private long now = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -86,9 +87,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         drive.updatePoseEstimate();
         outtake.periodic();
 
-            long now = System.currentTimeMillis();
-        if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
-                lastAimUpdate = now;
+        now = System.currentTimeMillis();
+        if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
 
                 targetData = aprilAimer.calculateAllLocalizedData();
 

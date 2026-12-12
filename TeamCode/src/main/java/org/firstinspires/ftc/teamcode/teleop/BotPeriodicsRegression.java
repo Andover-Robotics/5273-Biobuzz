@@ -117,7 +117,6 @@ public class BotPeriodicsRegression {
         now = System.currentTimeMillis();
 
         if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
-            lastTick = now;
             targetData = aimer.calculateAllLocalizedData();
             lastTurnCorrection = targetData[0];
             //targetRPM = outtake.getRegressionRPM(targetData[1]);
