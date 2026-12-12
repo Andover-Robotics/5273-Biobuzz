@@ -46,7 +46,7 @@ public class Aimer {
 
     public static double targetHeight = 60.0; // inches
     public static double targetPoseForAimLeftX = 55.0;
-    public static double targetPoseForAimLeftY = 53.5;
+    public static double targetPoseForAimLeftY = 59;
 
     public static double targetPoseForRpmLeftX = targetPoseForAimLeftX;
     public static double targetPoseForRpmLeftY = targetPoseForAimLeftY;

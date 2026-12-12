@@ -106,8 +106,7 @@ public class BotPeriodicsRegression {
         }
 
         if (!actionHost.isActionOneRunning() && !actionHost.isActionTwoRunning()) {
-            handleIntake();
-            handleStorage();
+            handleIntakeAndStorage();
         } 
         else {
             currentlyCheckingForFullStorage = false;
