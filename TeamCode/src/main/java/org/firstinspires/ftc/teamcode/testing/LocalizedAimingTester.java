@@ -159,7 +159,7 @@ public class LocalizedAimingTester extends LinearOpMode {
                     } else if (currentServoTargetPos <= lowerLimit) {
                         // Move clockwise for degrees past limit
                         double degreesPastLimit = (lowerLimit - currentServoTargetPos) * 360;
-                        bearingAvoidCorrection TurnPower= aimer.calculateFromBearing(-degreesPastLimit);
+                        bearingAvoidCorrection = aimer.calculateTurnPowerFromBearing(-degreesPastLimit);
                     } else {
                         bearingAvoidCorrection = 0;
                     }
