@@ -17,7 +17,7 @@ public class Storage {
     public static double gateClosedPos = 0.42;
     public static double gateOpenPos = 0.27;
     public static double TRANSFER_POWER_INTAKING = 0.85;
-    public static double TRANSFER_POWER_OUTTAKING = 0.65;
+    public static double TRANSFER_POWER_OUTTAKING = 1.0;
     public static double fullDurationThreshold = 300; // ms
     public static double fullCurrentThresholdAmps = 11.0;
     public static double fiveBallCurrentThresholdAmps = 13.67; // tune this

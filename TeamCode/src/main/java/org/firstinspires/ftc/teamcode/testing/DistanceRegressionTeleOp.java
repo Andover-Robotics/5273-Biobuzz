@@ -173,6 +173,10 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             storage.stopTransfer();
         }
 
+        if (g1.wasJustPressed(GamepadKeys.Button.Y)) {
+            aprilAimer.localizeForCustom();
+        }
+
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
             aprilAimer.localizeForBackLeft();
         }

@@ -12,7 +12,7 @@ public class Intake {
     public static double SLOW_MULTIPLIER_AUTO = 0.35;
 
     public static double INTAKE_POWER_INTAKING = 0.85;
-    public static double INTAKE_POWER_OUTTAKING = 0.75;
+    public static double INTAKE_POWER_OUTTAKING = 1.0;
 
     public static double INTAKING_POWER_AUTO = 1;
 

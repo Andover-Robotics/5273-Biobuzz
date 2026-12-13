@@ -33,7 +33,7 @@ public class Aimer {
 
     // Relative to center of rotation
     public static double turretOffsetY = -1.185; // in
-    public static double botCenterToShooterOffsetY = centerOfRotationOffsetY + turretOffsetY;
+    public static double botCenterToCenterOfRotOffset = centerOfRotationOffsetY;
 
     public static double turretHeight = 8.937; // inches
 
@@ -45,7 +45,7 @@ public class Aimer {
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
 
     public static double targetHeight = 60.0; // inches
-    public static double targetPoseForAimLeftX = 55.0;
+    public static double targetPoseForAimLeftX = 50.0;
     public static double targetPoseForAimLeftY = 59;
 
     public static double targetPoseForRpmLeftX = targetPoseForAimLeftX;
@@ -58,16 +58,42 @@ public class Aimer {
 
     public static double backLocalizationHeading = 90; // deg
     public static double frontLocalizationHeading = 90; // deg
+    
+    // For back left and right to get true vals
+    // Do localize for 0, 0, 90 deg at the back corner lined up to one tile in x dir and 2 tiles forward (y dir) THE CENTER BETWENE THE FOUR TILES AROUND IT is most accurate
+    // go back to corner and see the localization vals X_measured and Y_measured
+    // the localization  value for X on the right side is the theoretical - (24 - X_measured)
+    // the localization  value for Y n the right side is the theoretical + (48 + Y_measured)
+    //
+    // the localization  value for X on the left side is the theoretical + (24 + X_measured)
+    // the localization  value for Y n the left side is the theoretical + (48 + Y_measured)
+    //
+    // ond front localization positions given these field offset values
 
-    public static Pose2d localizationPoseBackLeft = new Pose2d(botWidth / 2, botLength / 2 + botCenterToShooterOffsetY, Math.toRadians(backLocalizationHeading));
-    public static Pose2d localizationPoseBackRight = new Pose2d(144-botWidth/2, botLength/2 + botCenterToShooterOffsetY, Math.toRadians(backLocalizationHeading));
+    public static double theValOffOfTheoreticalXRightForNow = -0.144;
+    public static double theValOffOfTheoreticalYRightForNow = 1.181;
+    
+    public static double localizationPoseBackLeftX = botWidth/2; // theoretically: botWidth / 2
+    public static double localizationPoseBackLeftY = botLength/2 + centerOfRotationOffsetY; // theoretically: botLength / 2 + centerOfRotationOffsetY
 
-    public static Pose2d localizationPoseFrontLeft = new Pose2d(botWidth / 2, 144-botLength / 2 + botCenterToShooterOffsetY, Math.toRadians(frontLocalizationHeading));
-    public static Pose2d localizationPoseFrontRight = new Pose2d(144-botWidth / 2, 144-botLength/2 + botCenterToShooterOffsetY, Math.toRadians(frontLocalizationHeading));
+    public static double localizationPoseBackRightX = 144-botWidth/2 - theValOffOfTheoreticalXRightForNow; // theoretically: 144-botWidth/2
+    public static double localizationPoseBackRightY = botLength/2 + centerOfRotationOffsetY + theValOffOfTheoreticalYRightForNow; // theoretically: botLength/2 + centerOfRotationOffsetY
+
+    public static double localizationPoseFrontLeftX = botWidth / 2; // theoretically: botWidth / 2
+    public static double localizationPoseFrontLeftY = 144-botLength / 2 + centerOfRotationOffsetY; // theoretically: 144-botLength / 2 + centerOfRotationOffsetY
+
+    public static double localizationPoseFrontRightX = 144-botWidth/2; // theoretically: 144-botWidth/2
+    public static double localizationPoseFrontRightY = 144-botLength/2 + centerOfRotationOffsetY; // theoretically: 144-botLength/2 + centerOfRotationOffsetY
+
+    public static Pose2d localizationPoseBackLeft = new Pose2d(localizationPoseBackLeftX, localizationPoseBackLeftY, Math.toRadians(backLocalizationHeading));
+    public static Pose2d localizationPoseBackRight = new Pose2d(localizationPoseBackRightX, localizationPoseBackRightY, Math.toRadians(backLocalizationHeading));
+
+    public static Pose2d localizationPoseFrontLeft = new Pose2d(localizationPoseFrontLeftX, localizationPoseFrontLeftY, Math.toRadians(frontLocalizationHeading));
+    public static Pose2d localizationPoseFrontRight = new Pose2d(localizationPoseFrontRightX, localizationPoseFrontRightY, Math.toRadians(frontLocalizationHeading));
 
     public static double customPoseX = 0;
     public static double customPoseY = 0;
-    public static double customPoseHeadingRad = 0;
+    public static double customPoseHeadingDeg = 90;
 
     //for rpm power
     public static Pose2d targetPoseForRpm = targetPoseForRpmLeft;
@@ -137,7 +163,7 @@ public class Aimer {
     }
 
     public void localizeForCustom() {
-        localize(new Pose2d(customPoseX, customPoseY, customPoseHeadingRad));
+        localize(new Pose2d(customPoseX, customPoseY, Math.toRadians(customPoseHeadingDeg)));
     }
 
     public void localizeForBackLeft() {
@@ -411,7 +437,7 @@ public class Aimer {
 
     // For ftc dash updates
     public void refreshPoses() {
-        botCenterToShooterOffsetY = centerOfRotationOffsetY + turretOffsetY;
+        botCenterToCenterOfRotOffset = centerOfRotationOffsetY;
 
         targetPoseForAimLeft = new Pose2d(
                 targetPoseForAimLeftX,
@@ -437,8 +463,8 @@ public class Aimer {
 
         double backRad = Math.toRadians(backLocalizationHeading);
         double frontRad = Math.toRadians(frontLocalizationHeading);
-        double backY = botLength / 2.0 + botCenterToShooterOffsetY;
-        double frontY = 144.0 - botLength / 2.0 + botCenterToShooterOffsetY;
+        double backY = botLength / 2.0 + botCenterToCenterOfRotOffset;
+        double frontY = 144.0 - botLength / 2.0 + botCenterToCenterOfRotOffset;
 
         localizationPoseBackLeft = new Pose2d(botWidth / 2.0, backY, backRad);
         localizationPoseBackRight = new Pose2d(144.0 - botWidth / 2.0, backY, backRad);

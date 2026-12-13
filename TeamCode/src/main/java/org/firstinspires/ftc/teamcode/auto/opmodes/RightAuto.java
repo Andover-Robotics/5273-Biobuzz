@@ -26,12 +26,12 @@ public class RightAuto extends LinearOpMode {
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
     public static double startX = 144 + (Aimer.botWidth / 2);
-    public static double startY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY);
+    public static double startY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset);
     public static double startAngle = Math.toRadians(-90);
 
     //shoot pos
     public static double shootPosOneX = 144 - 16.7 + (Aimer.botWidth / 2);
-    public static double shootPosOneY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToShooterOffsetY); // add the distance from shooter center(localizing from here) to back of bot
+    public static double shootPosOneY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset); // add the distance from shooter center(localizing from here) to back of bot
 
     public static double shootPosTwoX = 16.7;
     public static double shootPosTwoY = 48.0; // add the distance from shooter center(localizing from here) to back of bot

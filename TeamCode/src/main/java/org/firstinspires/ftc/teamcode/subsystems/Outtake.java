@@ -31,10 +31,10 @@ public class Outtake {
     public static double p = 0.0003;
     public static double i = 0.0;
     public static double d = 0.0;
-    public static double f = 0.0002;   // 1 / maxrpm and then tuned
+    public static double f = 0.000195;   // 1 / maxrpm and then tuned
 
     private final VoltageSensor voltageSensor;
-    public static double nominalVoltage = 13.5; // Voltage at which f was tuned
+    public static double nominalVoltage = 13.3; // Voltage at which f was tuned
     private double currentVoltage = nominalVoltage;
 
     // Mode + state
@@ -48,33 +48,17 @@ public class Outtake {
     public static double spinupMaxTime = 2750; // ms
     private long inRangeStartTime = -1;
     private long spinupStartTime = -1;
-    public static double OUTTAKE_MIN_RPM = 3200.0;
-    public static double MULTIPLIER_FOR_TESTING = 1.025;
+    public static double OUTTAKE_MIN_RPM = 3050.0;
+    public static double MULTIPLIER_FOR_TESTING = 1.0;
 
     private static final double[][] LUT_DATA_CLOSE = {
-            {44.82, 2810},
-            {46.11, 2820},
-            {48.20, 2830},
-            {50.51, 2840},
-            {52.14, 2850},
-            {54.14, 2865},
-            {56.29, 2880},
-            {58.17, 2900},
-            {60.40, 2920},
-            {62.11, 2955},
-            {64.13, 2990},
-            {66.16, 3025},
-            {68.31, 3060},
-            {70.02, 3095},
-            {72.25, 3130},
-            {74.29, 3170},
-            {76.07, 3210},
-            {80.07, 3280},
-            {84.41, 3360},
-            {88.37, 3440},
-            {92.66, 3520},
-            {96.16, 3610},
-            {100.00, 3750}
+            {61.37, 3080},
+            {64.76, 3080},
+            {69.19, 3130},
+            {73.22, 3160},
+            {77.22, 3230},
+            {81.23, 3300},
+            {84.92, 3400}
     };
 
     private static final double[][] LUT_DATA_FAR = {
