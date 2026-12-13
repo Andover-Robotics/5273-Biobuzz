@@ -67,16 +67,17 @@ public final class MecanumDrive {
         // drive model parameters
         public double inPerTick = 0.001977282636;
         //public double lateralInPerTick = 0.0013865781902099822;
-        public double lateralInPerTick = 0.00047492702230205353;
+        public double lateralInPerTick = 0.0012305383937674017;
 
-        //8718.210579491823
-        public double trackWidthTicks = 4899.400735;
+        // 5450.31640996745 is Regression value, tested against 4899.400735 (9.6875, center of left wheel to center of right)
+        // Likely the track width it is looking for is left edge of left wheel to right edge of right wheel, much closer to regression val
+        public double trackWidthTicks = 5450.31640996745;
         // 0.0013065978677593046
         // feedforward parameters (in tick units)
         // kV: 0.00036105964752604797, kS: 0.9030920235807085
         // kV: 0.00037199143511341737, kS: 0.8028058443180899 - regression vals
-        public double kS = 1.20552344183175;
-        public double kV = 0.00018081102246988593;
+        public double kS = 2.0985670508747445;
+        public double kV = 0.00018489397904933712;
         //KA needs serious help
         public double kA = 1.4e-4;
 

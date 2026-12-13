@@ -19,7 +19,11 @@ public final class PinpointLocalizer implements Localizer {
         // relative to center of rotation
         // X and Y are swapped from the regular cartesian X and Y
         public double parYTicks = -2844.1990679; // right/left position of the parallel (X) encoder (in tick units), left is pos // in inches - 5.625
-        public double perpXTicks = 473.780360289;// forward/back position of the perpendicular (Y) encoder (in tick units), forward is pos // in inches - 0.937
+        public double perpXTicks = -473.780360289;// forward/back position of the perpendicular (Y) encoder (in tick units), forward is pos // in inches - 0.937
+        
+        // These values seemed closer to actual together with the regression track width
+        // -2844.1990679 is hand measured, seemed better against -3004.0863183661004 from regression
+        // -473.780360289 is hand measured, seemed better against -595.7892195228819 from regression
     }
 
     public static Params PARAMS = new Params();
