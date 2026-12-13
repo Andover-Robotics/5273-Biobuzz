@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 public class Bot extends BotPeriodics {
     // haptics & lights
     private boolean finishedInitialGateClose = false;
+    public static boolean useInitialBackwrdsTransfer = false;
     private long teleOpStartTime;
     public static long timeToReverseTransferAfterStartBeforeCloseGate = 500; // ms
 
@@ -44,7 +45,11 @@ public class Bot extends BotPeriodics {
 
     public void teleopStart(){
         teleOpStartTime = System.currentTimeMillis();
-        initialBackwardsTransfer = true;
+        if (useInitialBackwrdsTransfer)
+            initialBackwardsTransfer = true;
+        else
+            initialBackwardsTransfer = false;
+
         turret.initialize();
         aimer.localize(startPose);
 

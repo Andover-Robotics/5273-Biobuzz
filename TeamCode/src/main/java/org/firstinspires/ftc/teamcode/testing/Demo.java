@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.teleop.BotPeriodics;
 import org.firstinspires.ftc.teamcode.teleop.TeleopConstants;
 
-@TeleOp(name = "Demo", group = "AA_main")
+@TeleOp(name = "Demo", group = "A_Other")
 public class Demo extends LinearOpMode {
     public static boolean isFarShooting = false;
     @Override

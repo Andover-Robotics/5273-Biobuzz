@@ -55,7 +55,7 @@ public class BotPeriodicsRegression {
     public static double targetRPM = 3300;
     public static double outtakeEjectRpm = 670;
     protected static final long AIM_UPDATE_INTERVAL_MS = 0;
-    protected boolean initialBackwardsTransfer = true;
+    protected boolean initialBackwardsTransfer = false;
 
     protected boolean twoMovementMode;
     protected boolean isFarShooting = false;
@@ -220,6 +220,7 @@ public class BotPeriodicsRegression {
         telemetry.addData("Bot Range", targetData[1]);
         telemetry.addData("x", localizer.getPose().position.x);
         telemetry.addData("y", localizer.getPose().position.y);
+        telemetry.addData("Heading", localizer.getPose().heading.log());
 
         /*telemetry.addData("Turn Correction:", turnCorrection);
         telemetry.addData("Manual Turret Angle", manualTurretTarget);
@@ -389,16 +390,16 @@ public class BotPeriodicsRegression {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aimer.localizeForBackLeft();
+            aimer.localizeForLeftFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN) || g2.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.localizeForBackRight();
+            aimer.localizeForCloseFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP) || g2.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aimer.localizeForFrontLeft();
+            aimer.localizeForFarFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aimer.localizeForFrontRight();
+            aimer.localizeForRightFlower();
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {

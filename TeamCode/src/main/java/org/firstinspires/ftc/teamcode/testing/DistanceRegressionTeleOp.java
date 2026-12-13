@@ -178,16 +178,16 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aprilAimer.localizeForBackLeft();
+            aprilAimer.localizeForLeftFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aprilAimer.localizeForBackRight();
+            aprilAimer.localizeForCloseFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aprilAimer.localizeForFrontLeft();
+            aprilAimer.localizeForFarFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aprilAimer.localizeForFrontRight();
+            aprilAimer.localizeForRightFlower();
         }
 
 
@@ -223,11 +223,11 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
             if (colorGoalSelected.equals("Blue"))
-                aprilAimer.localizeForBackLeft();
+                aprilAimer.localizeForLeftFlower();
             else if (colorGoalSelected.equals("Red"))
-                aprilAimer.localizeForBackRight();
+                aprilAimer.localizeForCloseFlower();
             else {
-                aprilAimer.localizeForBackLeft();
+                aprilAimer.localizeForLeftFlower();
             }
         }
 

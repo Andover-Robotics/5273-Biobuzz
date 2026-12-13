@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 
-@TeleOp(name = "OneDriver", group = "AA_main")
+@TeleOp(name = "OneDriver", group = "A_Other")
 public class OneDriverTeleop extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {

@@ -91,7 +91,9 @@ public class RightAuto extends LinearOpMode {
 
     public void makePoses() {
         // Make Pose2d objects on initialization to be able to be FTC dash tunable
-        startPose = new Pose2d(startX, startY, startAngle);
+
+        //startPose = new Pose2d(startX, startY, startAngle);
+        startPose = Aimer.rightAutoStartPose;
 
         shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
         shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));

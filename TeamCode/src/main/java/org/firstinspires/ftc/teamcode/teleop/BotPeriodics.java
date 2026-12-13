@@ -55,7 +55,7 @@ public class BotPeriodics {
     public static double targetRPM = 3000;
     public static double outtakeEjectRpm = 670;
     protected static final long AIM_UPDATE_INTERVAL_MS = 0;
-    protected boolean initialBackwardsTransfer = true;
+    protected boolean initialBackwardsTransfer = false;
 
     protected boolean twoMovementMode;
     protected boolean isFarShooting = false;
@@ -398,16 +398,16 @@ public class BotPeriodics {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aimer.localizeForBackLeft();
+            aimer.localizeForLeftFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN) || g2.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.localizeForBackRight();
+            aimer.localizeForCloseFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP) || g2.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aimer.localizeForFrontLeft();
+            aimer.localizeForFarFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aimer.localizeForFrontRight();
+            aimer.localizeForRightFlower();
         }
 
         /*if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {

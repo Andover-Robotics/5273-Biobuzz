@@ -72,8 +72,13 @@ public class LeftAuto extends LinearOpMode {
 
     public void makePoses() {
         // Make Pose2d objects on initialization to be able to be FTC dash tunable
+
+        /*
         startX = 144.0 - RightAuto.startX;
         startY = RightAuto.startY;
+        startPose = new Pose2d(startX, startY, startAngle);
+        */
+        startPose = Aimer.leftAutoStartPose;
 
         cornerIntakeStartX = 144.0 - RightAuto.cornerIntakeStartX;
         cornerIntakeStartY = RightAuto.cornerIntakeStartY;
@@ -85,8 +90,6 @@ public class LeftAuto extends LinearOpMode {
 
         leavePosX = 144.0 - RightAuto.leavePosX;
         leavePosY = RightAuto.leavePosY;
-
-        startPose = new Pose2d(startX, startY, startAngle);
 
         shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(180));
         shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));
