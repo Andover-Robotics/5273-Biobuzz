@@ -371,13 +371,13 @@ public class BotPeriodicsRegression {
 
     protected void handleAimLock() {
         // Toggle continuous lock
-        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK)) {
+        if (g2.wasJustPressed(GamepadKeys.Button.BACK)) {
             aimlock = true;
             manualTurretAim = false;
             g1.gamepad.rumbleBlips(2);
             g2.gamepad.rumbleBlips(2);
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START)) {
+        if (g2.wasJustPressed(GamepadKeys.Button.START)) {
             aimlock = false;
             setMecanumAvoiding(false);
             g1.gamepad.rumbleBlips(1);
@@ -399,6 +399,13 @@ public class BotPeriodicsRegression {
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
             aimer.localizeForFrontRight();
+        }
+
+        if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {
+            aimer.localizationForTwoUpOneLateralLeft();
+        }
+        else if (g1.wasJustPressed(GamepadKeys.Button.START)) {
+            aimer.localizationForTwoUpOneLateralRight();
         }
 
         /*if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {

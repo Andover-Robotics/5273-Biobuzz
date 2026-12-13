@@ -37,7 +37,7 @@ public class Aimer {
 
     public static double turretHeight = 8.937; // inches
 
-    public static double botWidth = 13.15;
+    public static double botWidth = 12.75; // with screws: 13.15
     public static double botLength = 15.56;
 
     public static double latencyFlightTime = 0; // should be 0 latency should be handled by LUT ; seconds
@@ -58,26 +58,20 @@ public class Aimer {
 
     public static double backLocalizationHeading = 90; // deg
     public static double frontLocalizationHeading = 90; // deg
-    
-    // For back left and right to get true vals
-    // Do localize for 0, 0, 90 deg at the back corner lined up to one tile in x dir and 2 tiles forward (y dir) THE CENTER BETWENE THE FOUR TILES AROUND IT is most accurate
-    // go back to corner and see the localization vals X_measured and Y_measured
-    // the localization  value for X on the right side is the theoretical - (24 - X_measured)
-    // the localization  value for Y n the right side is the theoretical + (48 + Y_measured)
-    //
-    // the localization  value for X on the left side is the theoretical + (24 + X_measured)
-    // the localization  value for Y n the left side is the theoretical + (48 + Y_measured)
-    //
-    // ond front localization positions given these field offset values
 
-    public static double theValOffOfTheoreticalXRightForNow = -0.144;
-    public static double theValOffOfTheoreticalYRightForNow = 1.181;
-    
+
+
+    public static double localizationPoseTwoUpOneLateralLeftX = 24 + botWidth / 2;
+    public static double localizationPoseTwoUpOneLateralRightX = 144 - localizationPoseTwoUpOneLateralLeftX;
+    public static double localizationPoseTwoUpOneLateralY = 48 + botLength / 2 + centerOfRotationOffsetY;
+    public static Pose2d localizationPoseTwoUpOneLateralLeft = new Pose2d(localizationPoseTwoUpOneLateralLeftX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
+    public static Pose2d localizationPoseTwoUpOneLateralRight = new Pose2d(localizationPoseTwoUpOneLateralRightX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
+
     public static double localizationPoseBackLeftX = botWidth/2; // theoretically: botWidth / 2
     public static double localizationPoseBackLeftY = botLength/2 + centerOfRotationOffsetY; // theoretically: botLength / 2 + centerOfRotationOffsetY
 
-    public static double localizationPoseBackRightX = 144-botWidth/2 - theValOffOfTheoreticalXRightForNow; // theoretically: 144-botWidth/2
-    public static double localizationPoseBackRightY = botLength/2 + centerOfRotationOffsetY + theValOffOfTheoreticalYRightForNow; // theoretically: botLength/2 + centerOfRotationOffsetY
+    public static double localizationPoseBackRightX = 144-botWidth/2; // theoretically: 144-botWidth/2
+    public static double localizationPoseBackRightY = botLength/2 + centerOfRotationOffsetY; // theoretically: botLength/2 + centerOfRotationOffsetY
 
     public static double localizationPoseFrontLeftX = botWidth / 2; // theoretically: botWidth / 2
     public static double localizationPoseFrontLeftY = 144-botLength / 2 + centerOfRotationOffsetY; // theoretically: 144-botLength / 2 + centerOfRotationOffsetY
@@ -180,6 +174,14 @@ public class Aimer {
 
     public void localizeForFrontRight() {
         localizer.setPose(localizationPoseFrontRight); 
+    }
+
+    public void localizationForTwoUpOneLateralLeft() {
+        localizer.setPose(localizationPoseTwoUpOneLateralLeft);
+    }
+
+    public void localizationForTwoUpOneLateralRight() {
+        localizer.setPose(localizationPoseTwoUpOneLateralRight);
     }
 
     public double[] calculateLocalizedData() {
