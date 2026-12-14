@@ -403,10 +403,10 @@ public class BotPeriodicsRegression {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {
-            aimer.localizationForTwoUpOneLateralLeft();
+            aimer.localizeForTwoUpOneLateralLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.START)) {
-            aimer.localizationForTwoUpOneLateralRight();
+            aimer.localizeForTwoUpOneLateralRight();
         }
 
         /*if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {

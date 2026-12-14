@@ -8,7 +8,6 @@ import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
@@ -26,6 +25,21 @@ public class LocalizationPosSetter extends LinearOpMode {
     private Aimer aimer;
     private Localizer localizer;
 
+
+    public Pose2d botLocalizationPose = new Pose2d(0, 0, 0);
+
+    private boolean localizedBotLeft = false;
+    private boolean localizedBotRight = false;
+
+    public static boolean doneSettingFarFlowerLocalizationPose = false;
+    public static boolean doneSettingCloseFlowerLocalizationPose = false;
+    public static boolean doneSettingLeftFlowerLocalizationPose = false;
+    public static boolean doneSettingRightFlowerLocalizationPose = false;
+
+    public static boolean doneSettingRightAutoStartPose = false;
+    public static boolean doneSettingLeftAutoStartPose = false;
+
+    public static boolean showXAndYCoordinates = true;
     public static boolean fieldCentric = false;
     private long now = 0;
     private long lastTick = 0;
@@ -98,39 +112,149 @@ public class LocalizationPosSetter extends LinearOpMode {
 
         localizer.update();
 
-        if (g1.getButton(GamepadKeys.Button.BACK))
-            aimer.localizationForTwoUpOneLateralLeft();
-        else if (g1.getButton(GamepadKeys.Button.START))
-            aimer.localizationForTwoUpOneLateralRight();
+        if (g1.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
+            botLocalizationPose = localizer.getPose();
+            aimer.localizeForTwoUpOneLateralLeft();
+            localizedBotLeft = true;
+            localizedBotRight = false;
+        }
+        else if (g1.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
+            botLocalizationPose = localizer.getPose();
+            aimer.localizeForTwoUpOneLateralRight();
+            localizedBotLeft = false;
+            localizedBotRight = true;
+        }
 
+        if (g1.wasJustPressed(GamepadKeys.Button.Y)) {
+            showXAndYCoordinates = !showXAndYCoordinates;
+        }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
+            doneSettingFarFlowerLocalizationPose = true;
             aimer.setLocalizationPoseFarFlower(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
+            doneSettingCloseFlowerLocalizationPose = true;
             aimer.setLocalizationPoseCloseFlower(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
+            doneSettingLeftFlowerLocalizationPose = true;
             aimer.setLocalizationPoseLeftFlower(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
+            doneSettingRightFlowerLocalizationPose = true;
             aimer.setLocalizationPoseRightFlower(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.B)) {
+            doneSettingRightAutoStartPose = true;
             aimer.setRightAutoStartPos(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.A)) {
+            doneSettingLeftAutoStartPose = true;
             aimer.setLeftAutoStartPos(localizer.getPose());
         }
 
         // ========== TELEMETRY ==========
 
-        telemetry.addData("Loop time: ", now - lastTick);
+        now = System.currentTimeMillis();
+
+        telemetry.addLine("Press Y to toggle telemetry for x and y coordinates");
+
+        if (localizedBotLeft) {
+            telemetry.addLine("Bot localized to two up, one right on the left side");
+            telemetry.addData("x: ", botLocalizationPose.position.x);
+            telemetry.addData("y: ", botLocalizationPose.position.y);
+            telemetry.addData("heading: ", botLocalizationPose.heading.log() * 180 / Math.PI);
+        }
+        else if (localizedBotRight) {
+            telemetry.addLine("Bot localized to two up, one left on the right side");
+            telemetry.addData("x: ", botLocalizationPose.position.x);
+            telemetry.addData("y: ", botLocalizationPose.position.y);
+            telemetry.addData("heading: ", botLocalizationPose.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Localize the Bot, it is not localized yet\n");
+        }
+
+
+        if (doneSettingCloseFlowerLocalizationPose) {
+            telemetry.addLine("Close flower is set: ");
+            if (showXAndYCoordinates) {
+                telemetry.addData("x: ", Aimer.localizationPoseFlowerClose.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseFlowerClose.position.y);
+            }
+            telemetry.addData("heading: ", Aimer.localizationPoseFlowerClose.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Close Flower localization Pose is at default value");
+        }
+
+        if (doneSettingRightFlowerLocalizationPose) {
+            telemetry.addLine("Right flower is set: ");
+            if (showXAndYCoordinates) {
+                telemetry.addData("x: ", Aimer.localizationPoseFlowerRight.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseFlowerRight.position.y);
+            }
+            telemetry.addData("heading: ", Aimer.localizationPoseFlowerRight.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Right Flower localization Pose is at default value");
+        }
+
+        if (doneSettingLeftFlowerLocalizationPose) {
+            telemetry.addLine("Left flower is set: ");
+            if (showXAndYCoordinates) {
+                telemetry.addData("x: ", Aimer.localizationPoseFlowerLeft.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseFlowerLeft.position.y);
+            }
+            telemetry.addData("heading: ", Aimer.localizationPoseFlowerLeft.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Left Flower localization Pose is at default value");
+        }
+
+        if (doneSettingFarFlowerLocalizationPose) {
+            telemetry.addLine("Far flower is set: ");
+            if (showXAndYCoordinates) {
+                telemetry.addData("x: ", Aimer.localizationPoseFlowerFar.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseFlowerFar.position.y);
+            }
+            telemetry.addData("heading: ", Aimer.localizationPoseFlowerFar.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Far Flower localization Pose is at default value");
+        }
+
+        if (doneSettingRightAutoStartPose) {
+            telemetry.addLine("Right Auto start pose is set: ");
+            if (showXAndYCoordinates) {
+                telemetry.addData("x: ", Aimer.rightAutoStartPose.position.x);
+                telemetry.addData("y: ", Aimer.rightAutoStartPose.position.y);
+            }
+            telemetry.addData("heading: ", Aimer.rightAutoStartPose.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Right Auto start pose is at default value");
+        }
+
+        if (doneSettingLeftAutoStartPose) {
+            telemetry.addLine("Left Auto start pose is set: ");
+            if (showXAndYCoordinates) {
+                telemetry.addData("x: ", Aimer.leftAutoStartPose.position.x);
+                telemetry.addData("y: ", Aimer.leftAutoStartPose.position.y);
+            }
+            telemetry.addData("heading: ", Aimer.leftAutoStartPose.heading.log() * 180 / Math.PI);
+        }
+        else {
+            telemetry.addLine("Left Auto Start Pose is at default value");
+        }
+
+        telemetry.addData("\nLoop time: ", now - lastTick);
         telemetry.update();
         lastTick = now;
     }
