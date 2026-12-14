@@ -1,95 +1,129 @@
 package com.example.meepmeeptesting;
 
-import com.acmerobotics.roadrunner.geometry.Pose2d;
-import com.acmerobotics.roadrunner.geometry.Vector2d;
-
-import org.rowlandhall.meepmeep.roadrunner.DriveShim;
-import org.rowlandhall.meepmeep.roadrunner.trajectorysequence.TrajectorySequence;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.noahbres.meepmeep.MeepMeep;
+import com.noahbres.meepmeep.roadrunner.DefaultBotBuilder;
+import com.noahbres.meepmeep.roadrunner.entity.RoadRunnerBotEntity;
 
 public class TestingOpmode {
-    public static double maxIntakeDrivingVel = 17;
+    // Replace these with the exact numeric values from org.firstinspires.ftc.teamcode.subsystems.Aimer
+    public static double BOT_WIDTH = 18.0;
+    public static double BOT_LENGTH = 18.0;
+    public static double BOT_CENTER_TO_SHOOTER_OFFSET_Y = 0.0;
 
-    // OLD NON SPLINES
-    public static double OBELISK_X = 8;
-    public static double OBELISK_Y = 36;
-    public static double OBELISK_HEADING_DEG = 65;
+    // Single coordinate offset: converts 0..144 corner coordinates to -72..+72 MeepMeep coordinates
+    public static double OFFSET_X = -72.0;
+    public static double OFFSET_Y = -72.0;
 
-    public static double SHOOT_X = 17;
-    public static double SHOOT_Y = 40;
-    public static double SHOOT_HEADING_DEG = -142.5;
-    public static double SHOOT_HEADING_OFFSET_AFTER_FIRSTSHOT = 0;
+    // 90 deg faces goals, 0 deg faces red goal side, 180 deg faces blue goal side, +Y is toward goals
+    public static double startX = 144.0 + (BOT_WIDTH / 2.0);
+    public static double startY = 48.0 + (BOT_LENGTH / 2.0 + BOT_CENTER_TO_SHOOTER_OFFSET_Y);
+    public static double startAngle = Math.toRadians(-90.0);
 
-    public static double INTAKE_START_X = 12;
-    public static double INTAKE2_START_OFFSET_X = 3.0;
-    public static double INTAKE3_START_OFFSET_X = 5.0;
-    public static double INTAKE_END_X = -16;
-    public static double intake_END_2And3_XOffset = 6.0;
+    public static double shootPosOneX = 144.0 - 16.7 + (BOT_WIDTH / 2.0);
+    public static double shootPosOneY = 48.0 + (BOT_LENGTH / 2.0 + BOT_CENTER_TO_SHOOTER_OFFSET_Y);
 
-    public static double INTAKE1_Y = 50;
-    public static double INTAKE2_Y = 76.5;
-    public static double INTAKE3_Y = 96;
+    public static double shootPosTwoX = 16.7;
+    public static double shootPosTwoY = 48.0;
 
-    public static double gate_X = -12;
-    public static double gate_Y = 60;
+    public static double shootPosThreeX = 4.0 + BOT_WIDTH / 2.0;
+    public static double shootPosThreeY = 36.0;
 
-    public static double gateWaitTime = 1.5;
+    public static double shootPosFourX = 144.0 - BOT_WIDTH / 2.0;
+    public static double shootPosFourY = 48.0;
 
-    public static double PARK_X = 6;
-    public static double PARK_Y = 68;
+    public static double shootPosFiveX = 144.0 - BOT_WIDTH / 2.0;
+    public static double shootPosFiveY = 48.0;
 
-    public static int SHOOT_RPM = 3240;
+    public static double cornerIntakeStartX = 144.0 - (BOT_WIDTH / 2.0);
+    public static double cornerIntakeStartY = 14.0 + (BOT_LENGTH / 2.0);
+    public static double cornerIntakeStartAngle = -90.0;
 
-    public static double timeUntilStartOuttake = 1.65; // Time until you start the outtake action, which still includes the wait for actuator
+    public static double cornerIntakeEndX = 144.0 - (BOT_WIDTH / 2.0);
+    public static double cornerIntakeEndY = BOT_LENGTH / 2.0;
+    public static double cornerIntakeEndAngle = -90.0;
 
+    public static double flowerOneX = 144.0 - 50.0;
+    public static double flowerOneY = 4.0 + BOT_LENGTH / 2.0;
 
-    // NEW SPLINES
+    public static double flowerTwoX = 4.0 + BOT_WIDTH / 2.0;
+    public static double flowerTwoY = 50.0;
 
-    // has quick outtake and quick intake
-    public static TrajectorySequence createPath(DriveShim drive) {
-        Pose2d startPose = new Pose2d(0, 0, Math.toRadians(180));
+    public static double teammateIntakeStartX = 16.0;
+    public static double teammateIntakeStartY = 20.0 + BOT_LENGTH;
+    public static double teammateIntakeEndX = 16.0;
+    public static double teammateIntakeEndY = BOT_LENGTH;
 
-        Pose2d shootingPose = new Pose2d(
-                SHOOT_X,
-                SHOOT_Y,
-                Math.toRadians(SHOOT_HEADING_DEG)
+    public static double leavePosX = 103.0;
+    public static double leavePosY = 72.0;
+
+    private static Pose2d toMeepMeepPose(Pose2d pose) {
+        return new Pose2d(
+                pose.position.x + OFFSET_X,
+                pose.position.y + OFFSET_Y,
+                pose.heading.log()
         );
+    }
 
-        Pose2d intake1PoseStart = new Pose2d(INTAKE_START_X, INTAKE1_Y, Math.toRadians(180));
-        Pose2d intake1PoseEnd = new Pose2d(INTAKE_END_X, INTAKE1_Y, Math.toRadians(180));
-        Pose2d gate = new Pose2d(gate_X, gate_Y, Math.toRadians(-90));
+    public static void main(String[] args) {
+        Pose2d startPose = toMeepMeepPose(new Pose2d(startX, startY, startAngle));
 
-        Pose2d intake2PoseStart = new Pose2d(INTAKE_START_X + INTAKE2_START_OFFSET_X, INTAKE2_Y, Math.toRadians(180));
-        Pose2d intake2PoseEnd = new Pose2d(INTAKE_END_X - intake_END_2And3_XOffset, INTAKE2_Y, Math.toRadians(180));
-        Pose2d dodgeGate = new Pose2d(INTAKE_END_X - intake_END_2And3_XOffset + 14, INTAKE2_Y - 4, Math.toRadians(140));
+        Pose2d shootPosOne = toMeepMeepPose(new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0.0)));
+        Pose2d shootPosTwo = toMeepMeepPose(new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0.0)));
+        Pose2d shootPosThree = toMeepMeepPose(new Pose2d(shootPosThreeX, shootPosThreeY, Math.toRadians(0.0)));
+        Pose2d shootPosFour = toMeepMeepPose(new Pose2d(shootPosFourX, shootPosFourY, Math.toRadians(180.0)));
+        Pose2d shootPosFive = toMeepMeepPose(new Pose2d(shootPosFiveX, shootPosFiveY, Math.toRadians(180.0)));
 
-        Pose2d intake3PoseStart = new Pose2d(INTAKE_START_X + INTAKE3_START_OFFSET_X, INTAKE3_Y, Math.toRadians(180));
-        Pose2d intake3PoseEnd = new Pose2d(INTAKE_END_X - intake_END_2And3_XOffset, INTAKE3_Y, Math.toRadians(180));
+        Pose2d cornerIntakeStart = toMeepMeepPose(new Pose2d(cornerIntakeStartX, cornerIntakeStartY, Math.toRadians(cornerIntakeStartAngle)));
+        Pose2d cornerIntakeEnd = toMeepMeepPose(new Pose2d(cornerIntakeEndX, cornerIntakeEndY, Math.toRadians(cornerIntakeEndAngle)));
 
-        Pose2d parkPose = new Pose2d(PARK_X, PARK_Y, Math.toRadians(180));
+        Pose2d flowerOnePos = toMeepMeepPose(new Pose2d(flowerOneX, flowerOneY, Math.toRadians(270.0)));
+        Pose2d flowerTwoPos = toMeepMeepPose(new Pose2d(flowerTwoX, flowerTwoY, Math.toRadians(180.0)));
 
-        // Later combine this with toShoot for smoother
-        Pose2d obeliskPose = new Pose2d(OBELISK_X, OBELISK_Y, OBELISK_HEADING_DEG);
+        Pose2d teammateIntakePosStart = toMeepMeepPose(new Pose2d(teammateIntakeStartX, teammateIntakeStartY, Math.toRadians(90.0)));
+        Pose2d teammateIntakePosEnd = toMeepMeepPose(new Pose2d(teammateIntakeEndX, teammateIntakeEndY, Math.toRadians(90.0)));
 
+        Pose2d leavePos = toMeepMeepPose(new Pose2d(leavePosX, leavePosY, Math.toRadians(180.0)));
 
-        return new PoseMapTrajectoryBuilder(
-                drive::trajectorySequenceBuilder,
-                startPose,
-                pos -> new Vector2d(pos.getY() - 62.5, 35 - pos.getX()),
-                heading -> heading - Math.toRadians(90)
-        )
-                .lineToSplineHeading(obeliskPose)
-                .lineToSplineHeading(shootingPose)
-                .lineToSplineHeading(intake1PoseStart)
-                .lineToLinearHeading(intake1PoseEnd)
-                .lineToSplineHeading(shootingPose)
-                .lineToSplineHeading(intake2PoseStart)
-                .lineToLinearHeading(intake2PoseEnd)
-                .lineToSplineHeading(dodgeGate)
-                .lineToSplineHeading(shootingPose)
-                .lineToSplineHeading(intake3PoseStart)
-                .lineToLinearHeading(intake3PoseEnd)
-                .lineToSplineHeading(shootingPose)
-                .lineToSplineHeading(parkPose)
+        MeepMeep meepMeep = new MeepMeep(800);
+
+        RoadRunnerBotEntity bot = new DefaultBotBuilder(meepMeep)
+                .setDimensions(BOT_WIDTH, BOT_LENGTH)
+                // Match these constraints to your MecanumDrive / DriveConstants tuning
+                .setConstraints(60.0, 60.0, Math.toRadians(180.0), Math.toRadians(180.0), 15.0)
                 .build();
+
+        Action autoAction = bot.getDrive().actionBuilder(startPose)
+                // Preload -> Shoot 1
+                .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
+                // Corner intake
+                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading.log())
+                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading.log())
+                // Shoot 2
+                .strafeToSplineHeading(shootPosTwo.position, shootPosTwo.heading.log())
+                // Leave & Flower 1
+                .strafeToSplineHeading(leavePos.position, leavePos.heading.log())
+                .strafeToSplineHeading(flowerOnePos.position, flowerOnePos.heading.log())
+                // Shoot 3
+                .strafeToSplineHeading(shootPosThree.position, shootPosThree.heading.log())
+                // Flower 2
+                .strafeToSplineHeading(flowerTwoPos.position, flowerTwoPos.heading.log())
+                // Shoot 4
+                .strafeToSplineHeading(shootPosFour.position, shootPosFour.heading.log())
+                // Teammate intake
+                .strafeToSplineHeading(teammateIntakePosStart.position, teammateIntakePosStart.heading.log())
+                .strafeToSplineHeading(teammateIntakePosEnd.position, teammateIntakePosEnd.heading.log())
+                // Shoot 5
+                .strafeToSplineHeading(shootPosFive.position, shootPosFive.heading.log())
+                .build();
+
+        bot.runAction(autoAction);
+
+        meepMeep
+                .setBackground(MeepMeep.Background.FIELD_DECODE_JUICE_DARK)
+                .setDarkMode(true)
+                .addEntity(bot)
+                .start();
     }
 }

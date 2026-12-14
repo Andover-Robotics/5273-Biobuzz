@@ -13,6 +13,7 @@ public class LoopTimeTester extends LinearOpMode {
         while (opModeIsActive())
         {
             telemetry.addData("Loop Time (ms): ", (System.currentTimeMillis() - lastTime));
+            telemetry.update();
             lastTime = System.currentTimeMillis();
         }
     }
