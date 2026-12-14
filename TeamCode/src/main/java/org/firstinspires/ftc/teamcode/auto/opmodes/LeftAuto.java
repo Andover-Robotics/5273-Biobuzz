@@ -25,7 +25,7 @@ public class LeftAuto extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = 144 - RightAuto.startX;
+    public static double startX = Aimer.fieldSize - RightAuto.startX;
     public static double startY = RightAuto.startY;
     public static double startAngle = Math.toRadians(-90);
     
@@ -37,15 +37,15 @@ public class LeftAuto extends LinearOpMode {
     public static double shootPosTwoX = 16.7;
     public static double shootPosTwoY = 48.0; // add the distance from shooter center(localizing from here) to back of bot
 
-    public static double cornerIntakeStartX = 144 - RightAuto.cornerIntakeStartX;
+    public static double cornerIntakeStartX = Aimer.fieldSize - RightAuto.cornerIntakeStartX;
     public static double cornerIntakeStartY = RightAuto.cornerIntakeStartY;
     public static double cornerIntakeStartAngle = RightAuto.cornerIntakeStartAngle;
 
-    public static double cornerIntakeEndX = 144 - RightAuto.cornerIntakeEndX;
+    public static double cornerIntakeEndX = Aimer.fieldSize - RightAuto.cornerIntakeEndX;
     public static double cornerIntakeEndY = RightAuto.cornerIntakeEndY;
     public static double cornerIntakeEndAngle = RightAuto.cornerIntakeEndAngle;
 
-    public static double leavePosX = 144 - RightAuto.leavePosX;
+    public static double leavePosX = Aimer.fieldSize - RightAuto.leavePosX;
     public static double leavePosY = RightAuto.leavePosY;
 
 
@@ -74,21 +74,21 @@ public class LeftAuto extends LinearOpMode {
         // Make Pose2d objects on initialization to be able to be FTC dash tunable
 
         /*
-        startX = 144.0 - RightAuto.startX;
+        startX = Aimer.fieldSize - RightAuto.startX;
         startY = RightAuto.startY;
         startPose = new Pose2d(startX, startY, startAngle);
         */
         startPose = Aimer.leftAutoStartPose;
 
-        cornerIntakeStartX = 144.0 - RightAuto.cornerIntakeStartX;
+        cornerIntakeStartX = Aimer.fieldSize - RightAuto.cornerIntakeStartX;
         cornerIntakeStartY = RightAuto.cornerIntakeStartY;
         cornerIntakeStartAngle = RightAuto.cornerIntakeStartAngle;
 
-        cornerIntakeEndX = 144.0 - RightAuto.cornerIntakeEndX;
+        cornerIntakeEndX = Aimer.fieldSize - RightAuto.cornerIntakeEndX;
         cornerIntakeEndY = RightAuto.cornerIntakeEndY;
         cornerIntakeEndAngle = RightAuto.cornerIntakeEndAngle;
 
-        leavePosX = 144.0 - RightAuto.leavePosX;
+        leavePosX = Aimer.fieldSize - RightAuto.leavePosX;
         leavePosY = RightAuto.leavePosY;
 
         shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(180));

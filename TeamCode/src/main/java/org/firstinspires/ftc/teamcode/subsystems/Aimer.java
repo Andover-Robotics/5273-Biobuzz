@@ -8,9 +8,8 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 
 @Config
 public class Aimer {
-    //bottom left of field is (0,0) (red human player), top right (near red goal) is (144,144)
-    //bottom right of field is (144,0) (blue human player), top left (near blue goal) is (0,144)
-    //the bot is relocalized at the respective human player zone
+    //bottom left of field is (0,0), top right is (fieldSize,fieldSize)
+    //bottom right of field is (fieldSize,0), top left is (0,fieldSize)
 
     public static double kP = 0.0367;
     public static double kI = 0.0;
@@ -27,6 +26,8 @@ public class Aimer {
     private final Outtake outtake;
 
     public static boolean USE_FLIGHT_TIME_LUT = true;
+
+    public static double fieldSize = 141.17; // Edge of tile to other edge of tile
 
     // Center of bot (half of total bot length) to center of rotation
     public static double centerOfRotationOffsetY = -0.858118; // in
@@ -52,15 +53,16 @@ public class Aimer {
     public static double targetPoseForRpmLeftY = targetPoseForAimLeftY;
 
     public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
-    public static Pose2d targetPoseForAimRight = new Pose2d(144- targetPoseForAimLeft.position.x,targetPoseForAimLeft.position.y, Math.toRadians(90));
+    public static Pose2d targetPoseForAimRight = new Pose2d(fieldSize - targetPoseForAimLeft.position.x,targetPoseForAimLeft.position.y, Math.toRadians(90));
     public static Pose2d targetPoseForRpmLeft = new Pose2d(targetPoseForRpmLeftX, targetPoseForRpmLeftY, Math.toRadians(90));
-    public static Pose2d targetPoseForRpmRight = new Pose2d(144-targetPoseForRpmLeft.position.x, targetPoseForRpmLeft.position.y, Math.toRadians(90));
+    public static Pose2d targetPoseForRpmRight = new Pose2d(fieldSize-targetPoseForRpmLeft.position.x, targetPoseForRpmLeft.position.y, Math.toRadians(90));
 
 
 
-    public static double localizationPoseTwoUpOneLateralLeftX = 24 + botWidth / 2;
-    public static double localizationPoseTwoUpOneLateralRightX = 144 - localizationPoseTwoUpOneLateralLeftX;
-    public static double localizationPoseTwoUpOneLateralY = 48 + botLength / 2 + centerOfRotationOffsetY;
+    // Whole tile edge to edge (including puzzle piece things - 24.312)
+    public static double localizationPoseTwoUpOneLateralLeftX = 23.175 + botWidth / 2; // 23.175 from left edge of field to one tile to the right (the inner tooth part, not to the outer)
+    public static double localizationPoseTwoUpOneLateralRightX = fieldSize - localizationPoseTwoUpOneLateralLeftX;
+    public static double localizationPoseTwoUpOneLateralY = 46.678 + botLength / 2 + centerOfRotationOffsetY; // 46.678 from bottom edge to two tiles up (covering the third tile's puzzle piece things)
     public static Pose2d localizationPoseTwoUpOneLateralLeft = new Pose2d(localizationPoseTwoUpOneLateralLeftX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
     public static Pose2d localizationPoseTwoUpOneLateralRight = new Pose2d(localizationPoseTwoUpOneLateralRightX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
 
@@ -485,7 +487,7 @@ public class Aimer {
                 Math.toRadians(90)
         );
         targetPoseForAimRight = new Pose2d(
-                144.0 - targetPoseForAimLeft.position.x,
+                fieldSize - targetPoseForAimLeft.position.x,
                 targetPoseForAimLeft.position.y,
                 Math.toRadians(90)
         );
@@ -496,7 +498,7 @@ public class Aimer {
                 Math.toRadians(90)
         );
         targetPoseForRpmRight = new Pose2d(
-                144.0 - targetPoseForRpmLeft.position.x,
+                fieldSize - targetPoseForRpmLeft.position.x,
                 targetPoseForRpmLeft.position.y,
                 Math.toRadians(90)
         );

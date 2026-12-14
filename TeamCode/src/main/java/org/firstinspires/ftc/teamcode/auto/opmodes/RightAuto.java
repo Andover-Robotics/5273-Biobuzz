@@ -25,12 +25,12 @@ public class RightAuto extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = 144 + (Aimer.botWidth / 2);
-    public static double startY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset);
+    public static double startX = Aimer.fieldSize + (Aimer.botWidth / 2);
+    public static double startY = 46.678 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset);
     public static double startAngle = Math.toRadians(-90);
 
     //shoot pos
-    public static double shootPosOneX = 144 - 16.7 + (Aimer.botWidth / 2);
+    public static double shootPosOneX = Aimer.fieldSize - 16.7 + (Aimer.botWidth / 2);
     public static double shootPosOneY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset); // add the distance from shooter center(localizing from here) to back of bot
 
     public static double shootPosTwoX = 16.7;
@@ -39,21 +39,21 @@ public class RightAuto extends LinearOpMode {
     public static double shootPosThreeX = 4 + Aimer.botWidth / 2;
     public static double shootPosThreeY = 36;
 
-    public static double shootPosFourX = 144 - Aimer.botWidth / 2;
+    public static double shootPosFourX = Aimer.fieldSize - Aimer.botWidth / 2;
     public static double shootPosFourY = 48;
 
-    public static double shootPosFiveX = 144 - Aimer.botWidth / 2;
+    public static double shootPosFiveX = Aimer.fieldSize - Aimer.botWidth / 2;
     public static double shootPosFiveY = 48;
 
-    public static double cornerIntakeStartX = 144 - (Aimer.botWidth / 2);
+    public static double cornerIntakeStartX = Aimer.fieldSize - (Aimer.botWidth / 2);
     public static double cornerIntakeStartY = 14 + (Aimer.botLength / 2);
     public static double cornerIntakeStartAngle = -90;
 
-    public static double cornerIntakeEndX = 144 - (Aimer.botWidth / 2);
+    public static double cornerIntakeEndX = Aimer.fieldSize - (Aimer.botWidth / 2);
     public static double cornerIntakeEndY = (Aimer.botLength / 2);
     public static double cornerIntakeEndAngle = -90;
 
-    public static double flowerOneX = (144 - 50);
+    public static double flowerOneX = (Aimer.fieldSize - 50);
     public static double flowerOneY = 4 + Aimer.botLength / 2;
 
     public static double flowerTwoX = 4 + Aimer.botWidth / 2;
