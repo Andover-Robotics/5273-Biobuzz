@@ -29,10 +29,10 @@ public class Aimer {
     public static boolean USE_FLIGHT_TIME_LUT = true;
 
     // Center of bot (half of total bot length) to center of rotation
-    public static double centerOfRotationOffsetY = -0.9488; // in
+    public static double centerOfRotationOffsetY = -0.858118; // in
 
     // Relative to center of rotation
-    public static double turretOffsetY = -1.185; // in
+    public static double turretOffsetY = -1.1848; // in
     public static double botCenterToCenterOfRotOffset = centerOfRotationOffsetY;
 
     public static double turretHeight = 8.937; // inches
