@@ -19,10 +19,11 @@ public class Storage {
     public static double TRANSFER_POWER_INTAKING = 0.85;
     public static double TRANSFER_POWER_OUTTAKING = 1.0;
     public static double fullDurationThreshold = 300; // ms
+    public static double fiveDurationThreshold = 200; // ms
     public static double fullCurrentThresholdAmps = 11.0;
     public static double fiveBallCurrentThresholdAmps = 13.67; // tune this
     private ElapsedTime fullDurationTimer;
-    private ElapsedTime fullDurationTimerFiveBalls;
+    private ElapsedTime fiveBallsDurationTimer;
     private double current = 0; // amps
 
     private static boolean gateOpen = false;
@@ -30,7 +31,7 @@ public class Storage {
         transfer = new MotorEx(hardwareMap, "transfer");
         gate = new SimpleServo(hardwareMap, "gate", 0, 360);
         fullDurationTimer = new ElapsedTime();
-        fullDurationTimerFiveBalls = new ElapsedTime();
+        fiveBallsDurationTimer = new ElapsedTime();
         this.intake = intake;
     }
     public void openGate()
@@ -89,7 +90,7 @@ public class Storage {
     }
     
     public void resetFiveBallTimer() {
-            fullDurationTimerFiveBalls.reset();
+            fiveBallsDurationTimer.reset();
     }
 
     public void updateForIfFull() {
@@ -108,6 +109,6 @@ public class Storage {
     }
 
     public boolean hasFive() {
-        return current >= fiveBallCurrentThresholdAmps && fullDurationTimerFiveBalls.milliseconds() >= fullDurationThreshold;
+        return current >= fiveBallCurrentThresholdAmps && fiveBallsDurationTimer.milliseconds() >= fiveDurationThreshold;
     }
 }

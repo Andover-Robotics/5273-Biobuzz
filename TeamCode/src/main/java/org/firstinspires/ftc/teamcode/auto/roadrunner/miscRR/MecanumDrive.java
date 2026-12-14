@@ -79,7 +79,7 @@ public final class MecanumDrive {
         public double kS = 2.0985670508747445;
         public double kV = 0.00018489397904933712;
         //KA needs serious help
-        public double kA = 1.4e-4;
+        public double kA = 0.00000014;
 
         // path profile parameters (in inches)
 

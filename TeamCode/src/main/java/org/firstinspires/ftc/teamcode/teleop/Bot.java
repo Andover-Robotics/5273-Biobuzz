@@ -21,9 +21,9 @@ public class Bot extends BotPeriodics {
     private boolean finishedInitialGateClose = false;
     public static boolean useInitialBackwrdsTransfer = false;
     private long teleOpStartTime;
-    public static long timeToReverseTransferAfterStartBeforeCloseGate = 500; // ms
+    public static long timeToReverseTransferAfterStartBeforeCloseGate = 400; // ms
 
-    public static double withinRpmRange = 350; // tune, responsiveness over accuracy
+    public static double withinRpmRange = 350; // tune
     public static double minMsWithinRangeToFire = 75;
     public static double FIRE_TIME = 1.25; // sec
     public static double FIRE_TWO_TIME = 0.80; // sec
