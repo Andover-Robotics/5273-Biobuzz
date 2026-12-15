@@ -13,6 +13,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.*;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
@@ -56,8 +57,9 @@ public class LocalizedAimingTester extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        intake = new Intake(hardwareMap);
-        storage = new Storage(hardwareMap, intake);
+        BotVoltage botVoltage = new BotVoltage(hardwareMap);
+        intake = new Intake(hardwareMap, botVoltage);
+        storage = new Storage(hardwareMap, intake, botVoltage);
         //outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
         localizer = new MecanumDrive(hardwareMap, startPose).localizer;
         movement = new Movement(hardwareMap, localizer);
@@ -90,15 +92,12 @@ public class LocalizedAimingTester extends LinearOpMode {
         localizer.update();
 
         double turnCorrection = 0;
-        now = System.currentTimeMillis();
 
-        // Run scan + PID only every AIM_UPDATE_INTERVAL_MS
-        if (now - lastTick >= aimUpdateInterval) {
-            targetData = aimer.calculateAllLocalizedData();
-            lastTurnCorrection = targetData[0];
-            bearingTurnCorrection = targetData[2]; // bearingTurnCorrection = aimer.calculateBearing();
-            goalHeading = targetData[3];
-        }
+        // Run scan + PID
+        targetData = aimer.calculateAllLocalizedData();
+        lastTurnCorrection = targetData[0];
+        bearingTurnCorrection = targetData[2]; // bearingTurnCorrection = aimer.calculateBearing();
+        goalHeading = targetData[3];
 
         turnCorrection = lastTurnCorrection;
         // turnCorrection = 0.9 * lastTurnCorrection; - don't want this

@@ -130,7 +130,7 @@ public class Bot extends BotPeriodics {
     private Action actionFire() {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM());
+                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
                     return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> intake.run(true)),
@@ -139,14 +139,13 @@ public class Bot extends BotPeriodics {
                 new SleepAction(FIRE_TIME),
                 new InstantAction(storage::closeGate),
                 new InstantAction(intake::stop),
-                new InstantAction(outtake::stop),
                 new InstantAction(storage::stopTransfer),
                 new InstantAction(() -> setRumbledAlready(false))
         );
 
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM());
+                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
                     return shootingAction.run(packet);
                 }
         );
@@ -155,21 +154,20 @@ public class Bot extends BotPeriodics {
     private Action actionFireTwo() {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM());
+                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
                     return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> storage.runTransfer(true)),
                 new InstantAction(storage::openGate),
                 new SleepAction(FIRE_TWO_TIME),
                 new InstantAction(storage::closeGate),
-                new InstantAction(outtake::stop),
                 new InstantAction(storage::stopTransfer),
                 new InstantAction(() -> setRumbledAlready(false))
         );
 
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM());
+                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
                     return shootingAction.run(packet);
                 }
         );
@@ -187,4 +185,3 @@ public class Bot extends BotPeriodics {
         );
     }
 }
-//hi

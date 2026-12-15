@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 //only test shooting
 @Utility(name="intake transfer test")
@@ -23,8 +24,9 @@ public class IntakeTransferBot extends OpMode {
     public static double triggerDeadzone = .05;
 
     public void init() {
-        intake = new Intake(hardwareMap);
-        storage = new Storage(hardwareMap, intake);
+        BotVoltage botVoltage = new BotVoltage(hardwareMap);
+        intake = new Intake(hardwareMap, botVoltage);
+        storage = new Storage(hardwareMap, intake, botVoltage);
         gamepad = new GamepadEx(gamepad1);
 
         intake.stop();

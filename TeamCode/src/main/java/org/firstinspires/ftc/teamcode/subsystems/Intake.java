@@ -1,13 +1,22 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static androidx.core.math.MathUtils.clamp;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.MotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 @Config
 public class Intake {
+    private final BotVoltage botVoltage;
+
+    // Should be lowest voltage that you would get in a match (scale higher voltages down to match RPMs when low voltage at INTAKE_POWER_OUTTAKING)
+    public static double lowestGameVoltage = 11.67;
+    private double currentVoltage = 13.3;
+
     public static double SLOW_MULTIPLIER = 0.20;
     public static double SLOW_MULTIPLIER_AUTO = 0.35;
 
@@ -24,8 +33,9 @@ public class Intake {
     private MotorEx intakeMotor;
     private SimpleServo flowerIntake;
 
-    public Intake(HardwareMap hardwareMap)
+    public Intake(HardwareMap hardwareMap, BotVoltage botVoltage)
     {
+        this.botVoltage = botVoltage;
         intakeMotor = new MotorEx(hardwareMap, "intake");
         intakeMotor.setInverted(true);
 
@@ -42,7 +52,13 @@ public class Intake {
     public void run(boolean runOuttakingIntakePower)
     {
         if (runOuttakingIntakePower) {
-            intakeMotor.set(INTAKE_POWER_OUTTAKING);
+            double v = botVoltage.getVoltage();
+            if (!Double.isNaN(v) && v > 1.0) {
+                currentVoltage = v;
+            }
+
+            double voltageScale = clamp(lowestGameVoltage / currentVoltage, 0.5, 1.0);
+            intakeMotor.set(INTAKE_POWER_OUTTAKING * voltageScale);
         }
         else {
             run();
@@ -94,5 +110,3 @@ public class Intake {
     }
 
 }
-
-//this is js a comment it shouldn't mess anything up righT

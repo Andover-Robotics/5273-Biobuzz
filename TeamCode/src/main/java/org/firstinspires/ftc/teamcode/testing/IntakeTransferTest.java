@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 @Config
 @Utility(name = "Intake Transfer Test")
@@ -27,9 +28,10 @@ public class IntakeTransferTest extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        intake = new Intake(hardwareMap);
-        storage = new Storage(hardwareMap, intake);
-        outtake = new Outtake(hardwareMap, Outtake.Mode.POWER);
+        BotVoltage botVoltage = new BotVoltage(hardwareMap);
+        intake = new Intake(hardwareMap, botVoltage);
+        storage = new Storage(hardwareMap, intake, botVoltage);
+        outtake = new Outtake(hardwareMap, botVoltage, Outtake.Mode.POWER);
 
         testBot = new IntakeTransferTestBot(intake, storage, outtake, gamepad1, telemetry);
 

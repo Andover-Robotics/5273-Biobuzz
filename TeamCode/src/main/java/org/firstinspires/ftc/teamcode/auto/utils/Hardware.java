@@ -6,9 +6,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.*;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
+import org.firstinspires.ftc.teamcode.teleop.Bot;
 
 public class Hardware {
+    public final BotVoltage botVoltage;
     public final Intake intake;
     public final Storage storage;
     public final Outtake outtake;
@@ -22,10 +25,10 @@ public class Hardware {
                 hardwareMap,
                 startPose
         );
-
-        intake   = new Intake(hardwareMap);
-        storage = new Storage(hardwareMap, intake);
-        outtake  = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        botVoltage = new BotVoltage(hardwareMap);
+        intake = new Intake(hardwareMap, botVoltage);
+        storage = new Storage(hardwareMap, intake, botVoltage);
+        outtake  = new Outtake(hardwareMap, botVoltage,Outtake.Mode.RPM);
         turret = new Turret(hardwareMap);
         aprilTag = new AprilTag(hardwareMap);
         aimer = new Aimer(mecanumDrive.localizer, isFarShooting, outtake);

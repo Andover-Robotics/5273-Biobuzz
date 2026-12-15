@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
@@ -21,7 +22,8 @@ public class IntakeValueTester extends LinearOpMode {
         gp1 = new GamepadEx(gamepad1);
         gp2 = new GamepadEx(gamepad2);
         // intake;
-        outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        BotVoltage botVoltage = new BotVoltage(hardwareMap);
+        outtake = new Outtake(hardwareMap, botVoltage, Outtake.Mode.RPM);
         boolean start = false;
         waitForStart();
         while(opModeIsActive()){

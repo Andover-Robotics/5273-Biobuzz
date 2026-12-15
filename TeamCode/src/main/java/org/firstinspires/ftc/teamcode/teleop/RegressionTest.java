@@ -7,11 +7,13 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 @Config
 @TeleOp(name = "Outtake Regression Test", group = "Testing")
 public class RegressionTest extends LinearOpMode {
 
+    private BotVoltage botVoltage;
     private Outtake outtake;
 
     private GamepadEx gamepadEx;
@@ -30,7 +32,8 @@ public class RegressionTest extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        botVoltage = new BotVoltage(hardwareMap);
+        outtake = new Outtake(hardwareMap, botVoltage,Outtake.Mode.RPM);
 
         gamepadEx = new GamepadEx(gamepad1);
 
@@ -46,7 +49,7 @@ public class RegressionTest extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-
+            botVoltage.readVoltage();
             gamepadEx.readButtons();
 
             if (gamepadEx.wasJustPressed(

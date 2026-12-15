@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 //only test shooting
 @Config
@@ -16,12 +17,14 @@ public class ShooterBot {
     public static double rpmStep = 50.0;
     public static double triggerDeadzone = 0.05;
 
+    private final BotVoltage botVoltage;
     private final Outtake outtake;
     private final GamepadEx gamepad;
     private final Telemetry telemetry;
 
     public ShooterBot(HardwareMap hardwareMap, Gamepad gamepad, Telemetry telemetry) {
-        outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        botVoltage = new BotVoltage(hardwareMap);
+        outtake = new Outtake(hardwareMap, botVoltage, Outtake.Mode.RPM);
         this.gamepad = new GamepadEx(gamepad);
         this.telemetry = telemetry;
     }
@@ -32,6 +35,7 @@ public class ShooterBot {
 
     public void tick() {
         gamepad.readButtons();
+        botVoltage.readVoltage();
 
         if (gamepad.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
             targetRPM += rpmStep;

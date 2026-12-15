@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.*;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Storage;
 @Utility(name = "DistanceRegressionTeleOp")
 public class DistanceRegressionTeleOp extends LinearOpMode {
 
+    private BotVoltage botVoltage;
     private Intake intake;
     private Storage storage;
     private Outtake outtake;
@@ -52,9 +54,10 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        intake = new Intake(hardwareMap);
-        storage = new Storage(hardwareMap, intake);
-        outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        botVoltage = new BotVoltage(hardwareMap);
+        intake = new Intake(hardwareMap, botVoltage);
+        storage = new Storage(hardwareMap, intake, botVoltage);
+        outtake = new Outtake(hardwareMap, botVoltage, Outtake.Mode.RPM);
         drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
         movement = new Movement(hardwareMap, drive.localizer);
         turret = new Turret(hardwareMap);
@@ -85,20 +88,17 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
         drive.updatePoseEstimate();
+        botVoltage.readVoltage();
         outtake.periodic();
 
-        now = System.currentTimeMillis();
-        if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
+        targetData = aprilAimer.calculateAllLocalizedData();
 
-                targetData = aprilAimer.calculateAllLocalizedData();
+        lastTurnCorrection = targetData[0];
+        //shooterRPM = outtake.getRegressionRPM(data[1]);
+        bearingTurnCorrection = targetData[2];
+        goalHeading = targetData[3];
 
-                lastTurnCorrection = targetData[0];
-                //shooterRPM = outtake.getRegressionRPM(data[1]);
-                bearingTurnCorrection = targetData[2];
-                goalHeading = targetData[3];
-            }
-
-            turnCorrection = lastTurnCorrection;
+        turnCorrection = lastTurnCorrection;
 
         if (continuousAprilTagLock) {
             if (drivetrainAim) {

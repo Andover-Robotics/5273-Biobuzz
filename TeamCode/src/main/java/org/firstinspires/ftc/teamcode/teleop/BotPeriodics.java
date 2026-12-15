@@ -14,9 +14,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Movement;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 @Config
 public class BotPeriodics {
+    protected final BotVoltage botVoltage;
     protected final Intake intake;
     protected final Outtake outtake;
     protected final Movement movement;
@@ -71,10 +73,11 @@ public class BotPeriodics {
 
     public BotPeriodics(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean useMovement, boolean isFarShooting) {
         this.isFarShooting = isFarShooting;
-        intake = new Intake(hardwareMap);
-        outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        botVoltage = new BotVoltage(hardwareMap);
+        intake = new Intake(hardwareMap, botVoltage);
+        outtake = new Outtake(hardwareMap, botVoltage, Outtake.Mode.RPM);
         this.localizer = localizer;
-        storage = new Storage(hardwareMap, intake);
+        storage = new Storage(hardwareMap, intake, botVoltage);
         turret = new Turret(hardwareMap);
         movement = new Movement(hardwareMap, localizer);
         aimer = new Aimer(localizer, isFarShooting, outtake);
@@ -93,12 +96,15 @@ public class BotPeriodics {
         g1.readButtons();
         g2.readButtons();
 
+        // Actions don't interrupt these
+        botVoltage.readVoltage();
         outtake.periodic();
         actionHost.update();
         localizer.update();
 
         handleMovementAndTurret();
 
+        // Actions interrupt these
         if (!actionHost.isActionOneRunning()) {
             handleAimLock();
             handleOuttake();
@@ -125,11 +131,14 @@ public class BotPeriodics {
         turnCorrection = lastTurnCorrection;
          */
 
-        if (now - lastTick >= AIM_UPDATE_INTERVAL_MS) {
-            targetData = aimer.calculateLocalizedData();
-            targetRPM = outtake.getRegressionRPM(targetData[0]);
-            bearingTurnCorrection = targetData[1];
-        }
+        //if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
+        //lastAimUpdate = now;
+
+        targetData = aimer.calculateLocalizedData();
+        targetRPM = outtake.getRegressionRPM(targetData[0]);
+        bearingTurnCorrection = targetData[1];
+
+        //}
 
         handleTelemetry();
 

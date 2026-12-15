@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 /**
  * Represents the Teleop OpMode
@@ -26,7 +27,8 @@ public class Prototyping extends LinearOpMode {
         // indexer = new Indexer(hardwareMap);
         // actuator = new Actuator(hardwareMap);
         //movement = new Movement(hardwareMap);
-        outtake = new Outtake(hardwareMap, Outtake.Mode.RPM);
+        BotVoltage botVoltage = new BotVoltage(hardwareMap);
+        outtake = new Outtake(hardwareMap, botVoltage, Outtake.Mode.RPM);
         GamepadEx gamePadOne = new GamepadEx(gamepad1);
         GamepadEx gamePadTwo = new GamepadEx(gamepad2);
 

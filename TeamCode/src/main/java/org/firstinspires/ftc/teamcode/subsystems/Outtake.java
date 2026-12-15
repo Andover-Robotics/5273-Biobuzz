@@ -6,7 +6,8 @@ import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.motors.MotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
+
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 
 /**
  * POWER mode  → set(x) sets power 0–1
@@ -23,19 +24,18 @@ public class Outtake {
 
     private final MotorEx shooter;
     private final MotorEx shooter2;
-
     // FTCLib PID controller (P, I, D only)
     private final PIDController controller;
+    private final BotVoltage botVoltage;
+
+    public static double nominalVoltage = 13.3; // Voltage at which f was tuned
+    private double currentVoltage = nominalVoltage;
 
     // Dashboard-tunable gains
     public static double p = 0.0003;
     public static double i = 0.0;
     public static double d = 0.0;
     public static double f = 0.000195;   // 1 / maxrpm and then tuned
-
-    private final VoltageSensor voltageSensor;
-    public static double nominalVoltage = 13.3; // Voltage at which f was tuned
-    private double currentVoltage = nominalVoltage;
 
     // Mode + state
     public Mode mode;
@@ -48,7 +48,7 @@ public class Outtake {
     public static double spinupMaxTime = 2750; // ms
     private long inRangeStartTime = -1;
     private long spinupStartTime = -1;
-    public static double OUTTAKE_MIN_RPM = 3050.0;
+    public static double OUTTAKE_DEFAULT_RPM = 3050.0;
     public static double MULTIPLIER_FOR_TESTING = 1.0;
 
     private static final double[][] LUT_DATA_CLOSE = {
@@ -94,7 +94,8 @@ public class Outtake {
         // {[target RPM, Flight Time]}
     };
 
-    public Outtake(HardwareMap hardwareMap, Mode mode) {
+    public Outtake(HardwareMap hardwareMap, BotVoltage botVoltage, Mode mode) {
+        this.botVoltage = botVoltage;
 
         shooter = new MotorEx(hardwareMap, "outtake-1");
         shooter.setInverted(true);
@@ -104,8 +105,6 @@ public class Outtake {
 
         this.mode = mode;
         controller = new PIDController(p, i, d);
-        voltageSensor = hardwareMap.voltageSensor.iterator().next();
-        // voltageSensor = hardwareMap.voltageSensor.iterator().hasNext() ? hardwareMap.voltageSensor.iterator().next() : null;
     }
 
     public void stop() {
@@ -139,11 +138,9 @@ public class Outtake {
         // Update current RPM from motor encoder
         measuredRPM = shooter.getVelocity() / TPR * 60.0;
 
-        if (voltageSensor != null) {
-            double v = voltageSensor.getVoltage();
-            if (!Double.isNaN(v) && v > 1.0) {
-                currentVoltage = v;
-            }
+        double v = botVoltage.getVoltage();
+        if (!Double.isNaN(v) && v > 1.0) {
+            currentVoltage = v;
         }
 
         if (mode == Mode.POWER) {
@@ -201,7 +198,7 @@ public class Outtake {
     public double getRegressionRPM(double range)
     {
         if (Double.isNaN(range) || range <= 0) {
-            return OUTTAKE_MIN_RPM;
+            return OUTTAKE_DEFAULT_RPM;
         }
 
         return linearInterpolationRegressionRPM(range) * MULTIPLIER_FOR_TESTING;

@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
 import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -27,6 +28,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 public class BotActions {
     private final OpMode opMode;
     private final Telemetry telemetry;
+    private final BotVoltage botVoltage;
     private final Intake intake;
     private final Storage storage;
     private final Outtake outtake;
@@ -38,8 +40,15 @@ public class BotActions {
     private boolean aimlock = false;
     private long lastAimUpdate = 0;
     private static final long AIM_UPDATE_INTERVAL_MS = 0;
+
     public static double FIRE_TIME = 1.267;
-    protected double[] targetData = {0,0,0};
+    public static double FIRE_TWO_TIME = 0.85; // sec
+
+    public static double EJECT_TIME = 0.03; // sec
+    public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
+    public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
+
+    protected double[] targetData = {0,0};
     public static double withinRpmRange = 200;
     public static double minMsWithinRangeToFire = 75;
     public static double targetRPM = 0;
@@ -58,6 +67,7 @@ public class BotActions {
             Telemetry telemetry,
             OpMode opMode
     ) {
+        this.botVoltage = hardware.botVoltage;
         this.intake = hardware.intake;
         this.outtake = hardware.outtake;
         this.turret = hardware.turret;
@@ -84,7 +94,7 @@ public class BotActions {
     }
 
     public Action startOuttake(Vector2d pos, double headingRadians) {
-        return new InstantAction(() -> outtake.set(getTargetRPM()/** quickspinRpmScale*/));
+        return new InstantAction(() -> outtake.set(targetRPM/** quickspinRpmScale*/));
     }
 
     /* public Action stopOuttake() {
@@ -98,7 +108,6 @@ public class BotActions {
     public Action actionOuttake(boolean isFarShooting) {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); 
                     return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> intake.run(true)),
@@ -115,9 +124,41 @@ public class BotActions {
         // so it only gets evaluated exactly once inside the lambda wrapper
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM());
+                    // Not necessary, periodic already does this: outtake.set(getTargetRPM());
                     return shootingAction.run(packet);
                 }
+        );
+    }
+
+    private Action actionOuttakeTwo() {
+        Action shootingAction = new SequentialAction(
+                packet -> {
+                    return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
+                },
+                new InstantAction(() -> storage.runTransfer(true)),
+                new InstantAction(storage::openGate),
+                new SleepAction(FIRE_TWO_TIME),
+                new InstantAction(storage::closeGate),
+                new InstantAction(storage::stopTransfer)
+        );
+
+        return new ParallelAction(
+                packet -> {
+                    // Not necessary, periodic already does this: outtake.set(getTargetRPM());
+                    return shootingAction.run(packet);
+                }
+        );
+    }
+
+    private Action actionEjectFifth() {
+        return new SequentialAction(
+                new InstantAction(intake::runBackwards),
+                new SleepAction(EJECT_TIME),
+                new InstantAction(intake::stop),
+                new SleepAction(STOP_TIME_AFTER_EJECT_5TH),
+                new InstantAction(intake::run),
+                new SleepAction(INTAKE_TIME_AFTER_STOP_TIME),
+                new InstantAction(intake::stop)
         );
     }
 
@@ -125,8 +166,10 @@ public class BotActions {
         return new Action() {
             @Override
             public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                // Actions don't interrupt these
+                botVoltage.readVoltage();
                 localizer.update();
-                outtake.set(targetRPM);
+                outtake.set(getTargetRPM());
                 outtake.periodic();
 
                 /* mecanum aim needs turncorrection
@@ -136,14 +179,10 @@ public class BotActions {
                 bearingTurnCorrection = targetData[2];
                 turnCorrection = lastTurnCorrection;
                  */
-                now = System.currentTimeMillis();
 
-                if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
-                    lastAimUpdate = now;
-                    targetData = aimer.calculateLocalizedData();
-                    targetRPM = outtake.getRegressionRPM(targetData[0]);
-                    bearingTurnCorrection = targetData[1];
-                }
+                targetData = aimer.calculateLocalizedData();
+                targetRPM = outtake.getRegressionRPM(targetData[0]);
+                bearingTurnCorrection = targetData[1];
 
                 if (aimlock)
                     turret.rotate(bearingTurnCorrection);
