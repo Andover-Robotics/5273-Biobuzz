@@ -88,7 +88,7 @@ public class BotPeriodics {
         twoMovementMode = useMovement;
         servoOffset = turret.getServoOffset();
 
-        multThing = outtake.MULTIPLIER_FOR_TESTING;
+        multThing = outtake.MULTIPLIER_FOR_BAD_REGRESSION;
     }
 
     protected void handlePeriodics()

@@ -43,13 +43,16 @@ public class Outtake {
     public static double targetRPM = 3300.0; // without seeing any tags
     private double measuredRPM = 0.0;
 
+    public static double IDLE_RPM = 2500;
+    public static double rangeThresholdToRunIdle = 106.7;
+
     private final double TPR = 28.0;   // encoder ticks per rotation
 
     public static double spinupMaxTime = 2750; // ms
     private long inRangeStartTime = -1;
     private long spinupStartTime = -1;
     public static double OUTTAKE_DEFAULT_RPM = 3050.0;
-    public static double MULTIPLIER_FOR_TESTING = 1.0;
+    public static double MULTIPLIER_FOR_BAD_REGRESSION = 1.0;
 
     private static final double[][] LUT_DATA_CLOSE = {
             {61.37, 3080},
@@ -198,10 +201,14 @@ public class Outtake {
     public double getRegressionRPM(double range)
     {
         if (Double.isNaN(range) || range <= 0) {
-            return OUTTAKE_DEFAULT_RPM;
+            return OUTTAKE_DEFAULT_RPM * MULTIPLIER_FOR_BAD_REGRESSION;
         }
 
-        return linearInterpolationRegressionRPM(range) * MULTIPLIER_FOR_TESTING;
+        if (range >= rangeThresholdToRunIdle) {
+            return IDLE_RPM * MULTIPLIER_FOR_BAD_REGRESSION;
+        }
+
+        return linearInterpolationRegressionRPM(range) * MULTIPLIER_FOR_BAD_REGRESSION;
     }
 
     // Within the range and has been in range for spinupInRangeMinTime
