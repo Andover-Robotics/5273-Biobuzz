@@ -67,6 +67,9 @@ public class BotPeriodics {
     protected boolean useCurrentSensingForAimlock = true;
     protected boolean useCoordinateBasedGoalSelector = true;
 
+    protected boolean manuallySelectLeft = false;
+    protected boolean manuallySelectRight = false;
+
     public double multThing;
     private double lastTick = 0;
     private long now; // currenttime
@@ -259,20 +262,29 @@ public class BotPeriodics {
 
     protected void handleGoalSelection() {
         if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
+            manuallySelectRight = false;
+            manuallySelectLeft = true;
             aimer.setLeftTarget();
             goal = Aimer.Goal.LEFT;
         }
         if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
+            manuallySelectRight = true;
+            manuallySelectLeft = false;
             aimer.setRightTarget();
             goal = Aimer.Goal.RIGHT;
         }
 
         if (useCoordinateBasedGoalSelector) {
-            if (localizer.getPose().position.x <= 72) {
+            if (localizer.getPose().position.x <= 72 && !manuallySelectRight) {
+                // Anytime you cross the half your manual selection goes back to automatic
+                manuallySelectLeft = false;
+                manuallySelectRight = false;
                 aimer.setLeftTarget();
                 goal = Aimer.Goal.LEFT;
             }
-            else if (localizer.getPose().position.x > 72) {
+            else if (localizer.getPose().position.x > 72 && !manuallySelectLeft) {
+                manuallySelectLeft = false;
+                manuallySelectRight = false;
                 aimer.setRightTarget();
                 goal = Aimer.Goal.RIGHT;
             }
