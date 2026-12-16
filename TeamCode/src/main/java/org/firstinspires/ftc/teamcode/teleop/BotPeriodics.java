@@ -65,7 +65,7 @@ public class BotPeriodics {
     protected boolean rumbledAlready = false;
     protected boolean currentlyCheckingForFullStorage = false;
     protected boolean useCurrentSensingForAimlock = true;
-    protected boolean useCoordinateBasedGoalSelector = false;
+    protected boolean useCoordinateBasedGoalSelector = true;
 
     public double multThing;
     private double lastTick = 0;
@@ -102,23 +102,6 @@ public class BotPeriodics {
         actionHost.update();
         localizer.update();
 
-        handleMovementAndTurret();
-
-        // Actions interrupt these
-        if (!actionHost.isActionOneRunning()) {
-            handleAimLock();
-            handleOuttake();
-            handleGoalSelection();
-        }
-
-        if (!actionHost.isActionOneRunning() && !actionHost.isActionTwoRunning()) {
-            handleIntakeAndStorage();
-        }
-        else {
-            currentlyCheckingForFullStorage = false;
-            storage.stopCurrentSensing();
-        }
-
         now = System.currentTimeMillis();
 
         /* // Required for mecanumaim, not used for loop times
@@ -139,6 +122,23 @@ public class BotPeriodics {
         bearingTurnCorrection = targetData[1];
 
         //}
+
+        handleMovementAndTurret();
+
+        // Actions interrupt these
+        if (!actionHost.isActionOneRunning()) {
+            handleAimLock();
+            handleOuttake();
+            handleGoalSelection();
+        }
+
+        if (!actionHost.isActionOneRunning() && !actionHost.isActionTwoRunning()) {
+            handleIntakeAndStorage();
+        }
+        else {
+            currentlyCheckingForFullStorage = false;
+            storage.stopCurrentSensing();
+        }
 
         handleTelemetry();
 

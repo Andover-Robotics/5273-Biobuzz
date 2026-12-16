@@ -81,10 +81,12 @@ public class Bot extends BotPeriodics {
             finishedInitialGateClose = true;
         }
 
+        boolean inShootingZone = aimer.withinShootingZone();
+
         handlePeriodics();
-        handleOuttakeActions();
+        handleOuttakeActions(inShootingZone);
         handleIntakeFeedbackAndActions();
-        handleRGBShootIndicator();
+        handleRGBShootIndicator(inShootingZone);
     }
 
     // MAINLINE HANDLERS
@@ -107,8 +109,8 @@ public class Bot extends BotPeriodics {
         }
     }
 
-    private void handleOuttakeActions() {
-        if (!actionHost.isActionOneRunning() && aimlock) {
+    private void handleOuttakeActions(boolean inShootingZone) {
+        if (inShootingZone && !actionHost.isActionOneRunning() && aimlock) {
             if (g2.wasJustPressed(GamepadKeys.Button.A))
                 actionHost.startActionOne(actionFire());
 
@@ -122,8 +124,10 @@ public class Bot extends BotPeriodics {
         }
     }
 
-    private void handleRGBShootIndicator() {
-        if (Math.abs(targetRPM - outtake.getMeasuredRPM()) <= withinRpmRangeRGBIndicator) {
+    private void handleRGBShootIndicator(boolean inShootingZone) {
+        boolean rpmGood = Math.abs(targetRPM - outtake.getMeasuredRPM()) <= withinRpmRangeRGBIndicator;
+
+        if (rpmGood && inShootingZone) {
             rgbShootIndicator.setPosition(colorGood);
         }
         else {
