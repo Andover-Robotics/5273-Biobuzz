@@ -145,6 +145,16 @@ public class Aimer {
     public static double goalOutForRpmFar = 6; // rpm depends on this // normal val: 15
     */
 
+    // Y vals are universal
+    public static double shootingZoneCloseBoundaryLeftX = 10;
+    public static double shootingZoneCloseBoundaryY = botLength/2 + turretOffsetY;
+
+    public static double shootingZoneGoalPointLeftX = targetPoseForAimLeftX;
+    public static double shootingZoneGoalPointY = targetPoseForAimLeftY;
+
+    public static double shootingZoneFarBoundaryLeftX = 10;
+    public static double shootingZoneFarBoundaryY = fieldSize - (botLength/2 + turretOffsetY);
+
     private boolean isFarShooting = false;
 
     public enum Goal {
@@ -242,6 +252,77 @@ public class Aimer {
 
     public void setRightAutoStartPos(Pose2d pose) {
         rightAutoStartPose = new Pose2d(pose.position, pose.heading);
+    }
+
+    /* 
+     * Run this furthest away from localizer.update() because its not as important to get low latency/accuracy
+     * The aiming methods are important to put closest to localizer.getPose()
+     *
+     * This is for shootability positionally, Range wise can be another check for shootability
+     *
+     * Draws a ray from the goal through shootingZoneCornerClose
+     * Draws another ray from the goal through shootingZoneCornerFar
+     * Everything between the two rays to the field boundary is inside the shooting zone
+     */
+    public boolean withinShootingZone() {
+        Pose2d robotPose = localizer.getPose();
+        double headingRadians = robotPose.heading.toDouble();
+
+        double turretX = robotPose.position.x - (turretOffsetY * Math.sin(headingRadians));
+        double turretY = robotPose.position.y + (turretOffsetY * Math.cos(headingRadians));
+
+        if (turretX < 0 || turretX > fieldSize || turretY < 0 || turretY > fieldSize) {
+            return false;
+        }
+
+        // zone boundary points
+        double closeX, closeY;
+        double goalPointX, goalPointY;
+        double farX, farY;
+
+        if (selectedGoal == Goal.LEFT) {
+            closeX = shootingZoneCloseBoundaryLeftX;
+            closeY = shootingZoneCloseBoundaryY;
+
+            goalPointX = shootingZoneGoalPointLeftX;
+            goalPointY = shootingZoneGoalPointY;
+
+            farX = shootingZoneFarBoundaryLeftX;
+            farY = shootingZoneFarBoundaryY;
+        }
+        else {
+            closeX = fieldSize - shootingZoneCloseBoundaryLeftX;
+            closeY = shootingZoneCloseBoundaryY;
+
+            goalPointX = fieldSize - shootingZoneGoalPointLeftX;
+            goalPointY = shootingZoneGoalPointY;
+
+            farX = fieldSize - shootingZoneFarBoundaryLeftX;
+            farY = shootingZoneFarBoundaryY;
+        }
+
+        // Vectors from goal to the two corners
+        double ax = closeX - goalPointX;
+        double ay = closeY - goalPointY;
+
+        double bx = farX - goalPointX;
+        double by = farY - goalPointY;
+
+        // Vector from goal to turret
+        double px = turretX - goalPointX;
+        double py = turretY - goalPointY;
+
+        // Cross products
+        double crossAB = ax * by - ay * bx;
+        double crossAP = ax * py - ay * px;
+        double crossPB = px * by - py * bx;
+
+        // Check if point is between the two rays
+        if (crossAB > 0) {
+            return crossAP >= 0 && crossPB >= 0;
+        } else {
+            return crossAP <= 0 && crossPB <= 0;
+        }
     }
 
     public double[] calculateLocalizedData() {
