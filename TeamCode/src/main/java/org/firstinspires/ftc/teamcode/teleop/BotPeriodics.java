@@ -65,7 +65,7 @@ public class BotPeriodics {
     protected boolean rumbledAlready = false;
     protected boolean currentlyCheckingForFullStorage = false;
     protected boolean useCurrentSensingForAimlock = true;
-    protected boolean useCoordinateBasedGoalSelector = true;
+    public static boolean useCoordinateBasedGoalSelector = true;
 
     protected boolean manuallySelectLeft = false;
     protected boolean manuallySelectRight = false;
@@ -275,14 +275,14 @@ public class BotPeriodics {
         }
 
         if (useCoordinateBasedGoalSelector) {
-            if (localizer.getPose().position.x <= 72 && !manuallySelectRight) {
+            if (localizer.getPose().position.x <= Aimer.fieldSize / 2 && !manuallySelectRight) {
                 // Anytime you cross the half your manual selection goes back to automatic
                 manuallySelectLeft = false;
                 manuallySelectRight = false;
                 aimer.setLeftTarget();
                 goal = Aimer.Goal.LEFT;
             }
-            else if (localizer.getPose().position.x > 72 && !manuallySelectLeft) {
+            else if (localizer.getPose().position.x > Aimer.fieldSize / 2 && !manuallySelectLeft) {
                 manuallySelectLeft = false;
                 manuallySelectRight = false;
                 aimer.setRightTarget();

@@ -461,7 +461,11 @@ public class Aimer {
     /*
      * TODO: Add functionality to compensate for hysteresis if necessary, latency comp may be enough
      * Predicts the robot's pose due to latency and a 5-iteration estimations to find range and bearing
-     * using time-of-flight and robot velocity
+     *
+     * 1. target position - the turret velocity * flight time
+     * 2. Using new target, recalculate distance and flight time
+     * 3. repeat
+     *
      * robotVels are field centric
      * robotVel: in/sec; robotVelAngular : rad/sec;
      */
@@ -524,7 +528,7 @@ public class Aimer {
 
             i++;
 
-            // Shift Both targets opposite to the turret/robot velocity vector over total drift time
+            // Compensate both target positions for turret displacement
             virtualTargetAimX = targetPoseAim.position.x - (turretBaseVelX * finalTimeOfFlight);
             virtualTargetAimY = targetPoseAim.position.y - (turretBaseVelY * finalTimeOfFlight);
 

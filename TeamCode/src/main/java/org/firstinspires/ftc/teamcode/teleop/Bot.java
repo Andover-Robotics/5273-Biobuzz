@@ -110,7 +110,9 @@ public class Bot extends BotPeriodics {
     }
 
     private void handleOuttakeActions(boolean inShootingZone) {
-        if (inShootingZone && !actionHost.isActionOneRunning() && aimlock) {
+        boolean turretNotInDeadzone= !turret.inWrapAroundZone();
+
+        if (inShootingZone && turretNotInDeadzone && !actionHost.isActionOneRunning() && aimlock) {
             if (g2.wasJustPressed(GamepadKeys.Button.A))
                 actionHost.startActionOne(actionFire());
 
@@ -126,8 +128,9 @@ public class Bot extends BotPeriodics {
 
     private void handleRGBShootIndicator(boolean inShootingZone) {
         boolean rpmGood = Math.abs(targetRPM - outtake.getMeasuredRPM()) <= withinRpmRangeRGBIndicator;
+        boolean turretGood = !turret.closeToWrapAroundZone();
 
-        if (rpmGood && inShootingZone) {
+        if (rpmGood && inShootingZone && turretGood) {
             rgbShootIndicator.setPosition(colorGood);
         }
         else {
@@ -138,14 +141,32 @@ public class Bot extends BotPeriodics {
     @Override
     protected void handleGoalSelection() {
         if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
+            manuallySelectRight = false;
+            manuallySelectLeft = true;
             aimer.setLeftTarget();
-            g1.gamepad.setLedColor(0, 0, 1, TeleopConstants.Gamepad.GAMEPAD_LIGHT_COLOR_DURATION);
             goal = Aimer.Goal.LEFT;
         }
         if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
+            manuallySelectRight = true;
+            manuallySelectLeft = false;
             aimer.setRightTarget();
-            g1.gamepad.setLedColor(1, 0, 0, TeleopConstants.Gamepad.GAMEPAD_LIGHT_COLOR_DURATION);
             goal = Aimer.Goal.RIGHT;
+        }
+
+        if (useCoordinateBasedGoalSelector) {
+            if (localizer.getPose().position.x <= Aimer.fieldSize / 2 && !manuallySelectRight) {
+                // Anytime you cross the half your manual selection goes back to automatic
+                manuallySelectLeft = false;
+                manuallySelectRight = false;
+                aimer.setLeftTarget();
+                goal = Aimer.Goal.LEFT;
+            }
+            else if (localizer.getPose().position.x > Aimer.fieldSize / 2 && !manuallySelectLeft) {
+                manuallySelectLeft = false;
+                manuallySelectRight = false;
+                aimer.setRightTarget();
+                goal = Aimer.Goal.RIGHT;
+            }
         }
     }
 
