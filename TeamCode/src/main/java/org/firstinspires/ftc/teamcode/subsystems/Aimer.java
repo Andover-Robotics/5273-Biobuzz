@@ -44,6 +44,26 @@ public class Aimer {
     public static double latencyFlightTime = 0; // should be 0 latency should be handled by LUT ; seconds
     public static double latencyRobotPose = 0; // age of localization data; seconds
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
+    
+    // Acceleration filter, 1 = no filtering, 0 is more filtering
+    public static double accelerationFilter = 0.80;
+
+    // For tuning
+    public static double accelerationCompMultiplier = 1;
+
+    public static double maxLinearAcceleration = 100.0; // in/s^2
+    public static double maxAngularAcceleration = 20.0; // rad/s^2
+
+    private double filteredAccelX = 0.0;
+    private double filteredAccelY = 0.0;
+    private double filteredAngularAccel = 0.0;
+
+    private double lastRobotVelX = 0.0;
+    private double lastRobotVelY = 0.0;
+    private double lastRobotAngularVel = 0.0;
+
+    private long lastVelocityTimestamp = 0;
+    private boolean accelerationInitialized = false;
 
     public static double targetHeight = 60.0; // inches
     public static double targetPoseForAimLeftX = 52.0;
@@ -358,9 +378,10 @@ public class Aimer {
 
 
     /*
-     * TODO: Add functionality to compensate for hysteresis if necessary
+     * TODO: Add functionality to compensate for hysteresis if necessary, latency comp may be enough
      * Predicts the robot's pose due to latency and a 5-iteration estimations to find range and bearing
      * using time-of-flight and robot velocity
+     * robotVels are field centric
      * robotVel: in/sec; robotVelAngular : rad/sec;
      */
     public double[] calculateLocalizedDataVelocityComp(double robotVelX, double robotVelY, double robotVelAngular) {
@@ -418,7 +439,9 @@ public class Aimer {
             finalTimeOfFlight = latencyFlightTime + timeOfFlight;
 
             // Last goal iteration needs to keep time and range accurate
-            if (i++ >= MAX_GOAL_ITERATION) break;
+            if (i >= MAX_GOAL_ITERATION) break;
+
+            i++;
 
             // Shift Both targets opposite to the turret/robot velocity vector over total drift time
             virtualTargetAimX = targetPoseAim.position.x - (turretBaseVelX * finalTimeOfFlight);
@@ -441,6 +464,144 @@ public class Aimer {
         //double turnPower = -calculateTurnPowerFromBearing(bearing);
         return new double[]{range, bearing};
         //return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
+    }
+
+    public double[] calculateLocalizedDataVelocityAndAccelComp(double robotVelX, double robotVelY, double robotVelAngular) {
+        double[] acceleration = {0, 0, 0};
+
+        Pose2d robotPose = localizer.getPose();
+        acceleration = estimateAcceleration( robotVelX, robotVelY, robotVelAngular);
+
+        double robotAccelX = acceleration[0];
+        double robotAccelY = acceleration[1];
+        double robotAngularAccel = acceleration[2];
+
+        // Latency compensation
+        double latency = latencyRobotPose;
+
+        double currentHeading = robotPose.heading.toDouble();
+
+        double predictedX = robotPose.position.x + robotVelX * latency + 0.5 * robotAccelX * latency * latency;
+
+        double predictedY = robotPose.position.y + robotVelY * latency + 0.5 * robotAccelY * latency * latency;
+
+        double predictedHeading = currentHeading + robotVelAngular * latency + 0.5 * robotAngularAccel * latency * latency;
+
+        // Predict velocities at end of localization latency
+        double predictedVelX = robotVelX + robotAccelX * latency;
+        double predictedVelY = robotVelY + robotAccelY * latency;
+
+        double predictedAngularVel = robotVelAngular + robotAngularAccel * latency;
+
+        // Calculate turret pos
+        double turretOffsetXField = -turretOffsetY * Math.sin(predictedHeading);
+
+        double turretOffsetYField = turretOffsetY * Math.cos(predictedHeading);
+
+        double turretX = predictedX + turretOffsetXField;
+        double turretY = predictedY + turretOffsetYField;
+
+        // Turret Vel
+        double tangentialVelX = -predictedAngularVel * turretOffsetYField;
+
+        double tangentialVelY = predictedAngularVel * turretOffsetXField;
+
+        double turretVelX = predictedVelX + tangentialVelX;
+        double turretVelY = predictedVelY + tangentialVelY;
+
+        // Turret accel
+
+        // Tangential acceleration
+        double tangentialAccelX = -robotAngularAccel * turretOffsetYField;
+
+        double tangentialAccelY = robotAngularAccel * turretOffsetXField;
+
+        // Centripetal acceleration
+        double centripetalAccelX = -predictedAngularVel * predictedAngularVel * turretOffsetXField;
+
+        double centripetalAccelY = -predictedAngularVel * predictedAngularVel * turretOffsetYField;
+
+        double turretAccelX = robotAccelX + tangentialAccelX + centripetalAccelX;
+
+        double turretAccelY = robotAccelY + tangentialAccelY + centripetalAccelY;
+
+        double virtualTargetAimX = targetPoseAim.position.x;
+        double virtualTargetAimY = targetPoseAim.position.y;
+
+        double virtualTargetRpmX = targetPoseForRpm.position.x;
+        double virtualTargetRpmY = targetPoseForRpm.position.y;
+
+        int i = 0;
+
+        double range = 0.0;
+        double finalTimeOfFlight = 0.0;
+
+        while (true) {
+
+            // Calculate current virtual RPM range
+            double dxRpm = virtualTargetRpmX - turretX;
+            double dyRpm = virtualTargetRpmY - turretY;
+
+            double horizontalDistanceForRpm =
+                    Math.hypot(dxRpm, dyRpm);
+
+            double dz = targetHeight - turretHeight;
+
+            range = Math.hypot(horizontalDistanceForRpm, dz);
+
+            // Calculate projectile flight time
+            double timeOfFlight = 0.0;
+
+            if (USE_FLIGHT_TIME_LUT) {
+                double targetRpm = outtake.getRegressionRPM(range);
+
+                timeOfFlight =
+                        outtake.linearInterpolationFlightTime(targetRpm);
+            }
+
+            if (timeOfFlight <= 0.0) {
+                break;
+            }
+
+            finalTimeOfFlight = latencyFlightTime + timeOfFlight;
+
+            // Stop after maximum iterations
+            if (i >= MAX_GOAL_ITERATION) {
+                break;
+            }
+
+            i++;
+
+            // Velocity and Acceleration Compensation
+            double t = finalTimeOfFlight;
+            double tSquared = t * t;
+
+            // Total turret displacement during projectile flight
+            double displacementX = turretVelX * t + 0.5 * turretAccelX * tSquared * accelerationCompMultiplier;
+
+            double displacementY = turretVelY * t + 0.5 * turretAccelY * tSquared * accelerationCompMultiplier;
+
+            // Shift both virtual targets opposite to turret movement
+            virtualTargetAimX = targetPoseAim.position.x - displacementX;
+
+            virtualTargetAimY = targetPoseAim.position.y - displacementY;
+
+            virtualTargetRpmX = targetPoseForRpm.position.x - displacementX;
+
+            virtualTargetRpmY = targetPoseForRpm.position.y - displacementY;
+        }
+
+        //Bearing calcs
+        double dxAim = virtualTargetAimX - turretX;
+        double dyAim = virtualTargetAimY - turretY;
+
+        double desiredHeading = Math.atan2(dyAim, dxAim);
+
+        double bearing = Math.toDegrees(desiredHeading - predictedHeading);
+
+        bearing = -angleWrapDegrees(bearing);
+
+        return new double[]{range, bearing};
     }
 
     public double[] calculateAllLocalizedData() {
@@ -476,6 +637,93 @@ public class Aimer {
         return new double[]{turnPower, range, bearing, Math.toDegrees(desiredHeading)};
     }
 
+    private double[] estimateAcceleration(double robotVelX, double robotVelY, double robotVelAngular) {
+        long currentTime = System.currentTimeMillis();
+
+        if (lastVelocityTimestamp == 0) {
+            lastVelocityTimestamp = currentTime;
+
+            lastRobotVelX = robotVelX;
+            lastRobotVelY = robotVelY;
+            lastRobotAngularVel = robotVelAngular;
+
+            return new double[]{0, 0, 0};
+        }
+
+        double dt = (currentTime - lastVelocityTimestamp) / 1000.0;
+
+        lastVelocityTimestamp = currentTime;
+
+        if (dt > 0.1) {
+            resetAccelerationEstimator();
+            return new double[]{0, 0, 0};
+        }
+
+        if (dt < 0.005) {
+            lastRobotVelX = robotVelX;
+            lastRobotVelY = robotVelY;
+            lastRobotAngularVel = robotVelAngular;
+
+            return new double[]{filteredAccelX, filteredAccelY, filteredAngularAccel};
+        }
+
+        double rawAccelX = (robotVelX - lastRobotVelX) / dt;
+        double rawAccelY = (robotVelY - lastRobotVelY) / dt;
+
+        double rawAngularAccel = (robotVelAngular - lastRobotAngularVel) / dt;
+
+        lastRobotVelX = robotVelX;
+        lastRobotVelY = robotVelY;
+        lastRobotAngularVel = robotVelAngular;
+
+        // Filter acceleration
+        if (!accelerationInitialized) {
+            filteredAccelX = rawAccelX;
+            filteredAccelY = rawAccelY;
+            filteredAngularAccel = rawAngularAccel;
+
+            accelerationInitialized = true;
+        } else {
+            filteredAccelX = (1 - accelerationFilter) * filteredAccelX + accelerationFilter * rawAccelX;
+            filteredAccelY = (1 - accelerationFilter) * filteredAccelY + accelerationFilter * rawAccelY;
+
+            filteredAngularAccel = (1 - accelerationFilter) * filteredAngularAccel + accelerationFilter * rawAngularAccel;
+        }
+
+        // Limit linear acceleration magnitude
+        double accelerationMagnitude = Math.hypot(filteredAccelX, filteredAccelY);
+
+        if (accelerationMagnitude > maxLinearAcceleration) {
+            double scale = maxLinearAcceleration / accelerationMagnitude;
+
+            filteredAccelX *= scale;
+            filteredAccelY *= scale;
+        }
+
+        // Limit angular acceleration
+        filteredAngularAccel = Math.max( -maxAngularAcceleration, Math.min(maxAngularAcceleration, filteredAngularAccel));
+
+        return new double[]{
+                filteredAccelX,
+                filteredAccelY,
+                filteredAngularAccel
+        };
+    }
+
+    // Static variables could linger, so may be beneficial to call when initializing a new opmode 
+    public void resetAccelerationEstimator() {
+        lastVelocityTimestamp = 0;
+
+        lastRobotVelX = 0;
+        lastRobotVelY = 0;
+        lastRobotAngularVel = 0;
+
+        filteredAccelX = 0;
+        filteredAccelY = 0;
+        filteredAngularAccel = 0;
+
+        accelerationInitialized = false;
+    }
 
     // For ftc dash updates
     public void refreshPoses() {
