@@ -10,20 +10,28 @@ import com.acmerobotics.roadrunner.SleepAction;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 
+
 @Config
 public class Bot extends BotPeriodics {
     // haptics & lights
+
+    Servo rgbShootIndicator; // Tells you if you can shoot it
+    public static double colorBad = 0.29;
+    public static double colorGood = 0.5825;
+
     private boolean finishedInitialGateClose = false;
-    public static boolean useInitialBackwrdsTransfer = false;
+    public static boolean useInitialBackwardsTransfer = false;
     private long teleOpStartTime;
     public static long timeToReverseTransferAfterStartBeforeCloseGate = 400; // ms
 
-    public static double withinRpmRange = 350; // tune
+    public static double withinRpmRangeToFire = 350; // tune
+    public static double withinRpmRangeRGBIndicator = 150; // tune
     public static double minMsWithinRangeToFire = 75;
     public static double FIRE_TIME = 1.25; // sec
     public static double FIRE_TWO_TIME = 0.80; // sec
@@ -36,7 +44,7 @@ public class Bot extends BotPeriodics {
 
     public Bot(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean twoMovement, boolean isFarShooting) {
         super(hardwareMap, tele, localizer, gamepad1, gamepad2, twoMovement, isFarShooting);
-        hardwareMap.voltageSensor.iterator().next().getVoltage(); // ensure voltage sensor is initialized before teleop starts
+        rgbShootIndicator = hardwareMap.get(Servo.class, "rgb-shoot-indicator");
     }
 
     public void teleopInit() {
@@ -45,7 +53,7 @@ public class Bot extends BotPeriodics {
 
     public void teleopStart(){
         teleOpStartTime = System.currentTimeMillis();
-        if (useInitialBackwrdsTransfer)
+        if (useInitialBackwardsTransfer)
             initialBackwardsTransfer = true;
         else
             initialBackwardsTransfer = false;
@@ -76,6 +84,7 @@ public class Bot extends BotPeriodics {
         handlePeriodics();
         handleOuttakeActions();
         handleIntakeFeedbackAndActions();
+        handleRGBShootIndicator();
     }
 
     // MAINLINE HANDLERS
@@ -113,6 +122,15 @@ public class Bot extends BotPeriodics {
         }
     }
 
+    private void handleRGBShootIndicator() {
+        if (Math.abs(targetRPM - outtake.getMeasuredRPM()) <= withinRpmRangeRGBIndicator) {
+            rgbShootIndicator.setPosition(colorGood);
+        }
+        else {
+            rgbShootIndicator.setPosition(colorBad);
+        }
+    }
+
     @Override
     protected void handleGoalSelection() {
         if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
@@ -131,7 +149,7 @@ public class Bot extends BotPeriodics {
         Action shootingAction = new SequentialAction(
                 packet -> {
                     outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
-                    return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
+                    return !outtake.inRange(withinRpmRangeToFire, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> intake.run(true)),
                 new InstantAction(() -> storage.runTransfer(true)),
@@ -155,7 +173,7 @@ public class Bot extends BotPeriodics {
         Action shootingAction = new SequentialAction(
                 packet -> {
                     outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
-                    return !outtake.inRange(withinRpmRange, minMsWithinRangeToFire);
+                    return !outtake.inRange(withinRpmRangeToFire, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> storage.runTransfer(true)),
                 new InstantAction(storage::openGate),
