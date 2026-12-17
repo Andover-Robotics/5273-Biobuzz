@@ -199,11 +199,6 @@ public class BotPeriodicsRegression {
         if (useConstantOuttake) {
             outtake.set(getTargetRPM());
         }
-
-        if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
-            useConstantOuttake = !useConstantOuttake;
-        }
-
         /*else if (g2.getButton(GamepadKeys.Button.B))
             outtake.set(outtakeEjectRpm);*/
         else {
@@ -212,6 +207,10 @@ public class BotPeriodicsRegression {
             else {
                 outtake.stop();
             }
+        }
+
+        if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            useConstantOuttake = !useConstantOuttake;
         }
     }
 
@@ -234,6 +233,7 @@ public class BotPeriodicsRegression {
     protected void handleTelemetry()
     {
 
+        telemetry.addData("Bot voltage: ", botVoltage.getVoltage());
         telemetry.addData("Field Centric", fieldCentric);
         telemetry.addData("Outtake Actual RPM", outtake.getMeasuredRPM());
         telemetry.addData("Target RMP", outtake.getTargetRPM());
@@ -267,11 +267,11 @@ public class BotPeriodicsRegression {
         }
 
         if (useCoordinateBasedGoalSelector) {
-            if (localizer.getPose().position.x <= 72) {
+            if (localizer.getPose().position.x <= Aimer.fieldSize / 2) {
                 aimer.setLeftTarget();
                 goal = Aimer.Goal.LEFT;
             }
-            else if (localizer.getPose().position.x > 72) {
+            else if (localizer.getPose().position.x > Aimer.fieldSize / 2) {
                 aimer.setRightTarget();
                 goal = Aimer.Goal.RIGHT;
             }

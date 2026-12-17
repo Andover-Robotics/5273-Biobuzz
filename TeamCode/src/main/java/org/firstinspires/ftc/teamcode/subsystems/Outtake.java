@@ -28,14 +28,14 @@ public class Outtake {
     private final PIDController controller;
     private final BotVoltage botVoltage;
 
-    public static double nominalVoltage = 13.3; // Voltage at which f was tuned
+    public static double nominalVoltage = 13.0; // Voltage at which f was tuned
     private double currentVoltage = nominalVoltage;
 
     // Dashboard-tunable gains
-    public static double p = 0.0003;
+    public static double p = 0.0032;
     public static double i = 0.0;
     public static double d = 0.0;
-    public static double f = 0.0002;   // 1 / maxrpm and then tuned
+    public static double f = 0.00020365;   // 1 / maxrpm and then tuned
 
     // Mode + state
     public Mode mode;

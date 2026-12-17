@@ -66,8 +66,8 @@ public class Aimer {
     private boolean accelerationInitialized = false;
 
     public static double targetHeight = 60.0; // inches
-    public static double targetPoseForAimLeftX = 52.0;
-    public static double targetPoseForAimLeftY = 60.67;
+    public static double targetPoseForAimLeftX = 53.0;
+    public static double targetPoseForAimLeftY = 59;
 
     public static double targetPoseForRpmLeftX = targetPoseForAimLeftX;
     public static double targetPoseForRpmLeftY = targetPoseForAimLeftY;
@@ -80,6 +80,7 @@ public class Aimer {
 
 
     // Whole tile edge to edge (including puzzle piece things - 24.312)
+    // tile from the half cut field edge to puzzle piece thing - 23.175
     public static double localizationPoseTwoUpOneLateralLeftX = 23.175 + botWidth / 2; // 23.175 from left edge of field to one tile to the right (the inner tooth part, not to the outer)
     public static double localizationPoseTwoUpOneLateralRightX = fieldSize - localizationPoseTwoUpOneLateralLeftX;
     public static double localizationPoseTwoUpOneLateralY = 46.678 + botLength / 2 + centerOfRotationOffsetY; // 46.678 from bottom edge to two tiles up (covering the third tile's puzzle piece things)

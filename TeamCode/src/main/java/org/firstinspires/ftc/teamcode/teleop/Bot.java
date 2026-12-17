@@ -40,7 +40,7 @@ public class Bot extends BotPeriodics {
     public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
     public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
 
-    public static Pose2d startPose = new Pose2d(72, 0, 0);
+    public static Pose2d startPose = new Pose2d(Aimer.fieldSize, 0, 0);
 
     public Bot(HardwareMap hardwareMap, Telemetry tele, Localizer localizer, Gamepad gamepad1, Gamepad gamepad2, boolean twoMovement, boolean isFarShooting) {
         super(hardwareMap, tele, localizer, gamepad1, gamepad2, twoMovement, isFarShooting);
@@ -173,7 +173,7 @@ public class Bot extends BotPeriodics {
     private Action actionFire() {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // obselete as outtake.set(getTargetRPM()) is run every tick (constant outtake spin), but it doesn't really matter
+                    outtake.set(getTargetRPM());
                     return !outtake.inRange(withinRpmRangeToFire, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> intake.run(true)),
@@ -188,7 +188,7 @@ public class Bot extends BotPeriodics {
 
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // obselete as outtake.set(getTargetRPM()) is run every tick (constant outtake spin), but it doesn't really matter
+                    outtake.set(getTargetRPM());
                     return shootingAction.run(packet);
                 }
         );
@@ -197,7 +197,7 @@ public class Bot extends BotPeriodics {
     private Action actionFireTwo() {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // obselete
+                    outtake.set(getTargetRPM());
                     return !outtake.inRange(withinRpmRangeToFire, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> storage.runTransfer(true)),
@@ -210,7 +210,7 @@ public class Bot extends BotPeriodics {
 
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // obselete
+                    outtake.set(getTargetRPM());
                     return shootingAction.run(packet);
                 }
         );

@@ -7,11 +7,12 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
+import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 
 @TeleOp(name = "MainTeleOp For Regression", group = "testing")
 public class MainTeleopForRegression extends LinearOpMode {
 
-    public static Pose2d startPose = new Pose2d(72, 0, Math.toRadians(90));
+    public static Pose2d startPose = new Pose2d(Aimer.fieldSize, 0, Math.toRadians(90));
 
     @Override
     public void runOpMode() throws InterruptedException {
