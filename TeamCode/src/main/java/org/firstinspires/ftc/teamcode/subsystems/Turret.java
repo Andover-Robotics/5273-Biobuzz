@@ -10,11 +10,11 @@ public class Turret {
     private final SimpleServo servo2;
     private double angle = -67.0;
     public static double actualRangeOfMotion = 320.0; // adjust until accurate when turning in place
-    public static double servoOffset = 53.5;
+    public static double servoOffset = 57.0;
     public static double gearRatio = 1.0; 
 
-    public static double wrapAroundBufferForIndicator = 0.1;
-    public static double wrapAroundBuffer = 0.05; // above 0 and under 1 where turret is stationary due to servo range of motion
+    public static double wrapAroundBufferForIndicator = 0.05067;
+    public static double wrapAroundBuffer = 0.01; // above 0 and under 1 where turret is stationary due to servo range of motion
 
     public Turret(HardwareMap hardwareMap) {
         servo1 = new SimpleServo(hardwareMap, "turretServo1", 0, 360);
@@ -32,13 +32,13 @@ public class Turret {
     public boolean inWrapAroundZone() {
         double servoPos = servo1.getPosition();
 
-        return servoPos <= wrapAroundBufferForIndicator || servoPos >= 1.0 - wrapAroundBufferForIndicator;
+        return servoPos <= wrapAroundBuffer || servoPos >= 1.0 - wrapAroundBuffer;
     }
 
     public boolean closeToWrapAroundZone() {
         double servoPos = servo1.getPosition();
 
-        return servoPos <= wrapAroundBuffer || servoPos >= 1.0 - wrapAroundBuffer;
+        return servoPos <= wrapAroundBufferForIndicator || servoPos >= 1.0 - wrapAroundBufferForIndicator;
     }
 
     public void rotate(double targetAngle) {
@@ -99,6 +99,11 @@ public class Turret {
         double servoPos = (angle / gearRatio) / actualRangeOfMotion;
         servo1.setPosition(servoPos);
         servo2.setPosition(servoPos);
+    }
+
+    // Testing
+    public double getPosition() {
+        return servo1.getPosition();
     }
 
     public double getServoOffset() {

@@ -242,7 +242,9 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
 
 
+        telemetry.addData("Turret position ", turret.getPosition());
         telemetry.addData("In wrap around zone is: ", turret.inWrapAroundZone());
+        telemetry.addData("Close to wrap around zone is: ", turret.closeToWrapAroundZone());
         telemetry.addData("Target RPM", shooterRPM);
         telemetry.addData("Measured RPM", outtake.getMeasuredRPM());
         telemetry.addData("April Lock", continuousAprilTagLock);

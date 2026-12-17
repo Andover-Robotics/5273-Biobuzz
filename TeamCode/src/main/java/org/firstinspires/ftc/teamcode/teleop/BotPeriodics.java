@@ -66,6 +66,7 @@ public class BotPeriodics {
     protected boolean currentlyCheckingForFullStorage = false;
     protected boolean useCurrentSensingForAimlock = true;
     public static boolean useCoordinateBasedGoalSelector = true;
+    public static boolean useConstantOuttake = true;
 
     protected boolean manuallySelectLeft = false;
     protected boolean manuallySelectRight = false;
@@ -209,11 +210,18 @@ public class BotPeriodics {
     private void handleOuttake() {
         double rightTrigger = g2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE)
+        if (useConstantOuttake) {
             outtake.set(getTargetRPM());
+        }
         /*else if (g2.getButton(GamepadKeys.Button.B))
             outtake.set(outtakeEjectRpm);*/
-        else outtake.stop();
+        else {
+            if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE)
+                outtake.set(getTargetRPM());
+            else {
+                outtake.stop();
+            }
+        }
     }
 
     private void handleManualTurret() {

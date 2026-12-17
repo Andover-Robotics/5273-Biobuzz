@@ -173,7 +173,7 @@ public class Bot extends BotPeriodics {
     private Action actionFire() {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
+                    outtake.set(getTargetRPM()); // obselete as outtake.set(getTargetRPM()) is run every tick (constant outtake spin), but it doesn't really matter
                     return !outtake.inRange(withinRpmRangeToFire, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> intake.run(true)),
@@ -188,7 +188,7 @@ public class Bot extends BotPeriodics {
 
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
+                    outtake.set(getTargetRPM()); // obselete as outtake.set(getTargetRPM()) is run every tick (constant outtake spin), but it doesn't really matter
                     return shootingAction.run(packet);
                 }
         );
@@ -197,7 +197,7 @@ public class Bot extends BotPeriodics {
     private Action actionFireTwo() {
         Action shootingAction = new SequentialAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
+                    outtake.set(getTargetRPM()); // obselete
                     return !outtake.inRange(withinRpmRangeToFire, minMsWithinRangeToFire);
                 },
                 new InstantAction(() -> storage.runTransfer(true)),
@@ -210,7 +210,7 @@ public class Bot extends BotPeriodics {
 
         return new ParallelAction(
                 packet -> {
-                    outtake.set(getTargetRPM()); // Will become obselete once outtake.set(getTargetRPM()) is run every tick (constant outtake spin)
+                    outtake.set(getTargetRPM()); // obselete
                     return shootingAction.run(packet);
                 }
         );

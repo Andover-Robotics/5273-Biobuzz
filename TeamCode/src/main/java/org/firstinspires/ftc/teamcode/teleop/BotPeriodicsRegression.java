@@ -59,6 +59,8 @@ public class BotPeriodicsRegression {
     protected static final long AIM_UPDATE_INTERVAL_MS = 0;
     protected boolean initialBackwardsTransfer = false;
 
+    public static boolean useConstantOuttake = true;
+
     protected boolean twoMovementMode;
     protected boolean isFarShooting = false;
 
@@ -178,11 +180,13 @@ public class BotPeriodicsRegression {
             storage.stopCurrentSensing();
         }
 
+        /*
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {
             intake.setFlowerIntakeDown();
         } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
             intake.setFlowerIntakeUp();
         }
+         */
 
         if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y) || ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             setRumbledAlready(false);
@@ -192,11 +196,23 @@ public class BotPeriodicsRegression {
     private void handleOuttake() {
         double rightTrigger = g2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE)
+        if (useConstantOuttake) {
             outtake.set(getTargetRPM());
+        }
+
+        if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            useConstantOuttake = !useConstantOuttake;
+        }
+
         /*else if (g2.getButton(GamepadKeys.Button.B))
             outtake.set(outtakeEjectRpm);*/
-        else outtake.stop();
+        else {
+            if (rightTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE)
+                outtake.set(getTargetRPM());
+            else {
+                outtake.stop();
+            }
+        }
     }
 
     private void handleManualTurret() {
