@@ -14,14 +14,14 @@ public class Intake {
     private final BotVoltage botVoltage;
 
     // Should be lowest voltage that you would get in a match (scale higher voltages down to match RPMs when low voltage at INTAKE_POWER_OUTTAKING)
-    public static double lowestGameVoltage = 12.3;
+    public static double lowestGameVoltage = 11.9;
     private double currentVoltage = 13.3;
 
     public static double SLOW_MULTIPLIER = 0.20;
     public static double SLOW_MULTIPLIER_AUTO = 0.35;
 
     public static double INTAKE_POWER_INTAKING = 0.85;
-    public static double INTAKE_POWER_OUTTAKING = 1.0;
+    public static double INTAKE_POWER_OUTTAKING = 0.7;
 
     public static double INTAKING_POWER_AUTO = 1;
 

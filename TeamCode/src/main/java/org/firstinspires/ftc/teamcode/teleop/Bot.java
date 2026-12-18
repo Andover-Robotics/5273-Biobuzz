@@ -24,6 +24,7 @@ public class Bot extends BotPeriodics {
     Servo rgbShootIndicator; // Tells you if you can shoot it
     public static double colorBad = 0.29;
     public static double colorGood = 0.5825;
+    public static double colorInRiskOfWrapAround = .7;
 
     private boolean finishedInitialGateClose = false;
     public static boolean useInitialBackwardsTransfer = false;
@@ -39,6 +40,8 @@ public class Bot extends BotPeriodics {
     public static double EJECT_TIME = 0.03; // sec
     public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
     public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
+
+    public static double SHOOT_TRIGGER_TRAVEL_DIST = 0.2;
 
     public static Pose2d startPose = new Pose2d(Aimer.fieldSize, 0, 0);
 
@@ -113,7 +116,7 @@ public class Bot extends BotPeriodics {
         boolean turretNotInDeadzone= !turret.inWrapAroundZone();
 
         if (inShootingZone && turretNotInDeadzone && !actionHost.isActionOneRunning() && aimlock) {
-            if (g2.wasJustPressed(GamepadKeys.Button.A))
+            if (g2.wasJustPressed(GamepadKeys.Button.A) || g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > SHOOT_TRIGGER_TRAVEL_DIST)
                 actionHost.startActionOne(actionFire());
 
             else if (g2.wasJustPressed(GamepadKeys.Button.B))
@@ -130,8 +133,11 @@ public class Bot extends BotPeriodics {
         boolean rpmGood = Math.abs(targetRPM - outtake.getMeasuredRPM()) <= withinRpmRangeRGBIndicator;
         boolean turretGood = !turret.closeToWrapAroundZone();
 
-        if (rpmGood && inShootingZone && turretGood) {
-            rgbShootIndicator.setPosition(colorGood);
+        if (inShootingZone && rpmGood) {
+            if (turretGood)
+                rgbShootIndicator.setPosition(colorGood);
+            else
+                rgbShootIndicator.setPosition(colorInRiskOfWrapAround);
         }
         else {
             rgbShootIndicator.setPosition(colorBad);

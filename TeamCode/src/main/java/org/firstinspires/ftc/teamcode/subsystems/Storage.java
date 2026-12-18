@@ -19,13 +19,13 @@ public class Storage {
     private final BotVoltage botVoltage;
 
     // Should be lowest voltage that you would get in a match (scale higher voltages down to match RPMs when low voltage at TRANSFER_POWER_OUTTAKING)
-    public static double lowestGameVoltage = 12.3;
+    public static double lowestGameVoltage = 11.9;
     private double currentVoltage = 13.3;
 
     public static double gateClosedPos = 0.42;
     public static double gateOpenPos = 0.27;
     public static double TRANSFER_POWER_INTAKING = 0.85;
-    public static double TRANSFER_POWER_OUTTAKING = 0.85;
+    public static double TRANSFER_POWER_OUTTAKING = 0.9;
     public static double fullDurationThreshold = 300; // ms
     public static double fiveDurationThreshold = 200; // ms
     public static double fullCurrentThresholdAmps = 11.0;

@@ -28,14 +28,17 @@ public class Outtake {
     private final PIDController controller;
     private final BotVoltage botVoltage;
 
-    public static double nominalVoltage = 13.0; // Voltage at which f was tuned
+    // True when tuning
+    public static boolean disableVoltageComp = false;
+
+    public static double nominalVoltage = 12.33; // Voltage at which f was tuned
     private double currentVoltage = nominalVoltage;
 
     // Dashboard-tunable gains
-    public static double p = 0.0032;
-    public static double i = 0.0;
+    public static double p = 0.00038;
+    public static double i = 0.0013;
     public static double d = 0.0;
-    public static double f = 0.00020365;   // 1 / maxrpm and then tuned
+    public static double f = 0.000206;   // 1 / maxrpm and then tuned
 
     // Mode + state
     public Mode mode;
@@ -55,13 +58,14 @@ public class Outtake {
     public static double MULTIPLIER_FOR_BAD_REGRESSION = 1.0;
 
     private static final double[][] LUT_DATA_CLOSE = {
-            {61.37, 3080},
-            {64.76, 3080},
-            {69.19, 3130},
-            {73.22, 3160},
-            {77.22, 3230},
-            {81.23, 3300},
-            {84.92, 3400}
+            // Comments are the actual rpm, the vals are kinda scuffed scuffed pidf
+            {58.1, 2920}, // 2830
+            {60.25, 2950}, // 2870
+            {62.05, 3010}, // 2930
+            {64.01, 3090}, // 3030
+            {66.30, 3180}, // 3130
+            {68.01, 3250}, // 3200
+            {70.4, 3300}, // 3300
     };
 
     private static final double[][] LUT_DATA_FAR = {
@@ -157,7 +161,13 @@ public class Outtake {
         controller.setPID(p, i, d);
 
         // Scale feedforward for battery voltage so high f holds RPM without high p
-        double voltageScale = clamp(nominalVoltage / currentVoltage, 0.75, 1.35);
+        double voltageScale;
+        if (!disableVoltageComp) {
+            voltageScale = clamp(nominalVoltage / currentVoltage, 0.75, 1.35);
+        }
+        else {
+            voltageScale = 1;
+        }
 
         double ff = (targetRPM * f) * voltageScale;
 

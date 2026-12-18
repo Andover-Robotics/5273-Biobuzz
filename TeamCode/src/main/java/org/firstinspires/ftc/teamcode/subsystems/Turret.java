@@ -10,7 +10,7 @@ public class Turret {
     private final SimpleServo servo2;
     private double angle = -67.0;
     public static double actualRangeOfMotion = 325.0; // adjust until accurate when turning in place
-    public static double servoOffset = 55.5;
+    public static double servoOffset = 72;
     public static double gearRatio = 1.0; 
 
     public static double wrapAroundBufferForIndicator = 0.05067;

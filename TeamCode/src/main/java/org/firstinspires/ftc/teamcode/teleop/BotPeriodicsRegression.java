@@ -145,7 +145,7 @@ public class BotPeriodicsRegression {
     private void handleIntakeAndStorage() {
         double g1IntakeTrigger = g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
         double g2IntakeTrigger = g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
-        double ejectTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
+        //double ejectTrigger = g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
 
         if (initialBackwardsTransfer) {
             storage.runTransferBackwards();
@@ -163,12 +163,12 @@ public class BotPeriodicsRegression {
             intake.runBackwards();
             currentlyCheckingForFullStorage = false;
             storage.stopCurrentSensing();
-        } else if (ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+        } /*else if (ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
             intake.runBackwards(); // only run intake backwards to eject only 5th ball
             storage.stopTransfer();
             currentlyCheckingForFullStorage = false;
             storage.stopCurrentSensing();
-        } else if (continuousIntake) {
+        } */else if (continuousIntake) {
             intake.runSlow();
             storage.stopTransfer();
             currentlyCheckingForFullStorage = false;
@@ -188,7 +188,7 @@ public class BotPeriodicsRegression {
         }
          */
 
-        if (g1.getButton(GamepadKeys.Button.Y) || g2.getButton(GamepadKeys.Button.Y) || ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE) {
+        if (g1.getButton(GamepadKeys.Button.Y)/*|| ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE*/) {
             setRumbledAlready(false);
         }
     }

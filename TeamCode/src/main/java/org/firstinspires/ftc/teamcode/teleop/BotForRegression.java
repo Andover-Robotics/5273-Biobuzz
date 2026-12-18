@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import static org.firstinspires.ftc.teamcode.teleop.Bot.SHOOT_TRIGGER_TRAVEL_DIST;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
@@ -103,7 +105,7 @@ public class BotForRegression extends BotPeriodicsRegression{
 
     private void handleOuttakeActions() {
         if (!actionHost.isActionOneRunning() && aimlock) {
-            if (g2.wasJustPressed(GamepadKeys.Button.A))
+            if (g2.wasJustPressed(GamepadKeys.Button.A) || g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > SHOOT_TRIGGER_TRAVEL_DIST)
                 actionHost.startActionOne(actionFire());
 
             else if (g2.wasJustPressed(GamepadKeys.Button.B))
