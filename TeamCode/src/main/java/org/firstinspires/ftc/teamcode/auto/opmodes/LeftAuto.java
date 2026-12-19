@@ -27,8 +27,8 @@ public class LeftAuto extends LinearOpMode {
     private boolean isFarShooting = false;
 
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
-    public static double startX = Aimer.fieldSize - RightAuto.startX;
-    public static double startY = RightAuto.startY;
+    public static double startX = Aimer.fieldSize - RightAutoTwoTip.startX;
+    public static double startY = RightAutoTwoTip.startY;
     public static double startAngle = Math.toRadians(-90);
     
 
@@ -39,16 +39,16 @@ public class LeftAuto extends LinearOpMode {
     public static double shootPosTwoX = 16.7;
     public static double shootPosTwoY = 48.0; // add the distance from shooter center(localizing from here) to back of bot
 
-    public static double cornerIntakeStartX = Aimer.fieldSize - RightAuto.cornerIntakeStartX;
-    public static double cornerIntakeStartY = RightAuto.cornerIntakeStartY;
-    public static double cornerIntakeStartAngle = RightAuto.cornerIntakeStartAngle;
+    public static double cornerIntakeStartX = Aimer.fieldSize - RightAutoTwoTip.cornerIntakeStartX;
+    public static double cornerIntakeStartY = RightAutoTwoTip.cornerIntakeStartY;
+    public static double cornerIntakeStartAngle = RightAutoTwoTip.cornerIntakeStartAngle;
 
-    public static double cornerIntakeEndX = Aimer.fieldSize - RightAuto.cornerIntakeEndX;
-    public static double cornerIntakeEndY = RightAuto.cornerIntakeEndY;
-    public static double cornerIntakeEndAngle = RightAuto.cornerIntakeEndAngle;
+    public static double cornerIntakeEndX = Aimer.fieldSize - RightAutoTwoTip.cornerIntakeEndX;
+    public static double cornerIntakeEndY = RightAutoTwoTip.cornerIntakeEndY;
+    public static double cornerIntakeEndAngle = RightAutoTwoTip.cornerIntakeEndAngle;
 
-    public static double leavePosX = Aimer.fieldSize - RightAuto.leavePosX;
-    public static double leavePosY = RightAuto.leavePosY;
+    public static double leavePosX = Aimer.fieldSize - RightAutoTwoTip.leavePosX;
+    public static double leavePosY = RightAutoTwoTip.leavePosY;
 
 
     public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
@@ -82,16 +82,16 @@ public class LeftAuto extends LinearOpMode {
         */
         startPose = Aimer.leftAutoStartPose;
 
-        cornerIntakeStartX = Aimer.fieldSize - RightAuto.cornerIntakeStartX;
-        cornerIntakeStartY = RightAuto.cornerIntakeStartY;
-        cornerIntakeStartAngle = RightAuto.cornerIntakeStartAngle;
+        cornerIntakeStartX = Aimer.fieldSize - RightAutoTwoTip.cornerIntakeStartX;
+        cornerIntakeStartY = RightAutoTwoTip.cornerIntakeStartY;
+        cornerIntakeStartAngle = RightAutoTwoTip.cornerIntakeStartAngle;
 
-        cornerIntakeEndX = Aimer.fieldSize - RightAuto.cornerIntakeEndX;
-        cornerIntakeEndY = RightAuto.cornerIntakeEndY;
-        cornerIntakeEndAngle = RightAuto.cornerIntakeEndAngle;
+        cornerIntakeEndX = Aimer.fieldSize - RightAutoTwoTip.cornerIntakeEndX;
+        cornerIntakeEndY = RightAutoTwoTip.cornerIntakeEndY;
+        cornerIntakeEndAngle = RightAutoTwoTip.cornerIntakeEndAngle;
 
-        leavePosX = Aimer.fieldSize - RightAuto.leavePosX;
-        leavePosY = RightAuto.leavePosY;
+        leavePosX = Aimer.fieldSize - RightAutoTwoTip.leavePosX;
+        leavePosY = RightAutoTwoTip.leavePosY;
 
         shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(180));
         shootPosTwo = new Pose2d(shootPosTwoX, shootPosTwoY, Math.toRadians(0));

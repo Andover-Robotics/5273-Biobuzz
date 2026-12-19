@@ -93,6 +93,14 @@ public class BotActions {
         );
     }
 
+    public Action flowerIntakeDown() {
+        return new InstantAction(intake::setFlowerIntakeDown);
+    }
+
+    public Action flowerIntakeUp() {
+        return new InstantAction(intake::setFlowerIntakeUp);
+    }
+
     public Action startOuttake(Vector2d pos, double headingRadians) {
         return new InstantAction(() -> outtake.set(targetRPM/** quickspinRpmScale*/));
     }

@@ -17,10 +17,10 @@ public class Intake {
     public static double lowestGameVoltage = 11.9;
     private double currentVoltage = 13.3;
 
-    public static double SLOW_MULTIPLIER = 0.20;
-    public static double SLOW_MULTIPLIER_AUTO = 0.35;
+    public static double SLOW_MULTIPLIER = 0.15;
+    public static double SLOW_MULTIPLIER_AUTO = 0.15;
 
-    public static double INTAKE_POWER_INTAKING = 0.85;
+    public static double INTAKE_POWER_INTAKING = 1.0;
     public static double INTAKE_POWER_OUTTAKING = 0.7;
 
     public static double INTAKING_POWER_AUTO = 1;
