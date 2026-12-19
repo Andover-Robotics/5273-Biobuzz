@@ -64,6 +64,7 @@ public class Bot extends BotPeriodics {
             initialBackwardsTransfer = false;
 
         turret.initialize();
+        intake.setFlowerIntakeUp();
         aimer.localize(startPose);
 
         if (!drivetrainAim) {

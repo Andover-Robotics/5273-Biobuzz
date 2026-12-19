@@ -9,6 +9,7 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -250,7 +251,14 @@ public class RightAutoTwoTip extends LinearOpMode {
                 .strafeToSplineHeading(flowerOneEndPos.position, flowerOneEndPos.heading.log(),
                         flowerEndVelConstraint,
                         flowerEndAccelConstraint)
+                //.stopAndAdd(botActions.flowerJiggleAction())
                 .waitSeconds(flowerWaitSeconds)
+                /*
+                .strafeToSplineHeading(new Vector2d(flowerOneEndPos.position.x + 2, flowerOneEndPos.position.y), flowerOneEndPos.heading.log(),
+                        flowerEndVelConstraint,
+                        flowerEndAccelConstraint)
+                .waitSeconds(flowerWaitSecondsTwo)
+                 */
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 // Shoot number 3
@@ -268,7 +276,14 @@ public class RightAutoTwoTip extends LinearOpMode {
                 .strafeToSplineHeading(flowerTwoEndPos.position, flowerTwoEndPos.heading.log(),
                         flowerEndVelConstraint,
                         flowerEndAccelConstraint)
+                //.stopAndAdd(botActions.flowerJiggleAction())
                 .waitSeconds(flowerWaitSeconds)
+                /*
+                .strafeToSplineHeading(new Vector2d(flowerTwoEndPos.position.x, flowerTwoEndPos.position.y + 2), flowerTwoEndPos.heading.log(),
+                        flowerEndVelConstraint,
+                        flowerEndAccelConstraint)
+                .waitSeconds(flowerWaitSecondsTwo)
+                 */
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 /* shootFourDodgePosOne: likely very close to flowerTwoDodgePos (but angle + 180) if doing

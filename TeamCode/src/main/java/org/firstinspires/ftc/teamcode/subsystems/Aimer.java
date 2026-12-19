@@ -72,10 +72,10 @@ public class Aimer {
 
     public static double targetHeight = 60.0; // inches
     public static double targetPoseForAimLeftX = 53.0;
-    public static double targetPoseForAimLeftY = 58;
+    public static double targetPoseForAimLeftY = 59;
 
-    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX;
-    public static double targetPoseForRpmLeftY = targetPoseForAimLeftY;
+    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX + 1; // add offsets
+    public static double targetPoseForRpmLeftY = targetPoseForAimLeftY; // add offsets
 
     public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
     public static Pose2d targetPoseForAimRight = new Pose2d(fieldSize - targetPoseForAimLeft.position.x,targetPoseForAimLeft.position.y, Math.toRadians(90));
@@ -93,26 +93,26 @@ public class Aimer {
     public static Pose2d localizationPoseTwoUpOneLateralRight = new Pose2d(localizationPoseTwoUpOneLateralRightX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
 
 
-    public static double localizationPoseFlowerCloseX = 106.5009;
-    public static double localizationPoseFlowerCloseY = 6.2266;
-    public static double localizationPoseFlowerCloseHeading = 90.2414;
+    public static double localizationPoseCloseRightX = 145.6;
+    public static double localizationPoseCloseRightY = 7.92;
+    public static double localizationPoseCloseRightHeading = 90.2414;
 
-    public static double localizationPoseFlowerRightX = 135.6624;
-    public static double localizationPoseFlowerRightY = 84.0601;
-    public static double localizationPoseFlowerRightHeading = 89.3443;
+    public static double localizationPoseFarRightX = 135.6624;
+    public static double localizationPoseFarRightY = 84.0601;
+    public static double localizationPoseFarRightHeading = 89.3443;
 
-    public static double localizationPoseFlowerLeftX = 8.0918;
-    public static double localizationPoseFlowerLeftY = 37.2738;
-    public static double localizationPoseFlowerLeftHeading = 90.0421;
+    public static double localizationPoseCloseLeftX = 8.0918;
+    public static double localizationPoseCloseLeftY = 37.2738;
+    public static double localizationPoseCloseLeftHeading = 90.0421;
 
-    public static double localizationPoseFlowerFarX = 54.8141;
-    public static double localizationPoseFlowerFarY = 136.7752;
-    public static double localizationPoseFlowerFarHeading = 89.7075;
+    public static double localizationPoseFarLeftX = 54.8141;
+    public static double localizationPoseFarLeftY = 136.7752;
+    public static double localizationPoseFarLeftHeading = 89.7075;
 
-    public static Pose2d localizationPoseFlowerClose = new Pose2d(localizationPoseFlowerCloseX, localizationPoseFlowerCloseY, Math.toRadians(localizationPoseFlowerCloseHeading));
-    public static Pose2d localizationPoseFlowerRight = new Pose2d(localizationPoseFlowerRightX, localizationPoseFlowerRightY, Math.toRadians(localizationPoseFlowerRightHeading));
-    public static Pose2d localizationPoseFlowerLeft = new Pose2d(localizationPoseFlowerLeftX, localizationPoseFlowerLeftY, Math.toRadians(localizationPoseFlowerLeftHeading));
-    public static Pose2d localizationPoseFlowerFar = new Pose2d(localizationPoseFlowerFarX, localizationPoseFlowerFarY, Math.toRadians(localizationPoseFlowerFarHeading));
+    public static Pose2d localizationPoseCloseRight = new Pose2d(localizationPoseCloseRightX, localizationPoseCloseRightY, Math.toRadians(localizationPoseCloseRightHeading));
+    public static Pose2d localizationPoseFarRight = new Pose2d(localizationPoseFarRightX, localizationPoseFarRightY, Math.toRadians(localizationPoseFarRightHeading));
+    public static Pose2d localizationPoseCloseLeft = new Pose2d(localizationPoseCloseLeftX, localizationPoseCloseLeftY, Math.toRadians(localizationPoseCloseLeftHeading));
+    public static Pose2d localizationPoseFarLeft = new Pose2d(localizationPoseFarLeftX, localizationPoseFarLeftY, Math.toRadians(localizationPoseFarLeftHeading));
 
 
     public static double leftAutoStartX = 7.1588;
@@ -213,19 +213,19 @@ public class Aimer {
     }
 
     public void localizeForLeftFlower() {
-        localizer.setPose(localizationPoseFlowerLeft);
+        localizer.setPose(localizationPoseCloseLeft);
     }
 
     public void localizeForCloseFlower() {
-        localizer.setPose(localizationPoseFlowerClose);
+        localizer.setPose(localizationPoseCloseRight);
     }
 
     public void localizeForFarFlower() {
-        localizer.setPose(localizationPoseFlowerFar);
+        localizer.setPose(localizationPoseFarLeft);
     }
 
     public void localizeForRightFlower() {
-        localizer.setPose(localizationPoseFlowerRight);
+        localizer.setPose(localizationPoseFarRight);
     }
 
     public void localizeForTwoUpOneLateralLeft() {
@@ -236,20 +236,20 @@ public class Aimer {
         localizer.setPose(localizationPoseTwoUpOneLateralRight);
     }
 
-    public void setLocalizationPoseFarFlower(Pose2d pose) {
-        localizationPoseFlowerFar = new Pose2d(pose.position, pose.heading);
+    public void setLocalizationPoseFarLeft(Pose2d pose) {
+        localizationPoseFarLeft = new Pose2d(pose.position, pose.heading);
     }
 
-    public void setLocalizationPoseCloseFlower(Pose2d pose) {
-        localizationPoseFlowerClose = new Pose2d(pose.position, pose.heading);
+    public void setLocalizationPoseCloseRight(Pose2d pose) {
+        localizationPoseCloseRight = new Pose2d(pose.position, pose.heading);
     }
 
-    public void setLocalizationPoseLeftFlower(Pose2d pose) {
-        localizationPoseFlowerLeft = new Pose2d(pose.position, pose.heading);
+    public void setLocalizationPoseCloseLeft(Pose2d pose) {
+        localizationPoseCloseLeft = new Pose2d(pose.position, pose.heading);
     }
 
-    public void setLocalizationPoseRightFlower(Pose2d pose) {
-        localizationPoseFlowerRight = new Pose2d(pose.position, pose.heading);
+    public void setLocalizationPoseFarRight(Pose2d pose) {
+        localizationPoseFarRight = new Pose2d(pose.position, pose.heading);
     }
 
     public void setLeftAutoStartPos(Pose2d pose) {
@@ -842,11 +842,11 @@ public class Aimer {
                 Math.toRadians(90)
         );
 
-        localizationPoseFlowerClose = new Pose2d(localizationPoseFlowerCloseX, localizationPoseFlowerCloseY, Math.toRadians(localizationPoseFlowerCloseHeading));
-        localizationPoseFlowerFar = new Pose2d(localizationPoseFlowerFarX, localizationPoseFlowerFarY, Math.toRadians(localizationPoseFlowerFarHeading));
+        localizationPoseCloseRight = new Pose2d(localizationPoseCloseRightX, localizationPoseCloseRightY, Math.toRadians(localizationPoseCloseRightHeading));
+        localizationPoseFarLeft = new Pose2d(localizationPoseFarLeftX, localizationPoseFarLeftY, Math.toRadians(localizationPoseFarLeftHeading));
 
-        localizationPoseFlowerLeft = new Pose2d(localizationPoseFlowerLeftX, localizationPoseFlowerLeftY, Math.toRadians(localizationPoseFlowerLeftHeading));
-        localizationPoseFlowerRight = new Pose2d(localizationPoseFlowerRightX, localizationPoseFlowerRightY, Math.toRadians(localizationPoseFlowerRightHeading));
+        localizationPoseCloseLeft = new Pose2d(localizationPoseCloseLeftX, localizationPoseCloseLeftY, Math.toRadians(localizationPoseCloseLeftHeading));
+        localizationPoseFarRight = new Pose2d(localizationPoseFarRightX, localizationPoseFarRightY, Math.toRadians(localizationPoseFarRightHeading));
 
         if (selectedGoal == Goal.LEFT) {
             targetPoseForRpm = targetPoseForRpmLeft;

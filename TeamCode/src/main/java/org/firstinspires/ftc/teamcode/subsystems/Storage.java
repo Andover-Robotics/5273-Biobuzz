@@ -91,6 +91,10 @@ public class Storage {
 
     }
 
+    public double getPower() {
+        return transfer.get();
+    }
+
     public double getCurrent() {
         return current;
     }

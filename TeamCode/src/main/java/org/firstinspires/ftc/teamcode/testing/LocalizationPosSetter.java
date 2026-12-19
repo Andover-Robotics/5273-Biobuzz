@@ -131,22 +131,22 @@ public class LocalizationPosSetter extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
             doneSettingFarFlowerLocalizationPose = true;
-            aimer.setLocalizationPoseFarFlower(localizer.getPose());
+            aimer.setLocalizationPoseFarLeft(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
             doneSettingCloseFlowerLocalizationPose = true;
-            aimer.setLocalizationPoseCloseFlower(localizer.getPose());
+            aimer.setLocalizationPoseCloseRight(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
             doneSettingLeftFlowerLocalizationPose = true;
-            aimer.setLocalizationPoseLeftFlower(localizer.getPose());
+            aimer.setLocalizationPoseCloseLeft(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
             doneSettingRightFlowerLocalizationPose = true;
-            aimer.setLocalizationPoseRightFlower(localizer.getPose());
+            aimer.setLocalizationPoseFarRight(localizer.getPose());
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.B)) {
@@ -185,10 +185,10 @@ public class LocalizationPosSetter extends LinearOpMode {
         if (doneSettingCloseFlowerLocalizationPose) {
             telemetry.addLine("Close flower is set: ");
             if (showXAndYCoordinates) {
-                telemetry.addData("x: ", Aimer.localizationPoseFlowerClose.position.x);
-                telemetry.addData("y: ", Aimer.localizationPoseFlowerClose.position.y);
+                telemetry.addData("x: ", Aimer.localizationPoseCloseRight.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseCloseRight.position.y);
             }
-            telemetry.addData("heading: ", Aimer.localizationPoseFlowerClose.heading.log() * 180 / Math.PI);
+            telemetry.addData("heading: ", Aimer.localizationPoseCloseRight.heading.log() * 180 / Math.PI);
         }
         else {
             telemetry.addLine("Close Flower localization Pose is at default value");
@@ -197,10 +197,10 @@ public class LocalizationPosSetter extends LinearOpMode {
         if (doneSettingRightFlowerLocalizationPose) {
             telemetry.addLine("Right flower is set: ");
             if (showXAndYCoordinates) {
-                telemetry.addData("x: ", Aimer.localizationPoseFlowerRight.position.x);
-                telemetry.addData("y: ", Aimer.localizationPoseFlowerRight.position.y);
+                telemetry.addData("x: ", Aimer.localizationPoseFarRight.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseFarRight.position.y);
             }
-            telemetry.addData("heading: ", Aimer.localizationPoseFlowerRight.heading.log() * 180 / Math.PI);
+            telemetry.addData("heading: ", Aimer.localizationPoseFarRight.heading.log() * 180 / Math.PI);
         }
         else {
             telemetry.addLine("Right Flower localization Pose is at default value");
@@ -209,10 +209,10 @@ public class LocalizationPosSetter extends LinearOpMode {
         if (doneSettingLeftFlowerLocalizationPose) {
             telemetry.addLine("Left flower is set: ");
             if (showXAndYCoordinates) {
-                telemetry.addData("x: ", Aimer.localizationPoseFlowerLeft.position.x);
-                telemetry.addData("y: ", Aimer.localizationPoseFlowerLeft.position.y);
+                telemetry.addData("x: ", Aimer.localizationPoseCloseLeft.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseCloseLeft.position.y);
             }
-            telemetry.addData("heading: ", Aimer.localizationPoseFlowerLeft.heading.log() * 180 / Math.PI);
+            telemetry.addData("heading: ", Aimer.localizationPoseCloseLeft.heading.log() * 180 / Math.PI);
         }
         else {
             telemetry.addLine("Left Flower localization Pose is at default value");
@@ -221,10 +221,10 @@ public class LocalizationPosSetter extends LinearOpMode {
         if (doneSettingFarFlowerLocalizationPose) {
             telemetry.addLine("Far flower is set: ");
             if (showXAndYCoordinates) {
-                telemetry.addData("x: ", Aimer.localizationPoseFlowerFar.position.x);
-                telemetry.addData("y: ", Aimer.localizationPoseFlowerFar.position.y);
+                telemetry.addData("x: ", Aimer.localizationPoseFarLeft.position.x);
+                telemetry.addData("y: ", Aimer.localizationPoseFarLeft.position.y);
             }
-            telemetry.addData("heading: ", Aimer.localizationPoseFlowerFar.heading.log() * 180 / Math.PI);
+            telemetry.addData("heading: ", Aimer.localizationPoseFarLeft.heading.log() * 180 / Math.PI);
         }
         else {
             telemetry.addLine("Far Flower localization Pose is at default value");

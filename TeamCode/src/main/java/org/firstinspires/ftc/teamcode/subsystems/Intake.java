@@ -25,8 +25,9 @@ public class Intake {
 
     public static double INTAKING_POWER_AUTO = 1;
 
-    public static double flowerIntakeUpPos = 0.8378;
-    public static double flowerIntakeDownPos = 0.48;
+    public static double flowerIntakeUpPos = 0.7367;
+    public static double flowerIntakeDownPos = 0.40055;
+    public static double flowerIntakeJigglePos = flowerIntakeDownPos + 0.05;
 
     public static boolean flowerIntakeIsDown = false;
 
@@ -100,6 +101,10 @@ public class Intake {
     public void setFlowerIntakeDown()
     {
         flowerIntake.setPosition(flowerIntakeDownPos);
+    }
+
+    public void setFlowerIntakeJigglePos() {
+        flowerIntake.setPosition(flowerIntakeJigglePos);
         flowerIntakeIsDown = true;
     }
 

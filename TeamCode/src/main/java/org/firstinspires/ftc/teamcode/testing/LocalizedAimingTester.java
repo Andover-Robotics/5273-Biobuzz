@@ -28,7 +28,7 @@ public class LocalizedAimingTester extends LinearOpMode {
     private Movement movement;
     private Turret turret;
 
-    private AprilTag aprilTag;
+    //private AprilTag aprilTag;
     private Aimer aimer;
     private Localizer localizer;
 
@@ -65,7 +65,7 @@ public class LocalizedAimingTester extends LinearOpMode {
         movement = new Movement(hardwareMap, localizer);
         turret = new Turret(hardwareMap);
 
-        aprilTag = new AprilTag(hardwareMap);
+        //aprilTag = new AprilTag(hardwareMap);
         aimer = new Aimer(localizer, isFarShooting, null);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         
@@ -85,6 +85,7 @@ public class LocalizedAimingTester extends LinearOpMode {
 
     private void startServos() {
         storage.closeGate();
+        intake.setFlowerIntakeUp();
     }
 
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
@@ -261,7 +262,7 @@ public class LocalizedAimingTester extends LinearOpMode {
             aimlock = true;
             g1.gamepad.rumbleBlips(2);
             g2.gamepad.rumbleBlips(2);
-            aprilTag.setCurrentCameraScannedId(0);
+            //aprilTag.setCurrentCameraScannedId(0);
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
@@ -291,13 +292,13 @@ public class LocalizedAimingTester extends LinearOpMode {
 
         // Alliance selection
         if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {
-            aprilTag.setPipeline(0);
+            //aprilTag.setPipeline(0);
             aimer.setLeftTarget();
             colorGoalSelected = "Left";
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.START)) {
-            aprilTag.setPipeline(1);
+            //aprilTag.setPipeline(1);
             aimer.setRightTarget();
             colorGoalSelected = "Right";
         }

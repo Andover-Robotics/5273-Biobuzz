@@ -28,8 +28,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
     private Movement movement;
 
     private Turret turret;
-    private AprilTag aprilTag;
-    private Aimer aprilAimer;
+    //private AprilTag aprilTag;
+    private Aimer aimer;
     private MecanumDrive drive;
 
     private long lastAimUpdate = 0;
@@ -62,8 +62,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         movement = new Movement(hardwareMap, drive.localizer);
         turret = new Turret(hardwareMap);
 
-        aprilTag = new AprilTag(hardwareMap);
-        aprilAimer = new Aimer(drive.localizer, isFarShooting, outtake);
+        //aprilTag = new AprilTag(hardwareMap);
+        aimer = new Aimer(drive.localizer, isFarShooting, outtake);
 
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
@@ -84,6 +84,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
     private void startServos() {
         storage.closeGate();
+        intake.setFlowerIntakeUp();
     }
 
     public void teleopTick(GamepadEx g1, GamepadEx g2, Telemetry telemetry) {
@@ -91,7 +92,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         botVoltage.readVoltage();
         outtake.periodic();
 
-        targetData = aprilAimer.calculateAllLocalizedData();
+        targetData = aimer.calculateAllLocalizedData();
 
         lastTurnCorrection = targetData[0];
         //shooterRPM = outtake.getRegressionRPM(data[1]);
@@ -160,8 +161,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
 
         if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01 || g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
-            intake.run();
-            storage.runTransfer();
+            intake.run(true);
+            storage.runTransfer(true);
             storage.updateForIfFull();
         }
         else if (g2.getButton(GamepadKeys.Button.B)) {
@@ -174,20 +175,20 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.Y)) {
-            aprilAimer.localizeForCustom();
+            aimer.localizeForCustom();
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aprilAimer.localizeForLeftFlower();
+            aimer.localizeForLeftFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aprilAimer.localizeForCloseFlower();
+            aimer.localizeForCloseFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aprilAimer.localizeForFarFlower();
+            aimer.localizeForFarFlower();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aprilAimer.localizeForRightFlower();
+            aimer.localizeForRightFlower();
         }
 
 
@@ -203,7 +204,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
             storage.closeGate();
 
         if (g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT))
-            aprilTag.scanObeliskTag();
+            //aprilTag.scanObeliskTag();
 
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {
             intake.setFlowerIntakeDown();
@@ -214,7 +215,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.A)) {
             continuousAprilTagLock = true;
-            aprilTag.setCurrentCameraScannedId(0);
+            //aprilTag.setCurrentCameraScannedId(0);
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.B)) {
@@ -223,27 +224,29 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
             if (colorGoalSelected.equals("Blue"))
-                aprilAimer.localizeForLeftFlower();
+                aimer.localizeForLeftFlower();
             else if (colorGoalSelected.equals("Red"))
-                aprilAimer.localizeForCloseFlower();
+                aimer.localizeForCloseFlower();
             else {
-                aprilAimer.localizeForLeftFlower();
+                aimer.localizeForLeftFlower();
             }
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {
-            aprilTag.setPipeline(0);
+            //aprilTag.setPipeline(0);
             colorGoalSelected = "Blue";
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.START)) {
-            aprilTag.setPipeline(1);
+            //aprilTag.setPipeline(1);
             colorGoalSelected = "Red";
         }
 
 
         telemetry.addData("Bot voltage: ", botVoltage.getVoltage());
-        telemetry.addData("Turret position ", turret.getPosition());
+        telemetry.addData("Voltage Compensated Transfer Power: ", storage.getPower());
+        telemetry.addData("Voltage Compensated Intake Power: ", intake.getPower());
+        /*telemetry.addData("Turret position ", turret.getPosition());
         telemetry.addData("In wrap around zone is: ", turret.inWrapAroundZone());
         telemetry.addData("Close to wrap around zone is: ", turret.closeToWrapAroundZone());
         telemetry.addData("Target RPM", shooterRPM);
@@ -261,7 +264,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("Loop time: ", now - lastTick);
         telemetry.addData("Transfer Current", storage.getTransferCurrent());
         telemetry.addData("Intake Current", storage.getIntakeCurrent());
-        telemetry.addData("Total Current", storage.getCurrent());
+        telemetry.addData("Total Current", storage.getCurrent());*/
         telemetry.update();
         lastTick = now;
     }

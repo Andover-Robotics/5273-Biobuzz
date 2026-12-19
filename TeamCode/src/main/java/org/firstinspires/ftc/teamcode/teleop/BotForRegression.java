@@ -56,6 +56,7 @@ public class BotForRegression extends BotPeriodicsRegression{
             initialBackwardsTransfer = false;
 
         turret.initialize();
+        intake.setFlowerIntakeUp();
         aimer.localize(startPose);
 
         if (!drivetrainAim) {

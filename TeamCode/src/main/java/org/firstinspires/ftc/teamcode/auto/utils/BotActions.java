@@ -56,6 +56,9 @@ public class BotActions {
     private double bearingTurnCorrection = 0.0;
 
 
+    public static double sleepTimeBetweenEachPos = 0.3;
+
+
     public static double cooldownFeedbackIntake = 0;
     //public static double quickspinRpmScale = 0.93;
     private double lastTurnCorrection;
@@ -99,6 +102,22 @@ public class BotActions {
 
     public Action flowerIntakeUp() {
         return new InstantAction(intake::setFlowerIntakeUp);
+    }
+
+    public Action flowerJiggleAction() {
+        return new SequentialAction(
+                new InstantAction(intake::setFlowerIntakeJigglePos),
+                new SleepAction(sleepTimeBetweenEachPos),
+                new InstantAction(intake::setFlowerIntakeDown),
+                new SleepAction(sleepTimeBetweenEachPos),
+                new InstantAction(intake::setFlowerIntakeJigglePos),
+                new SleepAction(sleepTimeBetweenEachPos),
+                new InstantAction(intake::setFlowerIntakeDown),
+                new SleepAction(sleepTimeBetweenEachPos),
+                new InstantAction(intake::setFlowerIntakeJigglePos),
+                new SleepAction(sleepTimeBetweenEachPos),
+                new InstantAction(intake::setFlowerIntakeDown)
+                );
     }
 
     public Action startOuttake(Vector2d pos, double headingRadians) {

@@ -250,7 +250,14 @@ public class RightAutoThreeTip extends LinearOpMode {
                 .strafeToSplineHeading(flowerOneEndPos.position, flowerOneEndPos.heading.log(),
                         flowerEndVelConstraint,
                         flowerEndAccelConstraint)
+                //.stopAndAdd(botActions.flowerJiggleAction())
                 .waitSeconds(flowerWaitSeconds)
+                /*
+                .strafeToSplineHeading(new Vector2d(flowerOneEndPos.position.x + 2, flowerOneEndPos.position.y), flowerOneEndPos.heading.log(),
+                        flowerEndVelConstraint,
+                        flowerEndAccelConstraint)
+                .waitSeconds(flowerWaitSecondsTwo)
+                 */
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 // Shoot number 3
@@ -268,7 +275,14 @@ public class RightAutoThreeTip extends LinearOpMode {
                 .strafeToSplineHeading(flowerTwoEndPos.position, flowerTwoEndPos.heading.log(),
                         flowerEndVelConstraint,
                         flowerEndAccelConstraint)
+                //.stopAndAdd(botActions.flowerJiggleAction())
                 .waitSeconds(flowerWaitSeconds)
+                /*
+                .strafeToSplineHeading(new Vector2d(flowerTwoEndPos.position.x, flowerTwoEndPos.position.y + 2), flowerTwoEndPos.heading.log(),
+                        flowerEndVelConstraint,
+                        flowerEndAccelConstraint)
+                .waitSeconds(flowerWaitSecondsTwo)
+                 */
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 /* shootFourDodgePosOne: likely very close to flowerTwoDodgePos (but angle + 180) if doing
