@@ -119,8 +119,8 @@ public class Bot extends BotPeriodics {
 
         if (g2.wasJustPressed(GamepadKeys.Button.B)) {
             nextFireShootTwo = !nextFireShootTwo;
-            g1.setLedColor(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
-            g2.setLedColor(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
+            g1.gamepad.setLedColor(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
+            g2.gamepad.setLedColor(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
         }
 
         if (inShootingZone && turretNotInDeadzone && !actionHost.isActionOneRunning() && aimlock) {
@@ -128,8 +128,8 @@ public class Bot extends BotPeriodics {
                 if (nextFireShootTwo) {
                     actionHost.startActionOne(actionFireTwo());
                     nextFireShootTwo = false;
-                    g1.setLedColor(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
-                    g2.setLedColor(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
+                    g1.gamepad.setLedColor(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
+                    g2.gamepad.setLedColor(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
                 }
                 else
                     actionHost.startActionOne(actionFire());
