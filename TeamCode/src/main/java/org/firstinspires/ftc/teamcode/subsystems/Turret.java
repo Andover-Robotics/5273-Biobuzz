@@ -13,7 +13,7 @@ public class Turret {
     public static double servoOffset = 56;
     public static double gearRatio = 1.0; 
 
-    public static double wrapAroundBufferForIndicator = 0.05067;
+    public static double wrapAroundBufferForIndicator = 0.04067;
     public static double wrapAroundBuffer = 0.01; // above 0 and under 1 where turret is stationary due to servo range of motion
 
     public Turret(HardwareMap hardwareMap) {
