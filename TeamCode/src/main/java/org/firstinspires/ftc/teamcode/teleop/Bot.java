@@ -37,6 +37,8 @@ public class Bot extends BotPeriodics {
     public static double FIRE_TIME = 1.25; // sec
     public static double FIRE_TWO_TIME = 0.80; // sec
 
+    public static boolean nextFireShootTwo = false;
+
     public static double EJECT_TIME = 0.03; // sec
     public static double STOP_TIME_AFTER_EJECT_5TH= 0.05; // sec
     public static double INTAKE_TIME_AFTER_STOP_TIME= 0.1; // sec
@@ -115,12 +117,22 @@ public class Bot extends BotPeriodics {
     private void handleOuttakeActions(boolean inShootingZone) {
         boolean turretNotInDeadzone= !turret.inWrapAroundZone();
 
+        if (g2.wasJustPressed(GamepadKeys.Button.B)) {
+            nextFireShootTwo = !nextFireShootTwo;
+            g1.setLedColor(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
+            g2.setLedColor(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
+        }
+
         if (inShootingZone && turretNotInDeadzone && !actionHost.isActionOneRunning() && aimlock) {
             if (g2.wasJustPressed(GamepadKeys.Button.A) || g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > SHOOT_TRIGGER_TRAVEL_DIST)
-                actionHost.startActionOne(actionFire());
-
-            else if (g2.wasJustPressed(GamepadKeys.Button.B))
-                actionHost.startActionOne(actionFireTwo());
+                if (nextFireShootTwo) {
+                    actionHost.startActionOne(actionFireTwo());
+                    nextFireShootTwo = false;
+                    g1.setLedColor(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
+                    g2.setLedColor(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
+                }
+                else
+                    actionHost.startActionOne(actionFire());
 
             if (drivetrainAim) {
                 setAimlock(false);
