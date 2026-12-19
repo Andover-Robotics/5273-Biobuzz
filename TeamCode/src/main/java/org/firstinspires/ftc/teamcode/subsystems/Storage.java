@@ -28,7 +28,7 @@ public class Storage {
     public static double TRANSFER_POWER_OUTTAKING = 0.9;
     public static double fullDurationThreshold = 300; // ms
     public static double fiveDurationThreshold = 200; // ms
-    public static double fullCurrentThresholdAmps = 11.0;
+    public static double fullCurrentThresholdAmps = 11.25;
     public static double fiveBallCurrentThresholdAmps = 13.67; // tune this
     private ElapsedTime fullDurationTimer;
     private ElapsedTime fiveBallsDurationTimer;

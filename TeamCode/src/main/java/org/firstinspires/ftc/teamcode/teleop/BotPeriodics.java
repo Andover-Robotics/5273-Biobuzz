@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -8,6 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
+import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Movement;
@@ -47,6 +50,8 @@ public class BotPeriodics {
     public static Aimer.Goal goal;
 
     protected double[] targetData = {0,0};
+
+    public static boolean useVelComp = false;
 
     public static boolean continuousIntake = false;
     public static boolean manualTurretAim = false;
@@ -121,9 +126,24 @@ public class BotPeriodics {
         //if (now - lastAimUpdate >= AIM_UPDATE_INTERVAL_MS) {
         //lastAimUpdate = now;
 
-        targetData = aimer.calculateLocalizedData();
-        targetRPM = outtake.getRegressionRPM(targetData[0]);
-        bearingTurnCorrection = targetData[1];
+        double fieldVelocityX;
+        double fieldVelocityY;
+        double fieldVelocityHeading;
+        if (useVelComp) {
+            Vector2d velocityVector = ((PinpointLocalizer) localizer).getFieldCentricVelocity();
+            fieldVelocityX = velocityVector.x;
+            fieldVelocityY = velocityVector.y;
+            fieldVelocityHeading = ((PinpointLocalizer) localizer).getAngularVelocity();
+
+            targetData = aimer.calculateLocalizedDataVelocityComp(fieldVelocityX, fieldVelocityY, fieldVelocityHeading);
+            targetRPM = outtake.getRegressionRPM(targetData[0]);
+            bearingTurnCorrection = targetData[1];
+        }
+        else {
+            targetData = aimer.calculateLocalizedData();
+            targetRPM = outtake.getRegressionRPM(targetData[0]);
+            bearingTurnCorrection = targetData[1];
+        }
 
         //}
 

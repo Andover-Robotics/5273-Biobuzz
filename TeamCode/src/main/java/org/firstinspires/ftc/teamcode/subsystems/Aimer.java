@@ -5,6 +5,11 @@ import com.acmerobotics.roadrunner.Pose2d;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 
+//52.1096
+//113.1772
+
+// 111.5193
+// 53.5998
 
 @Config
 public class Aimer {
@@ -46,7 +51,7 @@ public class Aimer {
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
     
     // Acceleration filter, 1 = no filtering, 0 is more filtering
-    public static double accelerationFilter = 0.80;
+    public static double accelerationFilter = 0.35;
 
     // For tuning
     public static double accelerationCompMultiplier = 1;
@@ -67,7 +72,7 @@ public class Aimer {
 
     public static double targetHeight = 60.0; // inches
     public static double targetPoseForAimLeftX = 53.0;
-    public static double targetPoseForAimLeftY = 59;
+    public static double targetPoseForAimLeftY = 58;
 
     public static double targetPoseForRpmLeftX = targetPoseForAimLeftX;
     public static double targetPoseForRpmLeftY = targetPoseForAimLeftY;

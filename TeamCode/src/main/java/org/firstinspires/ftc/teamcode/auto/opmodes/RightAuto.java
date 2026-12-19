@@ -1,9 +1,15 @@
 package org.firstinspires.ftc.teamcode.auto.opmodes;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.AccelConstraint;
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.AngularVelConstraint;
+import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -15,6 +21,8 @@ import org.firstinspires.ftc.teamcode.teleop.Bot;
 import org.firstinspires.ftc.teamcode.teleop.BotPeriodics;
 import org.firstinspires.ftc.teamcode.teleop.MainTeleop;
 
+import java.util.Arrays;
+
 @Config
 @Autonomous(name = "Biobuzz Right Auto", group = "Autonomous")
 public class RightAuto extends LinearOpMode {
@@ -24,10 +32,23 @@ public class RightAuto extends LinearOpMode {
 
     private boolean isFarShooting = false;
 
+    // Default velocity constraints in mecanumDrive is currently 70 in/s and 180 degrees/s
+    // Default accel constraints in mecanumDrive is currently 70in/s/s and 180 degrees/s/s
+
+    /*
+    works with velocityconstraint
+    AccelConstraint softApproachAccel = (v, pose, path, disp) -> {
+        if (disp >= path.length() * 0.6) {
+            return 20.0; // softer speed change in the final 40% of the segment
+        }
+        return Double.POSITIVE_INFINITY; // use default acceleration earlier
+    };
+     */
+
     //USE SAME LOCALIZATION STYLE AS AIMER (90 degrees faces the goals, 0 degs faces side with red goal, 180 degs faces side with blue goal, +y is towards goals)
     public static double startX = Aimer.fieldSize + (Aimer.botWidth / 2);
     public static double startY = 46.678 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset);
-    public static double startAngle = Math.toRadians(-90);
+    public static double startAngle = -90;
 
     //shoot pos
     public static double shootPosOneX = Aimer.fieldSize - 16.7 + (Aimer.botWidth / 2);
@@ -48,16 +69,37 @@ public class RightAuto extends LinearOpMode {
     public static double cornerIntakeStartX = Aimer.fieldSize - (Aimer.botWidth / 2);
     public static double cornerIntakeStartY = 14 + (Aimer.botLength / 2);
     public static double cornerIntakeStartAngle = -90;
+    public static double cornerIntakeStartTransVelConstraint = 40;
 
     public static double cornerIntakeEndX = Aimer.fieldSize - (Aimer.botWidth / 2);
     public static double cornerIntakeEndY = (Aimer.botLength / 2);
     public static double cornerIntakeEndAngle = -90;
 
-    public static double flowerOneX = (Aimer.fieldSize - 50);
-    public static double flowerOneY = 4 + Aimer.botLength / 2;
+    public static double cornerIntakeEndTransVelConstraint = 20;
+    public static double cornerIntakeEndAngularVelConstraint = 60; // degrees
+    public static double cornerIntakeEndTransAccelConstraint = 30;
 
-    public static double flowerTwoX = 4 + Aimer.botWidth / 2;
-    public static double flowerTwoY = 50;
+    public static double flowerOneStartX = 15 + Aimer.botWidth / 2;
+    public static double flowerOneStartY = 48;
+
+    public static double flowerOneEndX = (Aimer.fieldSize - 50);
+    public static double flowerOneEndY = 15;
+
+    public static double flowerTwoDodgePosOneX = 44;
+    public static double flowerTwoDodgePosOneY = 34;
+    public static double flowerTwoDodgePosTwoHeading = -50;
+
+    public static double flowerTwoStartX = (Aimer.fieldSize - 50);
+    public static double flowerTwoStartY = 8;
+
+    public static double flowerTwoEndX = 8;
+    public static double flowerTwoEndY = 48;
+
+    public static double flowerStartTransVelConstraint = 40;
+
+    public static double flowerEndTransVelConstraint = 20;
+    public static double flowerEndAngularVelConstraint = 60;
+    public static double flowerEndTransAccelConstraint = 30;
 
     public static double teammateIntakeStartX = 16;
     public static double teammateIntakeStartY = 20 + Aimer.botLength;
@@ -68,7 +110,7 @@ public class RightAuto extends LinearOpMode {
     public static double leavePosY = 72;
 
 
-    public static Pose2d startPose = new Pose2d(startX, startY, startAngle);
+    public static Pose2d startPose = new Pose2d(startX, startY, Math.toRadians(startAngle));
 
     public static Pose2d shootPosOne;
     public static Pose2d shootPosTwo;
@@ -79,20 +121,32 @@ public class RightAuto extends LinearOpMode {
     public static Pose2d cornerIntakeStart;
     public static Pose2d cornerIntakeEnd;
 
-    public static Pose2d flowerOnePos;
-    public static Pose2d flowerTwoPos;
+    public static Pose2d flowerOneStartPos;
+    public static Pose2d flowerOneEndPos;
+
+    public static Pose2d flowerTwoDodgePosOne;
+    public static Pose2d flowerTwoStartPos;
+    public static Pose2d flowerTwoEndPos;
 
     public static Pose2d teamateIntakePosStart;
     public static Pose2d teamateIntakePosEnd;
 
     public static Pose2d leavePos;
 
-    public Action madeAuto;
 
+    public static VelConstraint cornerIntakeStartVelConstraint;
+    public static VelConstraint cornerIntakeEndVelConstraint;
+    public static AccelConstraint cornerIntakeEndAccelConstraint;
+
+    public static VelConstraint flowerStartVelConstraint;
+    public static VelConstraint flowerEndVelConstraint;
+    public static AccelConstraint flowerEndAccelConstraint;
+
+    public Action madeAuto;
     public void makePoses() {
         // Make Pose2d objects on initialization to be able to be FTC dash tunable
 
-        //startPose = new Pose2d(startX, startY, startAngle);
+        //startPose = new Pose2d(startX, startY, Math.tRadians(startAngle));
         startPose = Aimer.rightAutoStartPose;
 
         shootPosOne = new Pose2d(shootPosOneX, shootPosOneY, Math.toRadians(0));
@@ -104,13 +158,37 @@ public class RightAuto extends LinearOpMode {
         cornerIntakeStart = new Pose2d(cornerIntakeStartX, cornerIntakeStartY, Math.toRadians(cornerIntakeStartAngle));
         cornerIntakeEnd = new Pose2d(cornerIntakeEndX, cornerIntakeEndY, Math.toRadians(cornerIntakeEndAngle));
 
-        flowerOnePos = new Pose2d(flowerOneX, flowerOneY, Math.toRadians(270));
-        flowerTwoPos = new Pose2d(flowerTwoX, flowerTwoY, Math.toRadians(180));
+        flowerOneStartPos = new Pose2d(flowerOneStartX, flowerOneStartY, Math.toRadians(180));
+        flowerOneEndPos = new Pose2d(flowerOneEndX, flowerOneEndY, Math.toRadians(180));
+
+        flowerTwoDodgePosOne = new Pose2d(flowerTwoDodgePosOneX, flowerTwoDodgePosOneY, Math.toRadians(flowerTwoDodgePosTwoHeading));
+        flowerTwoStartPos = new Pose2d(flowerTwoStartX, flowerTwoStartY, Math.toRadians(-90));
+        flowerTwoEndPos = new Pose2d(flowerTwoEndX, flowerTwoEndY, Math.toRadians(-90));
 
         teamateIntakePosStart = new Pose2d(teammateIntakeStartX, teammateIntakeStartY, Math.toRadians(90));
         teamateIntakePosEnd = new Pose2d(teammateIntakeEndX, teammateIntakeEndY, Math.toRadians(90));
 
         leavePos = new Pose2d(leavePosX, leavePosY, Math.toRadians(180));
+
+        cornerIntakeStartVelConstraint = new MinVelConstraint(
+                Arrays.asList(new TranslationalVelConstraint(cornerIntakeStartTransVelConstraint)));
+
+        cornerIntakeEndVelConstraint = new MinVelConstraint(Arrays.asList(
+                new TranslationalVelConstraint(cornerIntakeEndTransVelConstraint),
+                new AngularVelConstraint(Math.toRadians(cornerIntakeEndAngularVelConstraint))));
+
+        cornerIntakeEndAccelConstraint = new ProfileAccelConstraint(
+                -cornerIntakeEndTransAccelConstraint, cornerIntakeEndTransAccelConstraint);
+
+        flowerStartVelConstraint = new MinVelConstraint(
+                Arrays.asList(new TranslationalVelConstraint(flowerStartTransVelConstraint)));
+
+        flowerEndVelConstraint = new MinVelConstraint(Arrays.asList(
+                new TranslationalVelConstraint(flowerEndTransVelConstraint),
+                new AngularVelConstraint(Math.toRadians(flowerEndAngularVelConstraint))));
+
+        flowerEndAccelConstraint = new ProfileAccelConstraint(
+                -flowerEndTransAccelConstraint, flowerEndTransAccelConstraint);
     }
 
     public void makeAuto() {
@@ -119,122 +197,71 @@ public class RightAuto extends LinearOpMode {
         TrajectoryActionBuilder builder = drive.actionBuilder(startPose);
 
         builder = builder
-                // preload
+                // Shoot number 1 (preload)
                 .stopAndAdd(botActions.startActions(Aimer.Goal.RIGHT))
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
+                // Corner intake
+                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading.log(),
+                        cornerIntakeStartVelConstraint)
                 .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(cornerIntakeStart.position, cornerIntakeStart.heading.log())
-                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading.log())
-                .stopAndAdd(botActions.runContinuousIntake())
+                .strafeToSplineHeading(cornerIntakeEnd.position, cornerIntakeEnd.heading.log(),
+                        cornerIntakeEndVelConstraint,
+                        cornerIntakeEndAccelConstraint)
 
+                // TODO: shootTwoDodgePosOne
+                // Shoot number 2
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosTwo.position, shootPosTwo.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
-                .strafeToSplineHeading(leavePos.position, leavePos.heading.log())
-
-                .strafeToSplineHeading(flowerOnePos.position, flowerOnePos.heading.log())
+                // Flower Intake 1
+                .strafeToSplineHeading(flowerOneStartPos.position, flowerOneStartPos.heading.log(),
+                        flowerStartVelConstraint)
                 .stopAndAdd(botActions.startIntake())
+                .strafeToSplineHeading(flowerOneEndPos.position, flowerOneEndPos.heading.log(),
+                        flowerEndVelConstraint,
+                        flowerEndAccelConstraint)
 
+                // Shoot number 3
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosThree.position, shootPosThree.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
-                .strafeToSplineHeading(flowerTwoPos.position, flowerTwoPos.heading.log())
+                // Might want to do teammate intake here, but may be more consistent just doing flower
+                // Flower Intake 2
+                .strafeToSplineHeading(flowerTwoDodgePosOne.position, flowerTwoDodgePosOne.heading.log())
+                .strafeToSplineHeading(flowerTwoStartPos.position, flowerTwoStartPos.heading.log(),
+                        flowerStartVelConstraint)
                 .stopAndAdd(botActions.startIntake())
+                .strafeToSplineHeading(flowerTwoEndPos.position, flowerTwoEndPos.heading.log(),
+                        flowerEndVelConstraint,
+                        flowerEndAccelConstraint)
 
+                /* TODO: shootFourDodgePosOne; likely very close to flowerTwoDodgePos (but angle + 180) if doing
+                    safety shot for 2 tip, do it for right side for 3 tip
+                 */
+                // Shoot number 4
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosFour.position, shootPosFour.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
+                // Might want to swap with flower intake 2 for quicker more efficient pathing
+                // Teammate Intake
                 .stopAndAdd(botActions.startIntake())
                 .strafeToSplineHeading(teamateIntakePosStart.position, teamateIntakePosStart.heading.log())
                 .strafeToSplineHeading(teamateIntakePosEnd.position, teamateIntakePosEnd.heading.log())
-                .stopAndAdd(botActions.runContinuousIntake())
 
+                // Shoot number 5
                 .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosFive.position, shootPosFive.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
+                // Park
+                .strafeToSplineHeading(leavePos.position, leavePos.heading.log())
 
-
-        /*
-                // row 1
-                .strafeToSplineHeading(rowOneStart.position, rowOneStart.heading.log())
-                .stopAndAdd(botActions.startIntake())
-                .strafeTo(rowOneEnd.position)
-                .stopAndAdd(botActions.runContinuousIntake())
-                .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPos.position.x + secondShootRowOffsetX, shootPos.position.y + secondShootRowOffsetY), shootPos.heading.log())
-                .stopAndAdd(botActions.actionOuttake(isFarShooting))
-
-                // Gate intake 1
-                .strafeToSplineHeading(gatePoseStart.position, gatePoseStart.heading.log())
-                .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(gatePoseEnd.position, gatePoseEnd.heading.log())
-                .waitSeconds(gateWaitSeconds)
-                .strafeToSplineHeading(gatePoseOverflow.position, gatePoseOverflow.heading.log())
-                .waitSeconds(gateOverflowWaitSeconds)
-                .stopAndAdd(botActions.runContinuousIntake())
-
-                .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPos.position.x + gateShootOffsetX, shootPos.position.y + gateShootOffsetY), shootPos.heading.log())
-                .stopAndAdd(botActions.actionOuttake(isFarShooting))
-
-                // Gate intake 2
-                .strafeToSplineHeading(gatePoseStart.position, gatePoseStart.heading.log())
-                .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(new Vector2d(gatePoseEndX - gate2YOffset, gatePoseEndY - gate2YOffset), gatePoseEnd.heading.log())
-                .waitSeconds(gateWaitSeconds)
-                .stopAndAdd(botActions.runContinuousIntake())
-
-                .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPos.position.x + gateShootOffsetX, shootPos.position.y + gateShootOffsetY), shootPos.heading.log())
-                .stopAndAdd(botActions.actionOuttake(isFarShooting))
-
-                */
-
-                /*
-                // Gate intake 3shootPos.position, shootPos.heading.log()
-                .strafeToSplineHeading(gatePoseStart.position, gatePoseStart.heading.log())
-                .stopAndAdd(botActions.startIntake())
-                .strafeToSplineHeading(new Vector2d(gatePoseEndX - gate2YOffset, gatePoseEndY - gate2YOfshootPos.position, shootPos.heading.log()fset), gatePoseEnd.heading.log())
-                .waitSeconds(gateWaitSeconds)
-                .stopAndAdd(botActions.runContinuousIntake())
-
-                .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPos.position.x + gateShootOffsetX, shootPos.position.y + gateShootOffsetY), shootPos.heading.log())
-                .stopAndAdd(botActions.actionOuttake(false))
-                */
-
-                // row 0
-
-                /*
-
-                //.strafeToSplineHeading(rowZeroStart.position, rowZeroStart.heading.log())
-                .stopAndAdd(botActions.startIntake())
-                .strafeTo(rowZeroEnd.position)
-                .stopAndAdd(botActions.runContinuousIntake())
-                .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootPos.position.x - 10, shootPos.position.y + 18), shootPos.heading.log())
-                .stopAndAdd(botActions.actionOuttake(isFarShooting));
-
-                */
-
-                /*
-                // row 2
-                .strafeToSplineHeading(rowTwoStart.position, rowTwoStart.heading.log())
-                .stopAndAdd(botActions.startIntake())
-                .strafeTo(rowTwoEnd.position)
-                .stopAndAdd(botActions.runContinuousIntake())
-                .stopAndAdd(botActions.actionSetAimlock(true))
-                .strafeToSplineHeading(new Vector2d(shootX - 2, shootY + 2), shootPos.heading.log())
-                .stopAndAdd(botActions.actionOuttake(false))
-                */
-                //.strafeToSplineHeading(leavePos.position, leavePos.heading.log())
         ;
         madeAuto = builder.build();
     }

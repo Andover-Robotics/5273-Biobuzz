@@ -5,6 +5,7 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.teleop.MainTeleop;
 
 @Config
 @Autonomous(name = "Biobuzz Left Auto", group = "Autonomous")
+@Disabled
 public class LeftAuto extends LinearOpMode {
     private Hardware hardware;
     private BotActions botActions;

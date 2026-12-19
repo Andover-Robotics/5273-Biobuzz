@@ -18,8 +18,8 @@ public final class PinpointLocalizer implements Localizer {
     public static class Params {
         // relative to center of rotation
         // X and Y are swapped from the regular cartesian X and Y
-        public double parYTicks = -2844.1990679; // right/left position of the parallel (X) encoder (in tick units), left is pos // in inches - 5.625
-        public double perpXTicks = -473.780360289;// forward/back position of the perpendicular (Y) encoder (in tick units), forward is pos // in inches - 0.937
+        public double parYTicks = -3004.0863183661004; // right/left position of the parallel (X) encoder (in tick units), left is pos // in inches - 5.625
+        public double perpXTicks = -595.7892195228819;// forward/back position of the perpendicular (Y) encoder (in tick units), forward is pos // in inches - 0.937
         
         // These values seemed closer to actual together with the regression track width
         // -2844.1990679 is hand measured, seemed better against -3004.0863183661004 from regression
@@ -33,6 +33,8 @@ public final class PinpointLocalizer implements Localizer {
 
     private Pose2d txWorldPinpoint;
     private Pose2d txPinpointRobot = new Pose2d(0, 0,  0);
+    private Vector2d fieldVelocity = new Vector2d(0, 0);
+    private double angularVelocity;
 
     public PinpointLocalizer(HardwareMap hardwareMap, double inPerTick, Pose2d initialPose) {
         // TODO: make sure your config has a Pinpoint device with this name
@@ -64,12 +66,23 @@ public final class PinpointLocalizer implements Localizer {
         return txWorldPinpoint.times(txPinpointRobot);
     }
 
+    public Vector2d getFieldCentricVelocity() {
+        return fieldVelocity;
+    }
+
+    public double getAngularVelocity() {
+        return angularVelocity;
+    }
+
     @Override
     public PoseVelocity2d update() {
         driver.update();
+
         if (Objects.requireNonNull(driver.getDeviceStatus()) == GoBildaPinpointDriver.DeviceStatus.READY) {
             txPinpointRobot = new Pose2d(driver.getPosX(DistanceUnit.INCH), driver.getPosY(DistanceUnit.INCH), driver.getHeading(UnnormalizedAngleUnit.RADIANS));
             Vector2d worldVelocity = new Vector2d(driver.getVelX(DistanceUnit.INCH), driver.getVelY(DistanceUnit.INCH));
+            fieldVelocity = Rotation2d.fromDouble( txWorldPinpoint.heading.log()).times(worldVelocity);
+            angularVelocity = driver.getHeadingVelocity( UnnormalizedAngleUnit.RADIANS );
             Vector2d robotVelocity = Rotation2d.fromDouble(-txPinpointRobot.heading.log()).times(worldVelocity);
 
             return new PoseVelocity2d(robotVelocity, driver.getHeadingVelocity(UnnormalizedAngleUnit.RADIANS));

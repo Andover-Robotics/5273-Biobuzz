@@ -31,14 +31,22 @@ public class Outtake {
     // True when tuning
     public static boolean disableVoltageComp = false;
 
-    public static double nominalVoltage = 12.33; // Voltage at which f was tuned
+    public static double nominalVoltage = 12.52; // Voltage at which f was tuned
+    //public static double nominalVoltage = 12.33; // Voltage at which f was tuned
     private double currentVoltage = nominalVoltage;
 
     // Dashboard-tunable gains
+    public static double p = 0.00028;
+    public static double i = 0.001;
+    public static double d = 0.0;
+    public static double f = 0.0002127;   // 1 / maxrpm and then tuned
+
+    /*
     public static double p = 0.00038;
     public static double i = 0.0013;
     public static double d = 0.0;
     public static double f = 0.000206;   // 1 / maxrpm and then tuned
+     */
 
     // Mode + state
     public Mode mode;
