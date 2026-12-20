@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
@@ -38,10 +39,12 @@ public class BotPeriodics {
     protected ActionHost actionHost;
     // camera vision
 
+    public static boolean toggleFlowerIntake = false;
     public static boolean fieldCentric = false;
     public static boolean drivetrainAim = false;
     protected boolean aimlock = true;
     public static boolean useMecanumAvoid = false;
+    public static boolean constantAimlock = false;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
     protected double lastTurnCorrection = 0.0;
@@ -217,10 +220,12 @@ public class BotPeriodics {
             storage.stopCurrentSensing();
         }
 
-        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
-            intake.setFlowerIntakeDown();
-        } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
-            intake.setFlowerIntakeUp();
+        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_STICK_BUTTON)) {
+            toggleFlowerIntake = !toggleFlowerIntake;
+            if (toggleFlowerIntake)
+                intake.setFlowerIntakeDown();
+            else
+                intake.setFlowerIntakeUp();
         }
 
         if (g1.getButton(GamepadKeys.Button.Y)/*|| ejectTrigger > TeleopConstants.Gamepad.TRIGGER_DEADZONE*/) {
@@ -290,13 +295,13 @@ public class BotPeriodics {
     }
 
     protected void handleGoalSelection() {
-        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)/* || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)*/) {
             manuallySelectRight = false;
             manuallySelectLeft = true;
             aimer.setLeftTarget();
             goal = Aimer.Goal.LEFT;
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)/* || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)*/) {
             manuallySelectRight = true;
             manuallySelectLeft = false;
             aimer.setRightTarget();
@@ -433,14 +438,21 @@ public class BotPeriodics {
     }
 
     protected void handleAimLock() {
+        Pose2d currentPose = localizer.getPose();
+        if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+            localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() - Math.toRadians(1)));
+        } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() + Math.toRadians(1)));
+        }
+
         // Toggle continuous lock
-        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
             aimlock = true;
             manualTurretAim = false;
             g1.gamepad.rumbleBlips(2);
             g2.gamepad.rumbleBlips(2);
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             aimlock = false;
             setMecanumAvoiding(false);
             g1.gamepad.rumbleBlips(1);
@@ -448,16 +460,16 @@ public class BotPeriodics {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aimer.localizeForLeftFlower();
+            aimer.localizeForCloseLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN) || g2.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.localizeForCloseFlower();
+            aimer.localizeForCloseRight();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP) || g2.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aimer.localizeForFarFlower();
+            aimer.localizeForFarLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aimer.localizeForRightFlower();
+            aimer.localizeForFarRight();
         }
 
         /*if (((targetData[1] <= 62 && aimlock) || (isFarShooting && aimlock)) && !mecanumAvoiding) {

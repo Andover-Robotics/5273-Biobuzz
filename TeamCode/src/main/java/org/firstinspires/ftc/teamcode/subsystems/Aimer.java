@@ -72,10 +72,11 @@ public class Aimer {
 
     public static double targetHeight = 60.0; // inches
     public static double targetPoseForAimLeftX = 54.0;
-    public static double targetPoseForAimLeftY = 58.0;
+    public static double targetPoseForAimLeftY = 57.0;
 
-    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX - 1; // add offsets, subtract for everything you add from targetPoseForAimLeftX
-    public static double targetPoseForRpmLeftY = targetPoseForAimLeftY; // add offsets
+    // add offsets, subtract for everything you add from targetPoseForAimLeftX distance reg tuned at: 53, 58
+    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX - 1;
+    public static double targetPoseForRpmLeftY = targetPoseForAimLeftY + 1;
 
     public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
     public static Pose2d targetPoseForAimRight = new Pose2d(fieldSize - targetPoseForAimLeft.position.x,targetPoseForAimLeft.position.y, Math.toRadians(90));
@@ -93,35 +94,34 @@ public class Aimer {
     public static Pose2d localizationPoseTwoUpOneLateralRight = new Pose2d(localizationPoseTwoUpOneLateralRightX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
 
 
-    public static double localizationPoseCloseRightX = 145.6;
-    public static double localizationPoseCloseRightY = 7.92;
-    public static double localizationPoseCloseRightHeading = 90.2414;
+    public static double localizationPoseCloseRightX = 134.67;
+    public static double localizationPoseCloseRightY = 6.66;
+    public static double localizationPoseCloseRightHeading = 90.0;
 
-    public static double localizationPoseFarRightX = 135.6624;
-    public static double localizationPoseFarRightY = 84.0601;
-    public static double localizationPoseFarRightHeading = 89.3443;
+    public static double localizationPoseFarRightX = 134.67;
+    public static double localizationPoseFarRightY = 133.0;
+    public static double localizationPoseFarRightHeading = 90.0;
 
-    public static double localizationPoseCloseLeftX = 6.787;
-    public static double localizationPoseCloseLeftY = 7.1635;
-    public static double localizationPoseCloseLeftHeading = 90.0421;
+    public static double localizationPoseCloseLeftX = 6.5;
+    public static double localizationPoseCloseLeftY = 6.66;
+    public static double localizationPoseCloseLeftHeading = 90.0;
 
-    public static double localizationPoseFarLeftX = 54.8141;
-    public static double localizationPoseFarLeftY = 136.7752;
-    public static double localizationPoseFarLeftHeading = 89.7075;
+    public static double localizationPoseFarLeftX = 6.5;
+    public static double localizationPoseFarLeftY = 134.67;
+    public static double localizationPoseFarLeftHeading = 90.0;
 
     public static Pose2d localizationPoseCloseRight = new Pose2d(localizationPoseCloseRightX, localizationPoseCloseRightY, Math.toRadians(localizationPoseCloseRightHeading));
     public static Pose2d localizationPoseFarRight = new Pose2d(localizationPoseFarRightX, localizationPoseFarRightY, Math.toRadians(localizationPoseFarRightHeading));
     public static Pose2d localizationPoseCloseLeft = new Pose2d(localizationPoseCloseLeftX, localizationPoseCloseLeftY, Math.toRadians(localizationPoseCloseLeftHeading));
     public static Pose2d localizationPoseFarLeft = new Pose2d(localizationPoseFarLeftX, localizationPoseFarLeftY, Math.toRadians(localizationPoseFarLeftHeading));
 
-
     public static double leftAutoStartX = 7.1588;
     public static double leftAutoStartY = 38.163;
     public static double leftAutoStartHeading = -89.4392;
 
-    public static double rightAutoStartX = 136.9646;
-    public static double rightAutoStartY = 53.7659;
-    public static double rightAutoStartHeading = -90.0686;
+    public static double rightAutoStartX = 134.4;
+    public static double rightAutoStartY = 53.15;
+    public static double rightAutoStartHeading = 180.0;
 
     public static Pose2d leftAutoStartPose = new Pose2d(leftAutoStartX, leftAutoStartY, Math.toRadians(leftAutoStartHeading));
     public static Pose2d rightAutoStartPose = new Pose2d(rightAutoStartX, rightAutoStartY, Math.toRadians(rightAutoStartHeading));

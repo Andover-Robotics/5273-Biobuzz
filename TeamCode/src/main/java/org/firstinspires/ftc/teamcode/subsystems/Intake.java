@@ -21,13 +21,13 @@ public class Intake {
     public static double SLOW_MULTIPLIER_AUTO = 0.15;
 
     public static double INTAKE_POWER_INTAKING = 1.0;
-    public static double INTAKE_POWER_OUTTAKING = 0.7;
+    public static double INTAKE_POWER_OUTTAKING = 0.6;
 
     public static double INTAKING_POWER_AUTO = 1;
 
-    public static double flowerIntakeUpPos = 0.9367;
-    public static double flowerIntakeDownPos = 0.60055;
-    public static double flowerIntakeJigglePos = flowerIntakeDownPos + 0.05;
+    public static double flowerIntakeUpPos = 0.95;
+    public static double flowerIntakeDownPos = 0.57;
+    public static double flowerIntakeJigglePos = flowerIntakeDownPos + 0.02;
 
     public static boolean flowerIntakeIsDown = false;
 

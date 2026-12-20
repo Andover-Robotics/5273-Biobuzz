@@ -98,7 +98,7 @@ public class Bot extends BotPeriodics {
     // MAINLINE HANDLERS
     private void handleIntakeFeedbackAndActions() {
         if(useCurrentSensingForAimlock && currentlyCheckingForFullStorage && storage.isFull()){
-            if (!manualTurretAim)
+            if (!manualTurretAim && constantAimlock)
                 setAimlock(true);
 
             if (!rumbledAlready) {
@@ -125,19 +125,19 @@ public class Bot extends BotPeriodics {
         }
 
         if (inShootingZone && turretNotInDeadzone && !actionHost.isActionOneRunning() && aimlock) {
-            if (g2.wasJustPressed(GamepadKeys.Button.A) || g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > SHOOT_TRIGGER_TRAVEL_DIST)
+            if (g2.wasJustPressed(GamepadKeys.Button.A) || g1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > SHOOT_TRIGGER_TRAVEL_DIST) {
                 if (nextFireShootTwo) {
                     actionHost.startActionOne(actionFireTwo());
                     nextFireShootTwo = false;
                     g1.gamepad.setLedColor(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
                     g2.gamepad.setLedColor(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
-                }
-                else
+                } else
                     actionHost.startActionOne(actionFire());
 
-            if (drivetrainAim) {
-                setAimlock(false);
-                setMecanumAvoiding(false);
+                if (drivetrainAim || !constantAimlock) {
+                    aimlock = false;
+                    setMecanumAvoiding(false);
+                }
             }
         }
     }
@@ -159,13 +159,13 @@ public class Bot extends BotPeriodics {
 
     @Override
     protected void handleGoalSelection() {
-        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)/* || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)*/) {
             manuallySelectRight = false;
             manuallySelectLeft = true;
             aimer.setLeftTarget();
             goal = Aimer.Goal.LEFT;
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
+        if (g1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)/* || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)*/) {
             manuallySelectRight = true;
             manuallySelectLeft = false;
             aimer.setRightTarget();

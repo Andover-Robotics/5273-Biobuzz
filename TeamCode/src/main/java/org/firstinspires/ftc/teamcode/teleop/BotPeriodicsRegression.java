@@ -54,7 +54,7 @@ public class BotPeriodicsRegression {
     public static double turretlLeftStickMult = 5.0;
     public static double turretRightStickMult = 2.0;
 
-    public static double targetRPM = 3300;
+    public static double targetRPM = 2500;
     public static double outtakeEjectRpm = 670;
     protected static final long AIM_UPDATE_INTERVAL_MS = 0;
     protected boolean initialBackwardsTransfer = false;

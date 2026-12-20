@@ -16,7 +16,7 @@ public class Hardware {
     public final Storage storage;
     public final Outtake outtake;
     public final Turret turret;
-    public final AprilTag aprilTag;
+    //public final AprilTag aprilTag;
     public final Aimer aimer;
     public final MecanumDrive mecanumDrive;
 
@@ -30,7 +30,7 @@ public class Hardware {
         storage = new Storage(hardwareMap, intake, botVoltage);
         outtake  = new Outtake(hardwareMap, botVoltage,Outtake.Mode.RPM);
         turret = new Turret(hardwareMap);
-        aprilTag = new AprilTag(hardwareMap);
+        //aprilTag = new AprilTag(hardwareMap);
         aimer = new Aimer(mecanumDrive.localizer, isFarShooting, outtake);
     }
 }

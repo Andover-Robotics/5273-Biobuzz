@@ -34,7 +34,7 @@ public class BotActions {
     private final Outtake outtake;
     private final Turret turret;
     private final Aimer aimer;
-    public final AprilTag aprilTag;
+    //public final AprilTag aprilTag;
     private final Localizer localizer;
 
     private boolean aimlock = false;
@@ -74,7 +74,7 @@ public class BotActions {
         this.intake = hardware.intake;
         this.outtake = hardware.outtake;
         this.turret = hardware.turret;
-        this.aprilTag = hardware.aprilTag;
+        //this.aprilTag = hardware.aprilTag;
         this.aimer = hardware.aimer;
         this.localizer = hardware.mecanumDrive.localizer;
         this.storage = hardware.storage;

@@ -67,14 +67,22 @@ public class Outtake {
     public static double MULTIPLIER_FOR_BAD_REGRESSION = 1.0;
 
     private static final double[][] LUT_DATA_CLOSE = {
-            // Comments are the actual rpm, the vals are kinda scuffed scuffed pidf
-            {56.17, 2900},
-            {58.17, 2920}, // 2850
-            {60.34, 2940}, // 2950
-            {62.26, 2970}, // 3000
-            {64.13, 3030}, // 3080
-            {66.08, 3080}, // 3130
-            {68.01, 3100}, // 3150
+            // add offsets, subtract for everything you add from targetPoseForAimLeftX
+            {54.3, 2800},
+            {55.0, 2900},
+            {56.0, 2920},
+            {57.00, 2940},
+            {58.00, 2950},
+            {59.00, 2960},
+            {60.00, 2970},
+            {61.00, 3030},
+            {62.00, 3060},
+            {63.00, 3065},
+            {64.00, 3080},
+            {65.00, 3090},
+            {66.00, 3120}, // 3 ball
+            {67.00, 3170}, // 2 ball
+            {68.00, 3210}, // ye
     };
 
     private static final double[][] LUT_DATA_FAR = {
