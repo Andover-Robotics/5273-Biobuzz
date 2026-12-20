@@ -166,7 +166,8 @@ public class BotActions {
                 new InstantAction(storage::openGate),
                 new SleepAction(FIRE_TWO_TIME),
                 new InstantAction(storage::closeGate),
-                new InstantAction(storage::stopTransfer)
+                new InstantAction(storage::stopTransfer),
+                new InstantAction(() -> setAimlock(false))
         );
 
         return new ParallelAction(

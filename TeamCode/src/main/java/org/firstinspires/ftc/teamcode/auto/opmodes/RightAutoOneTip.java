@@ -51,6 +51,8 @@ public class RightAutoOneTip extends LinearOpMode {
     public static double startY = 53.15;
     public static double startAngle = 180;
 
+    public static double waitBeforeFirstOuttake = 1.0;
+
     //shoot pos
     public static double shootPosOneX = 121.8;
     public static double shootPosOneY = 55.45;
@@ -65,6 +67,10 @@ public class RightAutoOneTip extends LinearOpMode {
 
     public static double leavePosX = 46.17;
     public static double leavePosY = 7.9;
+
+    public static double parkTransVelConstraint = 20;
+    public static double parkAngularVelConstraint = 60;
+    public static double parkTransAccelConstraint = 30;
 
 
     public static double shootTwoDodgePosOneX = 0;
@@ -172,6 +178,9 @@ public class RightAutoOneTip extends LinearOpMode {
     public static VelConstraint flowerEndVelConstraint;
     public static AccelConstraint flowerEndAccelConstraint;
 
+    public static VelConstraint parkVelConstraint;
+    public static AccelConstraint parkAccelConstraint;
+
     public Action madeAuto;
     public void makePoses() {
         // Make Pose2d objects on initialization to be able to be FTC dash tunable
@@ -228,6 +237,12 @@ public class RightAutoOneTip extends LinearOpMode {
 
         flowerEndAccelConstraint = new ProfileAccelConstraint(
                 -flowerEndTransAccelConstraint, flowerEndTransAccelConstraint);
+
+        parkVelConstraint = new MinVelConstraint(
+                Arrays.asList(new TranslationalVelConstraint(parkTransVelConstraint),
+                              new AngularVelConstraint(parkAngularVelConstraint)));
+
+        parkAccelConstraint = new ProfileAccelConstraint(-parkTransAccelConstraint, parkTransAccelConstraint);
     }
 
     public void makeAuto() {
@@ -240,6 +255,7 @@ public class RightAutoOneTip extends LinearOpMode {
                 .stopAndAdd(botActions.flowerIntakeUp())
                 // Shoot number 1 (preload)
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
+                .waitSeconds(waitBeforeFirstOuttake)
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
                 
                 .strafeToSplineHeading(intermediaryPosOne.position, intermediaryPosOne.heading.log())
@@ -248,8 +264,8 @@ public class RightAutoOneTip extends LinearOpMode {
                 flowerEndAccelConstraint)
                 // Park
                 .strafeToSplineHeading(leavePos.position, leavePos.heading.log(),
-                flowerEndVelConstraint,
-                flowerEndAccelConstraint)
+                parkVelConstraint,
+                parkAccelConstraint)
 
         ;
         madeAuto = builder.build();
@@ -284,7 +300,7 @@ public class RightAutoOneTip extends LinearOpMode {
             drive.updatePoseEstimate();
             MainTeleop.startPose = drive.localizer.getPose();
             Bot.startPose = drive.localizer.getPose();
-            BotPeriodics.goal = Aimer.Goal.RIGHT;
+            BotPeriodics.goal = Aimer.Goal.LEFT;
         }
     }
 }

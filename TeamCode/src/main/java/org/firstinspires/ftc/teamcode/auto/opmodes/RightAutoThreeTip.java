@@ -50,6 +50,8 @@ public class RightAutoThreeTip extends LinearOpMode {
     public static double startY = 46.678 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset);
     public static double startAngle = -90;
 
+    public static double waitBeforeFirstOuttake = 1.0;
+
     //shoot pos
     public static double shootPosOneX = Aimer.fieldSize - 16.7 + (Aimer.botWidth / 2);
     public static double shootPosOneY = 48.0 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset); // add the distance from shooter center(localizing from here) to back of bot
@@ -224,6 +226,7 @@ public class RightAutoThreeTip extends LinearOpMode {
                 .stopAndAdd(botActions.flowerIntakeUp())
                 // Shoot number 1 (preload)
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
+                .waitSeconds(waitBeforeFirstOuttake)
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 // Corner intake
@@ -344,7 +347,7 @@ public class RightAutoThreeTip extends LinearOpMode {
             drive.updatePoseEstimate();
             MainTeleop.startPose = drive.localizer.getPose();
             Bot.startPose = drive.localizer.getPose();
-            BotPeriodics.goal = Aimer.Goal.RIGHT;
+            BotPeriodics.goal = Aimer.Goal.LEFT;
         }
     }
 }

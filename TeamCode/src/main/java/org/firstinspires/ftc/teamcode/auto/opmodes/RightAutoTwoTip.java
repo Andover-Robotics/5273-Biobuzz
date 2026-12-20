@@ -9,7 +9,6 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -50,6 +49,8 @@ public class RightAutoTwoTip extends LinearOpMode {
     public static double startX = Aimer.fieldSize + (Aimer.botWidth / 2);
     public static double startY = 46.678 + (Aimer.botLength / 2 + Aimer.botCenterToCenterOfRotOffset);
     public static double startAngle = -90;
+
+    public static double waitBeforeFirstOuttake = 1.0;
 
     //shoot pos
     public static double shootPosOneX = Aimer.fieldSize - 16.7 + (Aimer.botWidth / 2);
@@ -115,11 +116,27 @@ public class RightAutoTwoTip extends LinearOpMode {
     public static double teammateIntakeEndX = 16;
     public static double teammateIntakeEndY = Aimer.botLength;
 
-    public static double flowerAfterTimeActionSeconds = 0.5;
+    public static double flowerAfterTimeActionSeconds = 0.0;
     public static double flowerWaitSeconds = 2.0;
+
+    public static double toLeavePosOneX = 30.0;
+    public static double toLeavePosOneY = 26.0;
+    public static double toLeavePosOneHeading = 0;
+
+    public static double toLeavePosTwoX = 70.6;
+    public static double toLeavePosTwoY = 18.2;
+    public static double toLeavePosTwoHeading = 0;
+
+    public static double toLeavePosThreeX = 70.6;
+    public static double toLeavePosThreeY = 8.2;
+    public static double toLeavePosThreeHeading = 0;
 
     public static double leavePosX = 103;
     public static double leavePosY = 72;
+
+    public static double parkTransVelConstraint = 20;
+    public static double parkAngularVelConstraint = 60;
+    public static double parkTransAccelConstraint = 30;
 
 
     public static Pose2d startPose = new Pose2d(startX, startY, Math.toRadians(startAngle));
@@ -149,6 +166,11 @@ public class RightAutoTwoTip extends LinearOpMode {
     public static Pose2d teamateIntakePosStart;
     public static Pose2d teamateIntakePosEnd;
 
+
+    public static Pose2d toLeavePosOne;
+    public static Pose2d toLeavePosTwo;
+    public static Pose2d toLeavePosThree;
+
     public static Pose2d leavePos;
 
 
@@ -159,6 +181,9 @@ public class RightAutoTwoTip extends LinearOpMode {
     public static VelConstraint flowerStartVelConstraint;
     public static VelConstraint flowerEndVelConstraint;
     public static AccelConstraint flowerEndAccelConstraint;
+
+    public static VelConstraint parkVelConstraint;
+    public static AccelConstraint parkAccelConstraint;
 
     public Action madeAuto;
     public void makePoses() {
@@ -192,6 +217,10 @@ public class RightAutoTwoTip extends LinearOpMode {
         teamateIntakePosStart = new Pose2d(teammateIntakeStartX, teammateIntakeStartY, Math.toRadians(90));
         teamateIntakePosEnd = new Pose2d(teammateIntakeEndX, teammateIntakeEndY, Math.toRadians(90));
 
+        toLeavePosOne = new Pose2d(toLeavePosOneX, toLeavePosOneY, Math.toRadians(toLeavePosOneHeading));
+        toLeavePosTwo = new Pose2d(toLeavePosTwoX, toLeavePosTwoY, Math.toRadians(toLeavePosTwoHeading));
+        toLeavePosThree = new Pose2d(toLeavePosThreeX, toLeavePosThreeY, Math.toRadians(toLeavePosThreeHeading));
+
         leavePos = new Pose2d(leavePosX, leavePosY, Math.toRadians(180));
 
         cornerIntakeStartVelConstraint = new MinVelConstraint(
@@ -213,6 +242,12 @@ public class RightAutoTwoTip extends LinearOpMode {
 
         flowerEndAccelConstraint = new ProfileAccelConstraint(
                 -flowerEndTransAccelConstraint, flowerEndTransAccelConstraint);
+
+        parkVelConstraint = new MinVelConstraint(
+                Arrays.asList(new TranslationalVelConstraint(parkTransVelConstraint),
+                        new AngularVelConstraint(parkAngularVelConstraint)));
+
+        parkAccelConstraint = new ProfileAccelConstraint(-parkTransAccelConstraint, parkTransAccelConstraint);
     }
 
     public void makeAuto() {
@@ -225,6 +260,7 @@ public class RightAutoTwoTip extends LinearOpMode {
                 .stopAndAdd(botActions.flowerIntakeUp())
                 // Shoot number 1 (preload)
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
+                .waitSeconds(waitBeforeFirstOuttake)
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 // Corner intake
@@ -298,10 +334,12 @@ public class RightAutoTwoTip extends LinearOpMode {
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 // Teammate Intake
+                /*
                 .strafeToSplineHeading(teamateIntakePosStart.position, teamateIntakePosStart.heading.log())
                 .strafeToSplineHeading(teamateIntakePosEnd.position, teamateIntakePosEnd.heading.log())
                 .afterTime(0, botActions.startIntake())
                 .stopAndAdd(botActions.runContinuousIntake())
+                 */
 
                 // Shoot number 5
                 /*
@@ -311,7 +349,12 @@ public class RightAutoTwoTip extends LinearOpMode {
                 */
 
                 // Park
-                .strafeToSplineHeading(leavePos.position, leavePos.heading.log())
+                .strafeToSplineHeading(toLeavePosOne.position, toLeavePosOne.heading.log())
+                .strafeToSplineHeading(toLeavePosTwo.position, toLeavePosTwo.heading.log())
+                .strafeToSplineHeading(toLeavePosThree.position, toLeavePosThree.heading.log())
+                .strafeToSplineHeading(leavePos.position, leavePos.heading.log(),
+                        parkVelConstraint,
+                        parkAccelConstraint)
 
         ;
         madeAuto = builder.build();
