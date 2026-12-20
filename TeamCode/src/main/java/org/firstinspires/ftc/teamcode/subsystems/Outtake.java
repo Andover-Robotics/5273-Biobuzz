@@ -31,15 +31,14 @@ public class Outtake {
     // True when tuning
     public static boolean disableVoltageComp = false;
 
-    public static double nominalVoltage = 12.52; // Voltage at which f was tuned
-    //public static double nominalVoltage = 12.33; // Voltage at which f was tuned
+    public static double nominalVoltage = 13.3; // Voltage at which f was tuned
     private double currentVoltage = nominalVoltage;
 
     // Dashboard-tunable gains
-    public static double p = 0.00028;
-    public static double i = 0.001;
+    public static double p = 0.006;
+    public static double i = 0.000;
     public static double d = 0.0;
-    public static double f = 0.0002127;   // 1 / maxrpm and then tuned
+    public static double f = 0.0002;   // 1 / maxrpm and then tuned
 
     /*
     public static double p = 0.00038;
@@ -55,7 +54,9 @@ public class Outtake {
     private double measuredRPM = 0.0;
 
     public static double IDLE_RPM = 2500;
-    public static double rangeThresholdToRunIdle = 106.7;
+
+    public static double rangeThresholdMinToRunIdle = 52;
+    public static double rangeThresholdMaxToRunIdle = 76;
 
     private final double TPR = 28.0;   // encoder ticks per rotation
 
@@ -67,13 +68,13 @@ public class Outtake {
 
     private static final double[][] LUT_DATA_CLOSE = {
             // Comments are the actual rpm, the vals are kinda scuffed scuffed pidf
-            {58.1, 2830}, // 2830
-            {60.25, 2870}, // 2870
-            {62.05, 2930}, // 2930
-            {64.01, 3030}, // 3030
-            {66.30, 3130}, // 3130
-            {68.01, 3200}, // 3200
-            {70.4, 3300}, // 3300
+            {56.17, 2900},
+            {58.17, 2920}, // 2850
+            {60.34, 2940}, // 2950
+            {62.26, 2970}, // 3000
+            {64.13, 3030}, // 3080
+            {66.08, 3080}, // 3130
+            {68.01, 3100}, // 3150
     };
 
     private static final double[][] LUT_DATA_FAR = {
@@ -222,7 +223,7 @@ public class Outtake {
             return OUTTAKE_DEFAULT_RPM * MULTIPLIER_FOR_BAD_REGRESSION;
         }
 
-        if (range >= rangeThresholdToRunIdle) {
+        if (range >= rangeThresholdMaxToRunIdle || range <= rangeThresholdMinToRunIdle) {
             return IDLE_RPM * MULTIPLIER_FOR_BAD_REGRESSION;
         }
 

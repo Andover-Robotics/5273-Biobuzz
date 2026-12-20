@@ -14,7 +14,6 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.*;
 import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
-import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
 
@@ -272,11 +271,11 @@ public class LocalizedAimingTester extends LinearOpMode {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.Y)) {
-                aimer.localizeForFarFlower();
+                aimer.localizeForFarLeft();
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
-                aimer.localizeForLeftFlower();
+                aimer.localizeForCloseLeft();
         }
 
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {

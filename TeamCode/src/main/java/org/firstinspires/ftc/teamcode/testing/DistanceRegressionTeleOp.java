@@ -13,7 +13,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.*;
 import org.firstinspires.ftc.teamcode.subsystems.Utils.BotVoltage;
-import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.teamcode.subsystems.Storage;
 
@@ -161,8 +160,8 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
 
         if (g1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01 || g2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > .01) {
-            intake.run(true);
-            storage.runTransfer(true);
+            intake.run();
+            storage.runTransfer();
             storage.updateForIfFull();
         }
         else if (g2.getButton(GamepadKeys.Button.B)) {
@@ -179,16 +178,16 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aimer.localizeForLeftFlower();
+            aimer.localizeForCloseLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.localizeForCloseFlower();
+            aimer.localizeForCloseRight();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aimer.localizeForFarFlower();
+            aimer.localizeForFarLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aimer.localizeForRightFlower();
+            aimer.localizeForFarRight();
         }
 
 
@@ -224,11 +223,11 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
         if (g1.wasJustPressed(GamepadKeys.Button.X)) {
             if (colorGoalSelected.equals("Blue"))
-                aimer.localizeForLeftFlower();
+                aimer.localizeForCloseLeft();
             else if (colorGoalSelected.equals("Red"))
-                aimer.localizeForCloseFlower();
+                aimer.localizeForCloseRight();
             else {
-                aimer.localizeForLeftFlower();
+                aimer.localizeForCloseLeft();
             }
         }
 
@@ -244,9 +243,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
 
 
         telemetry.addData("Bot voltage: ", botVoltage.getVoltage());
-        telemetry.addData("Voltage Compensated Transfer Power: ", storage.getPower());
-        telemetry.addData("Voltage Compensated Intake Power: ", intake.getPower());
-        /*telemetry.addData("Turret position ", turret.getPosition());
+        telemetry.addData("Turret position ", turret.getPosition());
         telemetry.addData("In wrap around zone is: ", turret.inWrapAroundZone());
         telemetry.addData("Close to wrap around zone is: ", turret.closeToWrapAroundZone());
         telemetry.addData("Target RPM", shooterRPM);
@@ -264,7 +261,7 @@ public class DistanceRegressionTeleOp extends LinearOpMode {
         telemetry.addData("Loop time: ", now - lastTick);
         telemetry.addData("Transfer Current", storage.getTransferCurrent());
         telemetry.addData("Intake Current", storage.getIntakeCurrent());
-        telemetry.addData("Total Current", storage.getCurrent());*/
+        telemetry.addData("Total Current", storage.getCurrent());
         telemetry.update();
         lastTick = now;
     }

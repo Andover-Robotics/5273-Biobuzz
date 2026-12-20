@@ -13,7 +13,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.Localizer;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.miscRR.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.*;
-import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
 import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 
 @Config
@@ -21,7 +20,6 @@ import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 public class LocalizationPosSetter extends LinearOpMode {
 
     private Movement movement;
-    private AprilTag aprilTag;
     private Aimer aimer;
     private Localizer localizer;
 
@@ -76,7 +74,6 @@ public class LocalizationPosSetter extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         localizer = new MecanumDrive(hardwareMap, startPose).localizer;
         movement = new Movement(hardwareMap, localizer);
-        aprilTag = new AprilTag(hardwareMap);
         boolean isFarShooting = false;
         aimer = new Aimer(localizer, isFarShooting, null);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -112,13 +109,13 @@ public class LocalizationPosSetter extends LinearOpMode {
 
         localizer.update();
 
-        if (g1.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
+        if (g1.getButton(GamepadKeys.Button.LEFT_BUMPER) || g1.getButton(GamepadKeys.Button.BACK)) {
             botLocalizationPose = localizer.getPose();
             aimer.localizeForTwoUpOneLateralLeft();
             localizedBotLeft = true;
             localizedBotRight = false;
         }
-        else if (g1.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
+        else if (g1.getButton(GamepadKeys.Button.RIGHT_BUMPER) || g1.getButton(GamepadKeys.Button.START)) {
             botLocalizationPose = localizer.getPose();
             aimer.localizeForTwoUpOneLateralRight();
             localizedBotLeft = false;

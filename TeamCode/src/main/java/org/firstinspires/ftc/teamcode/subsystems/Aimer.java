@@ -71,10 +71,10 @@ public class Aimer {
     private boolean accelerationInitialized = false;
 
     public static double targetHeight = 60.0; // inches
-    public static double targetPoseForAimLeftX = 53.0;
-    public static double targetPoseForAimLeftY = 59;
+    public static double targetPoseForAimLeftX = 54.0;
+    public static double targetPoseForAimLeftY = 58.0;
 
-    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX + 1; // add offsets
+    public static double targetPoseForRpmLeftX = targetPoseForAimLeftX - 1; // add offsets, subtract for everything you add from targetPoseForAimLeftX
     public static double targetPoseForRpmLeftY = targetPoseForAimLeftY; // add offsets
 
     public static Pose2d targetPoseForAimLeft = new Pose2d(targetPoseForAimLeftX,targetPoseForAimLeftY,Math.toRadians(90));
@@ -101,8 +101,8 @@ public class Aimer {
     public static double localizationPoseFarRightY = 84.0601;
     public static double localizationPoseFarRightHeading = 89.3443;
 
-    public static double localizationPoseCloseLeftX = 8.0918;
-    public static double localizationPoseCloseLeftY = 37.2738;
+    public static double localizationPoseCloseLeftX = 6.787;
+    public static double localizationPoseCloseLeftY = 7.1635;
     public static double localizationPoseCloseLeftHeading = 90.0421;
 
     public static double localizationPoseFarLeftX = 54.8141;
@@ -212,19 +212,19 @@ public class Aimer {
         localize(new Pose2d(customPoseX, customPoseY, Math.toRadians(customPoseHeadingDeg)));
     }
 
-    public void localizeForLeftFlower() {
+    public void localizeForCloseLeft() {
         localizer.setPose(localizationPoseCloseLeft);
     }
 
-    public void localizeForCloseFlower() {
+    public void localizeForCloseRight() {
         localizer.setPose(localizationPoseCloseRight);
     }
 
-    public void localizeForFarFlower() {
+    public void localizeForFarLeft() {
         localizer.setPose(localizationPoseFarLeft);
     }
 
-    public void localizeForRightFlower() {
+    public void localizeForFarRight() {
         localizer.setPose(localizationPoseFarRight);
     }
 

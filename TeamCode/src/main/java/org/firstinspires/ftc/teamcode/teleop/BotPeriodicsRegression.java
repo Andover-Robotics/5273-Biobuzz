@@ -410,16 +410,16 @@ public class BotPeriodicsRegression {
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            aimer.localizeForLeftFlower();
+            aimer.localizeForCloseLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN) || g2.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {
-            aimer.localizeForCloseFlower();
+            aimer.localizeForCloseRight();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_UP) || g2.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
-            aimer.localizeForFarFlower();
+            aimer.localizeForFarLeft();
         }
         else if (g1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            aimer.localizeForRightFlower();
+            aimer.localizeForFarRight();
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.BACK)) {
