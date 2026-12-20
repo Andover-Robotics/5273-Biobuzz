@@ -221,9 +221,10 @@ public class RightAutoTwoTip extends LinearOpMode {
         TrajectoryActionBuilder builder = drive.actionBuilder(startPose);
 
         builder = builder
-                // Shoot number 1 (preload)
                 .stopAndAdd(botActions.startActions(Aimer.Goal.RIGHT))
+                .stopAndAdd(botActions.flowerIntakeUp())
                 .stopAndAdd(botActions.actionSetAimlock(true))
+                // Shoot number 1 (preload)
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 

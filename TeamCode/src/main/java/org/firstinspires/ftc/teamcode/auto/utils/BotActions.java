@@ -120,7 +120,7 @@ public class BotActions {
                 );
     }
 
-    public Action startOuttake(Vector2d pos, double headingRadians) {
+    public Action startOuttake() {
         return new InstantAction(() -> outtake.set(targetRPM/** quickspinRpmScale*/));
     }
 
@@ -151,7 +151,7 @@ public class BotActions {
         // so it only gets evaluated exactly once inside the lambda wrapper
         return new ParallelAction(
                 packet -> {
-                    // Not necessary, periodic already does this: outtake.set(getTargetRPM());
+                    outtake.set(getTargetRPM());
                     return shootingAction.run(packet);
                 }
         );
@@ -223,6 +223,7 @@ public class BotActions {
         if (goal == Aimer.Goal.LEFT) {
             return new SequentialAction (
                     new InstantAction(aimer::setLeftTarget),
+                    startOuttake(),
                     new InstantAction(storage::closeGate),
                     new InstantAction(turret::initialize),
                     new InstantAction(intake::runSlow),
@@ -232,6 +233,7 @@ public class BotActions {
         else {
             return new SequentialAction(
                     new InstantAction(aimer::setRightTarget),
+                    startOuttake(),
                     new InstantAction(storage::closeGate),
                     new InstantAction(turret::initialize),
                     new InstantAction(intake::runSlow),
