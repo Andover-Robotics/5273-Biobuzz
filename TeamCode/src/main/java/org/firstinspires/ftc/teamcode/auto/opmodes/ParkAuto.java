@@ -29,8 +29,8 @@ public class ParkAuto extends LinearOpMode {
     public static double startY = 7.5;
     public static double startAngle = 0;
     
-    public static double leavePosX = 48;
-    public static double leavePosY = 7.5;
+    public static double leavePosX = 40;
+    public static double leavePosY = 10;
 
     public static double secondsBeforePark = 0;
 

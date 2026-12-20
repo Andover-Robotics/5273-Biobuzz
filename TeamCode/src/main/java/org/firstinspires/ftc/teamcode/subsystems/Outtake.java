@@ -35,10 +35,10 @@ public class Outtake {
     private double currentVoltage = nominalVoltage;
 
     // Dashboard-tunable gains
-    public static double p = 0.006;
+    public static double p = 0.0055;
     public static double i = 0.000;
     public static double d = 0.0;
-    public static double f = 0.0002;   // 1 / maxrpm and then tuned
+    public static double f = 0.000195;   // 1 / maxrpm and then tuned
 
     /*
     public static double p = 0.00038;
@@ -122,9 +122,9 @@ public class Outtake {
         this.botVoltage = botVoltage;
 
         shooter = new MotorEx(hardwareMap, "outtake-1");
-        shooter.setInverted(true);
+        shooter.setInverted(false);
         shooter2 = new MotorEx(hardwareMap, "outtake-2");
-        shooter2.setInverted(false);
+        shooter2.setInverted(false); // messed up polarity
 
 
         this.mode = mode;
@@ -160,7 +160,7 @@ public class Outtake {
 
     public void periodic() {
         // Update current RPM from motor encoder
-        measuredRPM = shooter.getVelocity() / TPR * 60.0;
+        measuredRPM = -shooter.getVelocity() / TPR * 60.0;
 
         double v = botVoltage.getVoltage();
         if (!Double.isNaN(v) && v > 1.0) {
@@ -193,7 +193,7 @@ public class Outtake {
         // Constrain power
         motorPower = clamp(pid + ff, -1.0, 1.0);
 
-        shooter.set(motorPower);
+        shooter.set(-motorPower);
         shooter2.set(motorPower);
     }
 

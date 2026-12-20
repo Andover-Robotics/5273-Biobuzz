@@ -119,8 +119,8 @@ public class RightAutoThreeTip extends LinearOpMode {
     public static double flowerAfterTimeActionSeconds = 0.5;
     public static double flowerWaitSeconds = 2.0;
 
-    public static double leavePosX = 103;
-    public static double leavePosY = 72;
+    public static double leavePosX = 43.0;
+    public static double leavePosY = 11;
 
 
     public static Pose2d startPose = new Pose2d(startX, startY, Math.toRadians(startAngle));

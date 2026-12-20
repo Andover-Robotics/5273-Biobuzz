@@ -258,7 +258,7 @@ public class BotPeriodics {
             manualTurretTarget = wrapAngle360(manualTurretTarget + lx * turretlLeftStickMult);
         }
         if (Math.abs(rx) >= 0.01) {
-            manualTurretTarget = wrapAngle360(manualTurretTarget + rx * turretRightStickMult);
+//            manualTurretTarget = wrapAngle360(manualTurretTarget + rx * turretRightStickMult);
         }
 
         double servoPosition = manualTurretTarget * turret.getActualRangeOfMotion() / Turret.gearRatio; // deadzone is representative of the actual angle
@@ -439,24 +439,54 @@ public class BotPeriodics {
 
     protected void handleAimLock() {
         Pose2d currentPose = localizer.getPose();
+
+        /*
         if (g2.wasJustPressed(GamepadKeys.Button.X)) {
-            localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() - Math.toRadians(1)));
-        } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
-            localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() + Math.toRadians(1)));
+            Aimer.targetPoseForAimLeftY -= 1;
+            Aimer.targetPoseForRpmLeftY -= 1;
+            Aimer.shootingZoneGoalPointY -= 1;
+            Aimer.shootingZoneCloseBoundaryY -= 1;
+            Aimer.shootingZoneFarBoundaryY -= 1;
+            aimer.refreshPoses();
+        }
+        else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+            Aimer.targetPoseForAimLeftY += 1;
+            Aimer.targetPoseForRpmLeftY += 1;
+            Aimer.shootingZoneGoalPointY += 1;
+            Aimer.shootingZoneCloseBoundaryY += 1;
+            Aimer.shootingZoneFarBoundaryY += 1;
+            aimer.refreshPoses();
+        }*/
+
+        //Aimer.targetPoseForAimLeftX += 1;
+
+        if (goal == Aimer.Goal.LEFT) {
+            if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+                localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() + Math.toRadians(2)));
+            } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+                localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() - Math.toRadians(2)));
+            }
+        }
+        else {
+            if (g2.wasJustPressed(GamepadKeys.Button.X)) {
+                localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() - Math.toRadians(2)));
+            } else if (g2.wasJustPressed(GamepadKeys.Button.Y)) {
+                localizer.setPose(new Pose2d(currentPose.position, currentPose.heading.log() + Math.toRadians(2)));
+            }
         }
 
         // Toggle continuous lock
-        if (g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
+        if (/*g1.wasJustPressed(GamepadKeys.Button.BACK) || g2.wasJustPressed(GamepadKeys.Button.BACK) || */g2.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER)) {
             aimlock = true;
             manualTurretAim = false;
-            g1.gamepad.rumbleBlips(2);
-            g2.gamepad.rumbleBlips(2);
+            /*g1.gamepad.rumbleBlips(2);
+            g2.gamepad.rumbleBlips(2);*/
         }
-        if (g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
+        if (/*g1.wasJustPressed(GamepadKeys.Button.START) || g2.wasJustPressed(GamepadKeys.Button.START) || */g2.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             aimlock = false;
             setMecanumAvoiding(false);
-            g1.gamepad.rumbleBlips(1);
-            g2.gamepad.rumbleBlips(1);
+            /*g1.gamepad.rumbleBlips(1);
+            g2.gamepad.rumbleBlips(1);*/
         }
 
         if (g1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT) || g2.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {

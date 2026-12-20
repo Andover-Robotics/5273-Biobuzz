@@ -131,8 +131,8 @@ public class RightAutoTwoTip extends LinearOpMode {
     public static double toLeavePosThreeY = 8.2;
     public static double toLeavePosThreeHeading = 0;
 
-    public static double leavePosX = 103;
-    public static double leavePosY = 72;
+    public static double leavePosX = 43.0;
+    public static double leavePosY = 11;
 
     public static double parkTransVelConstraint = 20;
     public static double parkAngularVelConstraint = 60;

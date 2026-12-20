@@ -94,20 +94,20 @@ public class Aimer {
     public static Pose2d localizationPoseTwoUpOneLateralRight = new Pose2d(localizationPoseTwoUpOneLateralRightX, localizationPoseTwoUpOneLateralY, Math.toRadians(90));
 
 
-    public static double localizationPoseCloseRightX = 134.67;
-    public static double localizationPoseCloseRightY = 6.66;
+    public static double localizationPoseCloseRightX = 133.96;
+    public static double localizationPoseCloseRightY = 6.86;
     public static double localizationPoseCloseRightHeading = 90.0;
 
-    public static double localizationPoseFarRightX = 134.67;
+    public static double localizationPoseFarRightX = 132.7;
     public static double localizationPoseFarRightY = 133.0;
     public static double localizationPoseFarRightHeading = 90.0;
 
-    public static double localizationPoseCloseLeftX = 6.5;
-    public static double localizationPoseCloseLeftY = 6.66;
+    public static double localizationPoseCloseLeftX = 6.907;
+    public static double localizationPoseCloseLeftY = 7.128;
     public static double localizationPoseCloseLeftHeading = 90.0;
 
-    public static double localizationPoseFarLeftX = 6.5;
-    public static double localizationPoseFarLeftY = 134.67;
+    public static double localizationPoseFarLeftX = 6.8;
+    public static double localizationPoseFarLeftY = 134.27;
     public static double localizationPoseFarLeftHeading = 90.0;
 
     public static Pose2d localizationPoseCloseRight = new Pose2d(localizationPoseCloseRightX, localizationPoseCloseRightY, Math.toRadians(localizationPoseCloseRightHeading));
@@ -120,7 +120,7 @@ public class Aimer {
     public static double leftAutoStartHeading = -89.4392;
 
     public static double rightAutoStartX = 134.4;
-    public static double rightAutoStartY = 53.15;
+    public static double rightAutoStartY = 54.4;
     public static double rightAutoStartHeading = 180.0;
 
     public static Pose2d leftAutoStartPose = new Pose2d(leftAutoStartX, leftAutoStartY, Math.toRadians(leftAutoStartHeading));
@@ -826,8 +826,8 @@ public class Aimer {
                 Math.toRadians(90)
         );
         targetPoseForAimRight = new Pose2d(
-                fieldSize - targetPoseForAimLeft.position.x,
-                targetPoseForAimLeft.position.y,
+                fieldSize - targetPoseForAimLeftX,
+                targetPoseForAimLeftY,
                 Math.toRadians(90)
         );
 
@@ -837,8 +837,8 @@ public class Aimer {
                 Math.toRadians(90)
         );
         targetPoseForRpmRight = new Pose2d(
-                fieldSize - targetPoseForRpmLeft.position.x,
-                targetPoseForRpmLeft.position.y,
+                fieldSize - targetPoseForRpmLeftX,
+                targetPoseForRpmLeftY,
                 Math.toRadians(90)
         );
 

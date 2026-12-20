@@ -65,8 +65,9 @@ public class RightAutoOneTip extends LinearOpMode {
     public static double intermediaryPosTwoY = 8.2;
     public static double intermediaryPosTwoHeading = 0;
 
-    public static double leavePosX = 46.17;
-    public static double leavePosY = 7.9;
+
+    public static double leavePosX = 43.0;
+    public static double leavePosY = 11;
 
     public static double parkTransVelConstraint = 20;
     public static double parkAngularVelConstraint = 60;
