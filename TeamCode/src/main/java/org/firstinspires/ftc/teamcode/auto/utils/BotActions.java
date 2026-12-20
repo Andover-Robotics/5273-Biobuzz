@@ -219,6 +219,16 @@ public class BotActions {
         };
     }
 
+    public Action setGoal(Aimer.Goal goal) {
+
+        if (goal == Aimer.Goal.LEFT) {
+            return new InstantAction(aimer::setLeftTarget);
+        }
+        else {
+            return new InstantAction(aimer::setRightTarget);
+        }
+    }
+
     public Action startActions(Aimer.Goal goal) {
         if (goal == Aimer.Goal.LEFT) {
             return new SequentialAction (

@@ -238,7 +238,6 @@ public class RightAutoOneTip extends LinearOpMode {
         builder = builder
                 .stopAndAdd(botActions.startActions(Aimer.Goal.RIGHT))
                 .stopAndAdd(botActions.flowerIntakeUp())
-                .stopAndAdd(botActions.actionSetAimlock(true))
                 // Shoot number 1 (preload)
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))

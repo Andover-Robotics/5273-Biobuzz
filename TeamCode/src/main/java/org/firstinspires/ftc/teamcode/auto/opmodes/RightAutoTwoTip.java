@@ -223,7 +223,6 @@ public class RightAutoTwoTip extends LinearOpMode {
         builder = builder
                 .stopAndAdd(botActions.startActions(Aimer.Goal.RIGHT))
                 .stopAndAdd(botActions.flowerIntakeUp())
-                .stopAndAdd(botActions.actionSetAimlock(true))
                 // Shoot number 1 (preload)
                 .strafeToSplineHeading(shootPosOne.position, shootPosOne.heading.log())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
@@ -240,8 +239,9 @@ public class RightAutoTwoTip extends LinearOpMode {
                 // shootTwoDodgePosOne
                 .strafeToSplineHeading(shootTwoDodgePosOne.position, shootTwoDodgePosOne.heading.log())
                 // Shoot number 2
-                .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosTwo.position, shootPosTwo.heading.log())
+                .afterTime(0, botActions.setGoal(Aimer.Goal.LEFT))
+                .afterTime(0, botActions.actionSetAimlock(true))
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
                 // Flower Intake 1
@@ -263,8 +263,8 @@ public class RightAutoTwoTip extends LinearOpMode {
                 .stopAndAdd(botActions.runContinuousIntake())
 
                 // Shoot number 3
-                .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosThree.position, shootPosThree.heading.log())
+                .afterTime(0, botActions.actionSetAimlock(true))
                 .stopAndAdd(botActions.flowerIntakeUp())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
@@ -292,8 +292,8 @@ public class RightAutoTwoTip extends LinearOpMode {
                  */
                 .strafeToSplineHeading(shootFourDodgePosOne.position, shootFourDodgePosOne.heading.log())
                 // Shoot number 4
-                .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosFour.position, shootPosFour.heading.log())
+                .afterTime(0, botActions.actionSetAimlock(true))
                 .stopAndAdd(botActions.flowerIntakeUp())
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
 
@@ -305,8 +305,8 @@ public class RightAutoTwoTip extends LinearOpMode {
 
                 // Shoot number 5
                 /*
-                .stopAndAdd(botActions.actionSetAimlock(true))
                 .strafeToSplineHeading(shootPosFive.position, shootPosFive.heading.log())
+                .afterTime(0, botActions.actionSetAimlock(true))
                 .stopAndAdd(botActions.actionOuttake(isFarShooting))
                 */
 
