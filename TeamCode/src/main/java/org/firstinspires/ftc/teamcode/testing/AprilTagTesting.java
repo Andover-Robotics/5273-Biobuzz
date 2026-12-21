@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import org.firstinspires.ftc.teamcode.subsystems.Camera.AprilMcTagger;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Utility(name = "April Tag Testing")
@@ -18,17 +20,17 @@ public class AprilTagTesting extends LinearOpMode {
         waitForStart();
         while(opModeIsActive())
         {
-            List<AprilTagDetection> detections = aprilMcTagger.getDetections();
-            telemetry.addData("Tags Visible: ", detections.size());
-            for(AprilTagDetection detection: detections)
+            ArrayList<AprilTagDetection> d = aprilMcTagger.update();
+            telemetry.addData("Tags Visible: ", d.size());
+            for(AprilTagDetection detection: d)
             {
                 telemetry.addData("ID: ", ((AprilTagSingleDetection)detection).id);
                 telemetry.addData("ftc Pose", detection.ftcPose);
             }
+            telemetry.addData("Tip status", aprilMcTagger.status().name());
             telemetry.update();
-
         }
-        aprilMcTagger.visionPortal.close();
+        aprilMcTagger.stop();
     }
 
 }

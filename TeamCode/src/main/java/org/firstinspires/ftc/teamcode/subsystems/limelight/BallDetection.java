@@ -20,7 +20,7 @@ public class BallDetection {
     // Radius of pollen in inches
     private static final double POLLEN_RADIUS = 1;
 
-    BallDetection(HardwareMap map) {
+    public BallDetection(HardwareMap map) {
         limelight = map.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(4);
         limelight.start();
@@ -28,7 +28,7 @@ public class BallDetection {
 
     // Robot-centric distance, assumes camera points in the same direction as +y
     @Nullable
-    double[] getDetection() {
+    public double[] getDetection() {
         LLResult result = limelight.getLatestResult();
         if (result != null && result.isValid()) {
             LLResultTypes.DetectorResult dresult = getDetectorResult(result);
