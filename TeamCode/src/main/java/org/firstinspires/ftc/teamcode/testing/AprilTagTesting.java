@@ -3,12 +3,11 @@ package org.firstinspires.ftc.teamcode.testing;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
-import org.firstinspires.ftc.teamcode.subsystems.Camera.AprilMcTagger;
+import org.firstinspires.ftc.teamcode.subsystems.camera.AprilMcTagger;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.ArrayList;
-import java.util.List;
 
 @Utility(name = "April Tag Testing")
 public class AprilTagTesting extends LinearOpMode {
@@ -28,6 +27,7 @@ public class AprilTagTesting extends LinearOpMode {
                 telemetry.addData("ftc Pose", detection.ftcPose);
             }
             telemetry.addData("Tip status", aprilMcTagger.status().name());
+            telemetry.addData("Height", aprilMcTagger.getHeight());
             telemetry.update();
         }
         aprilMcTagger.stop();

@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.testing;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
-import org.firstinspires.ftc.teamcode.subsystems.limelight.BallDetection;
+import org.firstinspires.ftc.teamcode.subsystems.camera.BallDetection;
 
 @Utility(name="Ball detection tester")
 public class BallDetectionTester extends LinearOpMode {

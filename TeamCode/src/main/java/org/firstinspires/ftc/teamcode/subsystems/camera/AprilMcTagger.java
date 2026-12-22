@@ -1,9 +1,11 @@
-package org.firstinspires.ftc.teamcode.subsystems.Camera;
+package org.firstinspires.ftc.teamcode.subsystems.camera;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.teamcode.subsystems.limelight.AprilTag;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
@@ -11,8 +13,6 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 @Config
 public class AprilMcTagger {
@@ -26,9 +26,13 @@ public class AprilMcTagger {
     private final int[] CLOSE_IDS;
     private final VisionPortal portal;
 
+    // Angle of camera facing up (which is opposite of facing down for BallDetection)
+    // Is camera going to be rotated around Z?
+    public static double CAMERA_ANGLE = Math.toRadians(0);
+    // Camera height
     public static double CAMERA_HEIGHT = -1;
-    public static double ACTIVE_HEIGHT = -1;
     public static double THRESHOLD = 0.25;
+    public static long DROPOUT = 100 * 1_000_000;
 
     // Side tipped toward, not away
     // Assume starting position leads to tip toward far
@@ -37,11 +41,14 @@ public class AprilMcTagger {
         FAR
     }
     private TipStatus tipStatus = TipStatus.FAR;
+    private double tipHeight = 0;
 
     public AprilMcTagger(HardwareMap hardwareMap, boolean isRed)
     {
         aprilTagProcessor = new AprilTagProcessor.Builder().setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setTagLibrary(AprilTagGameDatabase.getBioBuzzTagLibrary())
+                // TODO fill this in for localization (how does camera coordinate system transfer to robot coordinate system?)
+                .setCameraPose(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0))
                 .build();
 
         FAR_IDS = isRed ? RED_FAR_IDS : BLUE_FAR_IDS;
@@ -57,6 +64,8 @@ public class AprilMcTagger {
         return tipStatus;
     }
 
+    public double getHeight() { return tipHeight; }
+
     private static boolean contains(int[] e, int s) {
         for (int d: e) if (d == s) return true;
         return false;
@@ -64,17 +73,24 @@ public class AprilMcTagger {
 
     public ArrayList<AprilTagDetection> update() {
         ArrayList<AprilTagDetection> detect = aprilTagProcessor.getFreshDetections();
+        long now = System.nanoTime();
         if (detect != null) {
             for (AprilTagDetection d: detect) {
+                // This method should be called every tick so this case never occurs, but be sure
+                if (now - d.frameAcquisitionNanoTime > DROPOUT) continue;
+
                 AprilTagSingleDetection de = (AprilTagSingleDetection) d;
-                double target = ACTIVE_HEIGHT - CAMERA_HEIGHT;
+                double height = de.ftcPose.z * Math.cos(CAMERA_ANGLE) - de.ftcPose.y * Math.sin(CAMERA_ANGLE);
+                double target = height - CAMERA_HEIGHT;
                 if (d.rawPose.y < (1-THRESHOLD) * target || d.rawPose.y > (1+THRESHOLD) * target) continue;
 
                 if (contains(FAR_IDS, de.id)) {
                     tipStatus = TipStatus.FAR;
+                    tipHeight = height;
                 }
                 if (contains(CLOSE_IDS, de.id)) {
                     tipStatus = TipStatus.CLOSE;
+                    tipHeight = height;
                 }
             }
         }
