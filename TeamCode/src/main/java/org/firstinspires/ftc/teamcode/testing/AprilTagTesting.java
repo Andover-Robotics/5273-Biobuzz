@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.testing;
 
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
@@ -28,6 +29,8 @@ public class AprilTagTesting extends LinearOpMode {
             }
             telemetry.addData("Tip status", aprilMcTagger.status().name());
             telemetry.addData("Height", aprilMcTagger.getHeight());
+            Pose2d pose = aprilMcTagger.robotLocalization();
+            telemetry.addData("Pose", "(%.2f, %.2f, %.2f)", pose.position.x, pose.position.y, Math.toDegrees(pose.heading.log()));
             telemetry.update();
         }
         aprilMcTagger.stop();

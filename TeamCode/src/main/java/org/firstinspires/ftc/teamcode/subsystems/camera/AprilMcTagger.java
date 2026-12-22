@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.subsystems.camera;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.subsystems.Aimer;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
@@ -29,6 +33,7 @@ public class AprilMcTagger {
     // Angle of camera facing up (which is opposite of facing down for BallDetection)
     // Is camera going to be rotated around Z?
     public static double CAMERA_ANGLE = Math.toRadians(0);
+    public static Position CAMERA_POSITION = new Position(DistanceUnit.INCH, 0, 0, 0, 0);
     // Camera height
     public static double CAMERA_HEIGHT = -1;
     public static double THRESHOLD = 0.25;
@@ -42,13 +47,13 @@ public class AprilMcTagger {
     }
     private TipStatus tipStatus = TipStatus.FAR;
     private double tipHeight = 0;
+    private Pose3D pos = new Pose3D(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
 
     public AprilMcTagger(HardwareMap hardwareMap, boolean isRed)
     {
         aprilTagProcessor = new AprilTagProcessor.Builder().setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setTagLibrary(AprilTagGameDatabase.getBioBuzzTagLibrary())
-                // TODO fill this in for localization (how does camera coordinate system transfer to robot coordinate system?)
-                .setCameraPose(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0))
+                .setCameraPose(CAMERA_POSITION, new YawPitchRollAngles(AngleUnit.RADIANS, 0, -CAMERA_ANGLE, 0, 0))
                 .build();
 
         FAR_IDS = isRed ? RED_FAR_IDS : BLUE_FAR_IDS;
@@ -65,6 +70,17 @@ public class AprilMcTagger {
     }
 
     public double getHeight() { return tipHeight; }
+
+    public Pose2d robotLocalization() {
+        return new Pose2d(
+                // Origin is at center of field, so need to move that
+                pos.getPosition().x + Aimer.fieldSize / 2,
+                pos.getPosition().y + Aimer.fieldSize / 2,
+                // Negate to increase positive to the left, then 90 to make forward 90 instead of 0
+                // Should be fine to have 270 -> -90 at the bottom?
+                -pos.getOrientation().getYaw(AngleUnit.RADIANS) + Math.toRadians(90)
+        );
+    }
 
     private static boolean contains(int[] e, int s) {
         for (int d: e) if (d == s) return true;
@@ -92,6 +108,8 @@ public class AprilMcTagger {
                     tipStatus = TipStatus.CLOSE;
                     tipHeight = height;
                 }
+
+                pos = d.robotPose;
             }
         }
         return detect;
