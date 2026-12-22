@@ -1,4 +1,5 @@
 !!! GO THUNDER !!!
+See you at states! (:
 
 ## NOTICE
 
