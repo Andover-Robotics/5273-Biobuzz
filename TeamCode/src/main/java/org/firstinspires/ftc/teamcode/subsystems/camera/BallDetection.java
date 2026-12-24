@@ -1,67 +1,58 @@
 package org.firstinspires.ftc.teamcode.subsystems.camera;
 
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
+import android.util.Size;
+
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.subsystems.Aimer;
+import org.firstinspires.ftc.teamcode.subsystems.ball.BallBlobPipeline;
+import org.firstinspires.ftc.teamcode.subsystems.ball.BallDetectorPipeline;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
-import java.util.List;
+import java.util.ArrayList;
 
-import javax.annotation.Nullable;
-
+@Config
 public class BallDetection {
-    private final Limelight3A limelight;
-    // Height above the ground in inches
-    private static final double CAMERA_HEIGHT = 5;
-    // Note that this is positive when pointing downward, in degrees
-    private static final double CAMERA_MOUNTING_ANGLE = 0;
-    // Area in percentage of total image
-    private static final double AREA_THRESHOLD = 0;
-    // Radius of pollen in inches
-    private static final double POLLEN_RADIUS = 1;
+    private final VisionPortal portal;
+    private final BallDetectorPipeline pipeline;
+
+    private final double[] xy = {0, 0};
 
     public BallDetection(HardwareMap map) {
-        limelight = map.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(4);
-        limelight.start();
+        pipeline = new BallDetectorPipeline();
+
+        portal = new VisionPortal.Builder()
+                .setCamera(map.get(WebcamName.class, "webcam"))
+                .setCameraResolution(new Size(BallDetectorPipeline.WIDTH, BallDetectorPipeline.HEIGHT))
+                .addProcessor(pipeline)
+                .enableLiveView(true)
+                .build();
     }
 
-    // Robot-centric distance, assumes camera points in the same direction as +y
-    @Nullable
-    public double[] getDetection() {
-        LLResult result = limelight.getLatestResult();
-        if (result != null && result.isValid()) {
-            LLResultTypes.DetectorResult dresult = getDetectorResult(result);
-
-            if (dresult != null) {
-                double x = Math.toRadians(dresult.getTargetXDegrees());
-                double y = dresult.getTargetYDegrees();
-
-                // Downward angle
-                double vertAngle = CAMERA_MOUNTING_ANGLE - y;
-                // tan(vertAngle) = height / hor
-                double horDistance = (CAMERA_HEIGHT - POLLEN_RADIUS) / Math.tan(Math.toRadians(vertAngle));
-
-                return new double[]{-Math.sin(x) * horDistance, Math.cos(x) * horDistance};
-            }
+    public void update() {
+        BallBlobPipeline.BallBlob yellow = pipeline.bestOf(BallBlobPipeline.BallColor.YELLOW);
+        if (yellow != null) {
+            // Something something PID (or even better convert this to robot pose somehow and use native Roadrunner methods,
+            // it should be doable because the SDK can do this for AprilTags)
+            // Given the camera's viewing direction and viewing volume it should be certainly possible (the way the balls are viewed on the camera screen
+            // is fixed, so center can be unprojected into 3d camera space and then transformed into robot coordinate system)
+            xy[0] = yellow.cxNorm;
+            xy[1] = yellow.cyNorm;
         }
-        return null;
     }
 
-    @Nullable
-    private LLResultTypes.DetectorResult getDetectorResult(LLResult result) {
-        List<LLResultTypes.DetectorResult> detections = result.getDetectorResults();
+    public double[] getPosition() { return xy; }
 
-        double large = AREA_THRESHOLD;
-        LLResultTypes.DetectorResult dresult = null;
-        for (LLResultTypes.DetectorResult detection: detections) {
-            if (!detection.getClassName().equals("yellow_pollen")) continue;
-            double area = detection.getTargetArea();
-            if (area > large) {
-                dresult = detection;
-                large = area;
-            }
-        }
-        return dresult;
-    }
+    public void stop() { portal.close(); }
 }
