@@ -49,7 +49,7 @@ public class Aimer {
     public static double latencyFlightTime = 0; // should be 0 latency should be handled by LUT ; seconds
     public static double latencyRobotPose = 0; // age of localization data; seconds
     public static int MAX_GOAL_ITERATION = 5; // maximum iterations of goal adjustment
-    
+
     // Acceleration filter, 1 = no filtering, 0 is more filtering
     public static double accelerationFilter = 0.35;
 
@@ -204,6 +204,14 @@ public class Aimer {
         return selectedGoal;
     }
 
+    public Pose2d getTurretPose() {
+        Pose2d robotPose = localizer.getPose();
+        double headingRadians = robotPose.heading.toDouble();
+        double turretX = robotPose.position.x - (turretOffsetY * Math.sin(headingRadians));
+        double turretY = robotPose.position.y + (turretOffsetY * Math.cos(headingRadians));
+        return new Pose2d(turretX, turretY, headingRadians);
+    }
+
     public void localize(Pose2d pose) {
         localizer.setPose(pose);
     }
@@ -258,6 +266,14 @@ public class Aimer {
 
     public void setRightAutoStartPos(Pose2d pose) {
         rightAutoStartPose = new Pose2d(pose.position, pose.heading);
+    }
+
+    public boolean posToAimLeftGoalPose() {
+        return getTurretPose().position.x < targetPoseForAimLeftX;
+    }
+
+    public boolean posToAimRightGoalPose() {
+        return getTurretPose().position.x > fieldSize - targetPoseForAimLeftX;
     }
 
     /* 

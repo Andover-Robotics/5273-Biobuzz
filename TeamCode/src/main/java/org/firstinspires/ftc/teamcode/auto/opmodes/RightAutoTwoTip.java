@@ -97,7 +97,7 @@ public class RightAutoTwoTip extends LinearOpMode {
 
     public static double flowerTwoDodgePosOneX = 44;
     public static double flowerTwoDodgePosOneY = 34;
-    public static double flowerTwoDodgePosTwoHeading = -50;
+    public static double flowerTwoDodgePosOneHeading = -50;
 
     public static double flowerTwoStartX = (Aimer.fieldSize - 50);
     public static double flowerTwoStartY = 8;
@@ -210,7 +210,7 @@ public class RightAutoTwoTip extends LinearOpMode {
         flowerOneStartPos = new Pose2d(flowerOneStartX, flowerOneStartY, Math.toRadians(180));
         flowerOneEndPos = new Pose2d(flowerOneEndX, flowerOneEndY, Math.toRadians(180));
 
-        flowerTwoDodgePosOne = new Pose2d(flowerTwoDodgePosOneX, flowerTwoDodgePosOneY, Math.toRadians(flowerTwoDodgePosTwoHeading));
+        flowerTwoDodgePosOne = new Pose2d(flowerTwoDodgePosOneX, flowerTwoDodgePosOneY, Math.toRadians(flowerTwoDodgePosOneHeading));
         flowerTwoStartPos = new Pose2d(flowerTwoStartX, flowerTwoStartY, Math.toRadians(-90));
         flowerTwoEndPos = new Pose2d(flowerTwoEndX, flowerTwoEndY, Math.toRadians(-90));
 
@@ -223,6 +223,7 @@ public class RightAutoTwoTip extends LinearOpMode {
 
         leavePos = new Pose2d(leavePosX, leavePosY, Math.toRadians(180));
 
+        // Vel and Accel constraints
         cornerIntakeStartVelConstraint = new MinVelConstraint(
                 Arrays.asList(new TranslationalVelConstraint(cornerIntakeStartTransVelConstraint)));
 
@@ -245,7 +246,7 @@ public class RightAutoTwoTip extends LinearOpMode {
 
         parkVelConstraint = new MinVelConstraint(
                 Arrays.asList(new TranslationalVelConstraint(parkTransVelConstraint),
-                        new AngularVelConstraint(parkAngularVelConstraint)));
+                        new AngularVelConstraint(Math.toRadians(parkAngularVelConstraint))));
 
         parkAccelConstraint = new ProfileAccelConstraint(-parkTransAccelConstraint, parkTransAccelConstraint);
     }

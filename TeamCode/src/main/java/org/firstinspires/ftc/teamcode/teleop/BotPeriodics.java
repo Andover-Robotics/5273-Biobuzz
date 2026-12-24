@@ -44,7 +44,7 @@ public class BotPeriodics {
     public static boolean drivetrainAim = false;
     protected boolean aimlock = true;
     public static boolean useMecanumAvoid = false;
-    public static boolean constantAimlock = false;
+    public static boolean constantAimlock = true;
     protected boolean mecanumAvoiding = false;
     private double servoOffset;
     protected double lastTurnCorrection = 0.0;
@@ -309,18 +309,24 @@ public class BotPeriodics {
         }
 
         if (useCoordinateBasedGoalSelector) {
-            if (localizer.getPose().position.x <= Aimer.fieldSize / 2 && !manuallySelectRight) {
+            if (!manuallySelectRight && aimer.posToAimLeftGoalPose()) {
                 // Anytime you cross the half your manual selection goes back to automatic
                 manuallySelectLeft = false;
                 manuallySelectRight = false;
                 aimer.setLeftTarget();
+                // could do if constant aimlock, but likely unnecessary
+                aimlock = true;
                 goal = Aimer.Goal.LEFT;
             }
-            else if (localizer.getPose().position.x > Aimer.fieldSize / 2 && !manuallySelectLeft) {
+            else if (!manuallySelectLeft && aimer.posToAimRightGoalPose()) {
                 manuallySelectLeft = false;
                 manuallySelectRight = false;
                 aimer.setRightTarget();
+                aimlock = true;
                 goal = Aimer.Goal.RIGHT;
+            }
+            else if (!manuallySelectLeft && !manuallySelectRight){
+                aimlock = false;
             }
         }
     }
