@@ -87,7 +87,7 @@ public class Bot extends BotPeriodics {
             finishedInitialGateClose = true;
         }
 
-        boolean inShootingZone = aimer.withinShootingZone();
+        boolean inShootingZone = aimer.withinShootIndicationZone();
 
         handlePeriodics();
         handleOuttakeActions(inShootingZone);
